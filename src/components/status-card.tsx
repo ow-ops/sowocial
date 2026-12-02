@@ -13,6 +13,7 @@ import { Avatar } from '@/components/avatar';
 import { FilteredStatus } from '@/components/filtered-status';
 import { EditedMarker } from '@/components/edited-marker';
 import { LikeBurst, type BurstPoint } from '@/components/like-burst';
+import { MenuOpenContext } from '@/components/menu-open';
 import { SharedActionBar, useStatusAccessibilityActions, useStatusActions } from '@/components/status-actions';
 import { SourceMark } from '@/components/source-mark';
 import { StatusBody } from '@/components/status-body';
@@ -81,6 +82,7 @@ function StatusCardView({
   const open = useOpenStatus();
   const openUrl = useOpenUrl();
   const [hovered, setHovered] = useRecyclingState(false, [status.key]);
+  const [menuOpen, setMenuOpen] = useRecyclingState(false, [status.key]);
   const actions = useStatusActions(status);
   const accessibility = useStatusAccessibilityActions(status, actions);
   const { accountId, density, wide, card: cardColumn, bothNetworks, sourceOf } = useStatusRow();
@@ -95,6 +97,7 @@ function StatusCardView({
   const background = (base: string) => (tinted ? colord(base).mix(theme.primary, DirectTint).toHex() : base);
   const webWide = wide && Platform.OS === 'web';
   const hoverActions = webWide && !preview;
+  const toolbar = hoverActions && (hovered || menuOpen);
   const mediaMaxHeight = webWide || density.capMedia ? density.mediaMaxHeight : undefined;
 
   const nested = rails !== undefined;
@@ -194,6 +197,8 @@ function StatusCardView({
             ]
           : (pressed || (hoverActions && hovered)) && { backgroundColor: theme.surface },
         keyboard.style,
+        // List cells stack in recycling order, so a neighbour could cover the toolbar's top half.
+        toolbar && styles.raised,
       ]}>
       {rails && <ThreadRails depth={depth} rails={rails} anchor={padding + avatar / 2} padding={railPadding} avatar={density.avatar} />}
       {lineAbove && <ThreadLine center={avatarCenter} height={padding - Spacing.one} />}
@@ -278,9 +283,11 @@ function StatusCardView({
 
       {burst && <LikeBurst key={burst.id} {...burst} />}
 
-      {hoverActions && hovered && (
+      {toolbar && (
         <View style={[styles.toolbar, { backgroundColor: theme.page, borderColor: theme.border }]}>
-          <SharedActionBar status={status} actions={actions} compact />
+          <MenuOpenContext value={setMenuOpen}>
+            <SharedActionBar status={status} actions={actions} compact />
+          </MenuOpenContext>
         </View>
       )}
     </Pressable>
@@ -348,6 +355,9 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
+  },
+  raised: {
+    zIndex: 1,
   },
   toolbar: {
     position: 'absolute',

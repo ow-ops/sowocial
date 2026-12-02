@@ -1,8 +1,9 @@
 import * as Menu from '@radix-ui/react-menu';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, use, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import type { MenuGroup } from '@/components/menu-actions';
+import { MenuOpenContext } from '@/components/menu-open';
 import { BorderWidth, Fonts, Radius, Shadow, Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -31,6 +32,13 @@ export function NativeMenu({ label, groups, renderTrigger, initiallyOpen = false
   const theme = useTheme();
   const [open, setOpen] = useState(initiallyOpen);
   const anchor = useRef<HTMLDivElement>(null);
+  const onMenuOpen = use(MenuOpenContext);
+
+  useEffect(() => {
+    if (!open || !onMenuOpen) return;
+    onMenuOpen(true);
+    return () => onMenuOpen(false);
+  }, [open, onMenuOpen]);
 
   const content: CSSProperties & Record<`--${string}`, string> = {
     '--menu-highlight': theme.border,
