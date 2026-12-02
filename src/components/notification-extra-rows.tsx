@@ -59,7 +59,7 @@ export function ExtraNotificationRow({ notification: n, unread }: { notification
   const person = detail?.kind !== 'warning' && detail?.kind !== 'severed';
 
   let action = t('notifications.more.other', { type: n.nativeType });
-  let open = () => router.push(`/account/${n.author.id}`);
+  let path: `/account/${string}` | `/post/${string}` = `/account/${n.author.id}`;
   let hint = t('notifications.row.opensProfile');
   let body: string | undefined;
   let button: { label: string; hint: string; onPress: () => void } | undefined;
@@ -106,7 +106,7 @@ export function ExtraNotificationRow({ notification: n, unread }: { notification
   }
   if (n.post) {
     const { post } = n;
-    open = () => router.push(`/post/${post.id}`);
+    path = `/post/${post.id}`;
     hint = t('notifications.row.opensPost');
   } else if (!person) {
     hint = '';
@@ -124,7 +124,12 @@ export function ExtraNotificationRow({ notification: n, unread }: { notification
     .join('. ');
 
   return (
-    <RowShell summary={summary} hint={hint} onPress={person || n.post ? open : () => undefined} icon={ICONS[detail?.kind === 'warning' ? 'moderation_warning' : n.type] ?? ICONS.other}>
+    <RowShell
+      summary={summary}
+      hint={hint}
+      onPress={person || n.post ? () => router.push(path) : () => undefined}
+      href={person || n.post ? path : undefined}
+      icon={ICONS[detail?.kind === 'warning' ? 'moderation_warning' : n.type] ?? ICONS.other}>
       {person && (
         <>
           <Avatar uri={n.author.avatar} size={36} />

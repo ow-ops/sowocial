@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useModeratedPost } from '@/api/bsky/moderation';
 import { Avatar } from '@/components/avatar';
-import { useOpenAccount } from '@/hooks/use-open-account';
+import { useAccountHref, useOpenAccount } from '@/hooks/use-open-account';
 import { usePostView } from '@/hooks/use-post-view';
 import { EditedMarker } from '@/components/edited-marker';
 import { ActionBar } from '@/components/status-actions';
@@ -18,6 +18,7 @@ import { dateLocale } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
 import { useDensity } from '@/prefs/store';
 import type { Post } from '@/model/post';
+import { webLink } from '@/utils/web-link';
 
 const VISIBILITY = {
   public: 'status.hero.public',
@@ -38,6 +39,7 @@ export function StatusHero({
   const { t } = useTranslation();
   const status = useModeratedPost(original, 'contentView');
   const openAccount = useOpenAccount();
+  const accountHref = useAccountHref();
   const theme = useTheme();
   const density = useDensity();
   const view = usePostView(status);
@@ -63,8 +65,8 @@ export function StatusHero({
       {lineAbove && <ThreadLine center={density.padding + density.avatar / 2} height={density.padding - Spacing.one} />}
 
       <Pressable
-        onPress={() => openAccount(status.author.id, status.accountKey)}
         accessibilityRole="button"
+        {...webLink(accountHref(status.author.id, status.accountKey), () => openAccount(status.author.id, status.accountKey))}
         accessibilityLabel={[t('status.hero.openAccount', { acct: status.author.handle }), status.author.pronouns].filter(Boolean).join(', ')}
         style={styles.author}>
         <Avatar uri={status.author.avatar} size={density.avatar} />

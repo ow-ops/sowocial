@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { commentExcerpt, useOpenReports } from '@/api/ap/moderation';
@@ -30,7 +29,7 @@ export default function Moderation() {
                 title={`@${report.targetAccount.acct}`}
                 detail={excerpt ? `${summary}\n${excerpt}` : summary}
                 chevron
-                onPress={() => router.push({ pathname: '/moderation/[id]', params: { id: report.id } })}
+                href={`/moderation/${encodeURIComponent(report.id)}`}
               />
             );
           })}

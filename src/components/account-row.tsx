@@ -8,6 +8,7 @@ import { EmojiText } from '@/components/status-content';
 import { ThemedText } from '@/components/themed-text';
 import { Hairline, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { openInNewTab } from '@/utils/web-link';
 import type { Author } from '@/model/post';
 
 export function AccountRow({ account, trailing }: { account: Author; trailing?: ReactNode }) {
@@ -16,7 +17,11 @@ export function AccountRow({ account, trailing }: { account: Author; trailing?: 
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push({ pathname: '/account/[id]', params: { id: account.id } })}
+      // `trailing` holds buttons, which an <a> cannot contain.
+      onPress={(event) =>
+        openInNewTab(event, `/account/${encodeURIComponent(account.id)}`) ||
+        router.push({ pathname: '/account/[id]', params: { id: account.id } })
+      }
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: pressed ? theme.border : theme.page, borderBottomColor: theme.border },

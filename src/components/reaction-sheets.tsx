@@ -10,10 +10,12 @@ import { EmojiPicker } from '@/components/emoji-picker';
 import { ReactionGlyph } from '@/components/reaction-chips';
 import { ThemedText } from '@/components/themed-text';
 import { Press, Spacing } from '@/constants/theme';
+import { accountPath } from '@/hooks/use-open-account';
 import { useTheme } from '@/hooks/use-theme';
 import type { Post } from '@/model/post';
 import { useOverlay } from '@/overlay/store';
 import { tapHaptic } from '@/utils/haptics';
+import { webLink } from '@/utils/web-link';
 
 const COMMON = ['👍', '❤️', '😂', '😮', '😢', '😡', '🎉', '🙏', '🔥', '👀', '🤔', '😍', '🥰', '😭', '🤣', '👏', '💯', '✨', '😊', '😅', '🫡', '🤝', '💜', '🫂'];
 const CELL = 48;
@@ -84,11 +86,11 @@ export function ReactorsSheet({ status }: { status: Post }) {
             {group.accounts.map((account) => (
               <Pressable
                 key={account.id}
-                onPress={() => {
-                  close();
-                  router.push({ pathname: '/account/[id]', params: { id: account.id } });
-                }}
                 accessibilityRole="button"
+                {...webLink(accountPath(account.id), () => {
+                  close();
+                  router.push(accountPath(account.id));
+                })}
                 accessibilityLabel={t('notifications.row.openAccount', { acct: account.handle })}
                 style={({ pressed }) => [styles.person, pressed && { opacity: Press.opacity }]}>
                 <Avatar uri={account.avatar} size={36} />

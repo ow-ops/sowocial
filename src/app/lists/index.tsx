@@ -33,10 +33,10 @@ function StarterPacksSection() {
           key={pack.uri}
           title={starterPackName(pack)}
           chevron
-          onPress={() => router.push({ pathname: '/starter-pack/[id]', params: { id: listId(pack.uri) } })}
+          href={`/starter-pack/${encodeURIComponent(listId(pack.uri))}`}
         />
       ))}
-      <Row title={t('profile.starterPacks.new')} chevron onPress={() => router.push('/starter-pack/create')} />
+      <Row title={t('profile.starterPacks.new')} chevron href="/starter-pack/create" />
     </Section>
   );
 }
@@ -74,7 +74,7 @@ export default function Lists() {
             title={list.title}
             detail={list.exclusive ? t('profile.lists.exclusiveDetail') : list.purpose === 'mod' ? t('profile.lists.kind.mod.label') : undefined}
             chevron
-            onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
+            href={`/lists/${encodeURIComponent(list.id)}`}
           />
         ))}
       </Section>

@@ -7,7 +7,7 @@ import type { RichContent } from '@/model/content';
 import type { Post } from '@/model/post';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
-jest.mock('@/hooks/use-open-account', () => ({ useOpenAccount: () => jest.fn() }));
+jest.mock('@/hooks/use-open-account', () => ({ useOpenAccount: () => jest.fn(), useAccountHref: () => (id: string) => `/account/${id}` }));
 jest.mock('@/hooks/use-open-url', () => ({ useOpenUrl: () => jest.fn() }));
 jest.mock('@/utils/haptics', () => ({ tapHaptic: jest.fn() }));
 

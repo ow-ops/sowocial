@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { ScrollView, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -17,9 +17,11 @@ import { EmojiText } from '@/components/status-content';
 import { ThemedText } from '@/components/themed-text';
 import { Hairline, Pill, Press, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { accountPath } from '@/hooks/use-open-account';
 import type { Author } from '@/model/post';
+import { webLink } from '@/utils/web-link';
 
-const openAccount = (id: string) => router.push({ pathname: '/account/[id]', params: { id } });
+const accountLink = (id: string) => webLink(accountPath(id), () => router.push(accountPath(id)));
 
 export function MovedBanner({ target }: { target: Author }) {
   const { t } = useTranslation();
@@ -28,7 +30,7 @@ export function MovedBanner({ target }: { target: Author }) {
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={t('profile.moved.a11y', { acct: target.handle })}
-      onPress={() => openAccount(target.id)}
+      {...accountLink(target.id)}
       style={({ pressed }) => [
         styles.moved,
         { backgroundColor: theme.surface, borderBottomColor: theme.border },
@@ -64,13 +66,13 @@ export function FollowRequestsButton() {
   );
 }
 
-function Chip({ label, accessibilityLabel, onPress }: { label: string; accessibilityLabel: string; onPress: () => void }) {
+function Chip({ label, accessibilityLabel, href }: { label: string; accessibilityLabel: string; href: Extract<Href, string> }) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={accessibilityLabel}
-      onPress={onPress}
+      {...webLink(href, () => router.push(href))}
       style={({ pressed }) => [styles.chip, { borderColor: theme.outline }, pressed && { opacity: Press.opacity }]}>
       <ThemedText type="meta" themeColor="heading">
         {label}
@@ -90,7 +92,7 @@ export function FeaturedTags({ id }: { id: string }) {
           key={tag.id}
           label={`#${tag.name}`}
           accessibilityLabel={t('profile.featuredTags.open', { name: tag.name })}
-          onPress={() => router.push({ pathname: '/tag/[name]', params: { name: tag.name } })}
+          href={`/tag/${encodeURIComponent(tag.name)}`}
         />
       ))}
     </View>
@@ -114,7 +116,7 @@ export function ActorStarterPacks({ id }: { id: string }) {
               key={pack.uri}
               label={name}
               accessibilityLabel={t('profile.starterPacks.open', { name })}
-              onPress={() => router.push({ pathname: '/starter-pack/[id]', params: { id: listId(pack.uri) } })}
+              href={`/starter-pack/${encodeURIComponent(listId(pack.uri))}`}
             />
           );
         })}
@@ -138,7 +140,7 @@ export function EndorsedAccounts({ id }: { id: string }) {
             key={account.id}
             accessibilityRole="link"
             accessibilityLabel={t('profile.endorsed.open', { acct: account.handle })}
-            onPress={() => openAccount(account.id)}
+            {...accountLink(account.id)}
             style={({ pressed }) => [styles.endorsed, pressed && { opacity: Press.opacity }]}>
             <Avatar uri={account.avatar} size={48} />
             <EmojiText type="meta" text={account.displayName} emojis={account.emojis} numberOfLines={1} />

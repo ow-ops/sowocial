@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useFollowedTags, useSetTagFollowing } from '@/api/ap/tags';
@@ -18,7 +17,7 @@ export default function FollowedTags() {
         <ActionRow
           title={`#${tag.name}`}
           chevron
-          onPress={() => router.push({ pathname: '/tag/[name]', params: { name: tag.name } })}
+          href={`/tag/${encodeURIComponent(tag.name)}`}
           label={t('profile.followedTags.unfollow')}
           accessibilityLabel={t('profile.followedTags.unfollowA11y', { name: tag.name })}
           failedTitle={t('profile.followedTags.unfollowFailed')}

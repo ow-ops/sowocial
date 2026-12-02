@@ -48,38 +48,38 @@ export default function SettingsScreenRoute() {
       </Section>
 
       <Section title={t('settings.reading.title')}>
-        <Row title={t('settings.reading.title')} chevron onPress={() => router.push('/settings/reading')} />
+        <Row title={t('settings.reading.title')} chevron href="/settings/reading" />
       </Section>
 
       {capabilities?.moderationLists && (
         <Section title={t('settings.privacy.title')}>
-          <Row title={t('settings.privacy.muted')} chevron onPress={() => router.push('/settings/muted')} />
-          <Row title={t('settings.privacy.blocked')} chevron onPress={() => router.push('/settings/blocked')} />
-          <Row title={t('settings.privacy.blockedServers')} chevron onPress={() => router.push('/settings/blocked-domains')} />
+          <Row title={t('settings.privacy.muted')} chevron href="/settings/muted" />
+          <Row title={t('settings.privacy.blocked')} chevron href="/settings/blocked" />
+          <Row title={t('settings.privacy.blockedServers')} chevron href="/settings/blocked-domains" />
         </Section>
       )}
 
       {capabilities?.listPurposes && (
         <Section title={t('settings.privacy.title')}>
-          <Row title={t('settings.moderationLists.title')} chevron onPress={() => router.push('/settings/moderation-lists')} />
+          <Row title={t('settings.moderationLists.title')} chevron href="/settings/moderation-lists" />
         </Section>
       )}
 
       {capabilities?.filters && (
         <Section title={t('settings.content.title')}>
-          <Row title={t('settings.content.filters')} chevron onPress={() => router.push('/settings/filters')} />
+          <Row title={t('settings.content.filters')} chevron href="/settings/filters" />
         </Section>
       )}
 
       {capabilities?.mutedWords && (
         <Section title={t('settings.content.title')}>
-          <Row title={t('settings.mutedWords.title')} chevron onPress={() => router.push('/settings/muted-words')} />
+          <Row title={t('settings.mutedWords.title')} chevron href="/settings/muted-words" />
         </Section>
       )}
 
       {capabilities?.services && (
         <Section title={t('settings.services.section')}>
-          <Row title={t('settings.services.title')} chevron onPress={() => router.push('/settings/services')} />
+          <Row title={t('settings.services.title')} chevron href="/settings/services" />
         </Section>
       )}
 
@@ -91,7 +91,7 @@ export default function SettingsScreenRoute() {
 
       {moderator && (
         <Section title={t('moderation.title')}>
-          <Row title={t('moderation.title')} chevron onPress={() => router.push('/moderation')} />
+          <Row title={t('moderation.title')} chevron href="/moderation" />
         </Section>
       )}
 

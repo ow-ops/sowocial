@@ -9,7 +9,9 @@ import { QueryState } from '@/components/query-state';
 import { Row, Section } from '@/components/settings';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { accountPath } from '@/hooks/use-open-account';
 import { useTheme } from '@/hooks/use-theme';
+import { webLink } from '@/utils/web-link';
 import type { ModListKind } from '@/api/backend/types';
 
 function SubscriptionRow({ id, kind, on, title, detail }: { id: string; kind: ModListKind; on: boolean; title: string; detail: string }) {
@@ -47,7 +49,7 @@ export function ModerationList({ id }: { id: string }) {
           <Pressable
             accessibilityRole="link"
             hitSlop={Spacing.two}
-            onPress={() => router.push({ pathname: '/account/[id]', params: { id: list.creator.id } })}>
+            {...webLink(accountPath(list.creator.id), () => router.push(accountPath(list.creator.id)))}>
             <ThemedText type="meta">{t('profile.lists.createdBy', { handle: list.creator.handle })}</ThemedText>
           </Pressable>
         </View>

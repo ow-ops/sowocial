@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
@@ -81,7 +81,7 @@ function ServerDetails() {
           <Row
             title={t('announcements.count', { count: announcements.length })}
             chevron
-            onPress={() => router.push('/settings/announcements')}
+            href="/settings/announcements"
           />
         </Section>
       )}
@@ -99,7 +99,7 @@ function ServerDetails() {
               detail={`@${contact.account.acct}`}
               leading={<Avatar uri={contact.account.avatar} size={40} />}
               chevron
-              onPress={() => router.push({ pathname: '/account/[id]', params: { id: contact.account.id } })}
+              href={`/account/${encodeURIComponent(contact.account.id)}`}
             />
           )}
           {contact.email ? (

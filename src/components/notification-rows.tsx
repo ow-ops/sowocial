@@ -20,6 +20,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { contentToText } from '@/model/content';
 import type { Notification, NotificationType, Post } from '@/model/post';
 import { shortRelativeTime } from '@/utils/relative-time';
+import { webLink } from '@/utils/web-link';
 
 type LabelKey = 'favourite' | 'reblog' | 'follow' | 'followRequest' | 'poll' | 'update' | 'liked' | 'reposted';
 
@@ -93,18 +94,19 @@ type ShellProps = {
   hint: string;
   expanded?: boolean;
   onPress: () => void;
+  href?: string;
   icon: SymbolViewProps['name'];
   children: ReactNode;
 };
 
-export function RowShell({ summary, hint, expanded, onPress, icon, children }: ShellProps) {
+export function RowShell({ summary, hint, expanded, onPress, href, icon, children }: ShellProps) {
   const theme = useTheme();
   const source = useAccountSource(useBothNetworks());
   return (
     <View style={[styles.row, { backgroundColor: theme.page, borderBottomColor: theme.border }]}>
       <Pressable
-        onPress={onPress}
         accessibilityRole="button"
+        {...(href ? webLink(href, onPress) : { onPress })}
         accessibilityLabel={source ? `${source.label}. ${summary}` : summary}
         accessibilityHint={hint}
         accessibilityState={expanded === undefined ? undefined : { expanded }}
@@ -154,6 +156,9 @@ export function NotificationRow({
     createdAt: n.createdAt,
   });
 
+  const profile = `/account/${n.author.id}` as const;
+  const target = starterPack ? `/starter-pack/${listId(starterPack)}` : n.post ? `/post/${n.post.id}` : profile;
+
   return (
     <RowShell
       summary={summary}
@@ -163,13 +168,14 @@ export function NotificationRow({
           ? router.push({ pathname: '/starter-pack/[id]', params: { id: listId(starterPack) } })
           : n.post
             ? router.push(`/post/${n.post.id}`)
-            : router.push(`/account/${n.author.id}`)
+            : router.push(profile)
       }
+      href={target}
       icon={label?.icon ?? { ios: 'bell', android: 'notifications', web: 'notifications' }}>
       <Pressable
-        onPress={() => router.push(`/account/${n.author.id}`)}
         hitSlop={AVATAR_HIT_SLOP}
         accessibilityRole="button"
+        {...webLink(profile, () => router.push(profile))}
         accessibilityLabel={t('notifications.row.openAccount', { acct: n.author.handle })}>
         <Avatar uri={n.author.avatar} size={36} />
       </Pressable>
@@ -224,6 +230,7 @@ export function GroupRow({ group, unread }: { group: NotificationGroup; unread: 
       }
       expanded={isFollows ? expanded : undefined}
       onPress={() => (isFollows ? setExpanded(!expanded) : router.push(`/post/${status!.id}`))}
+      href={isFollows || !status ? undefined : `/post/${status.id}`}
       icon={label.icon}>
       <View style={styles.stack} pointerEvents="none" {...HIDDEN}>
         {notifications.slice(0, MAX_STACKED).map((n, i) => (
@@ -247,8 +254,8 @@ export function GroupRow({ group, unread }: { group: NotificationGroup; unread: 
           {notifications.map((n) => (
             <Pressable
               key={n.id}
-              onPress={() => router.push(`/account/${n.author.id}`)}
               accessibilityRole="button"
+              {...webLink(`/account/${n.author.id}`, () => router.push(`/account/${n.author.id}`))}
               accessibilityLabel={t('notifications.row.openAccount', { acct: n.author.handle })}
               style={styles.member}>
               <Avatar uri={n.author.avatar} size={STACK_SIZE} />

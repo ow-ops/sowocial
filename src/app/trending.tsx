@@ -101,7 +101,7 @@ function TrendingTags({ header }: HeaderProps) {
             title={`#${tag.name}`}
             detail={t('timeline.trending.uses', { count: uses })}
             chevron
-            onPress={() => router.push({ pathname: '/tag/[name]', params: { name: tag.name } })}
+            href={`/tag/${encodeURIComponent(tag.name)}`}
           />
         );
       }}

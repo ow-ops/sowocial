@@ -13,6 +13,7 @@ import { Hairline, Pill, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { ChatConvo } from '@/model/chat';
 import { shortRelativeTime } from '@/utils/relative-time';
+import { webLink } from '@/utils/web-link';
 
 export function BskyConversations() {
   const { t } = useTranslation();
@@ -51,15 +52,17 @@ function ConvoRow({ convo }: { convo: ChatConvo }) {
     .filter(Boolean)
     .join('. ');
 
+  const href = `/messages/${encodeURIComponent(convo.id)}?title=${encodeURIComponent(convo.title)}` as const;
+
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/messages/[id]', params: { id: convo.id, title: convo.title } })}
+      accessibilityRole="button"
+      {...webLink(href, () => router.push(href))}
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: theme.page, borderBottomColor: theme.border },
         pressed && { backgroundColor: theme.surface },
       ]}
-      accessibilityRole="button"
       accessibilityLabel={label}>
       <View style={styles.avatar}>
         {convo.members[0]?.avatar ? <Avatar uri={convo.members[0].avatar} /> : <View style={[styles.avatar, { backgroundColor: theme.surface, borderRadius: Pill }]} />}

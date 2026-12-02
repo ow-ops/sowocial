@@ -7,10 +7,11 @@ import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from 'react-
 import { useTranslation } from 'react-i18next';
 
 import { useModeratedPost } from '@/api/bsky/moderation';
-import { useOpenAccount } from '@/hooks/use-open-account';
+import { useAccountHref, useOpenAccount } from '@/hooks/use-open-account';
 import { useOpenUrl } from '@/hooks/use-open-url';
 import { Avatar } from '@/components/avatar';
 import { FilteredStatus } from '@/components/filtered-status';
+import { HoverLink } from '@/components/hover-link';
 import { EditedMarker } from '@/components/edited-marker';
 import { LikeBurst, type BurstPoint } from '@/components/like-burst';
 import { MenuOpenContext } from '@/components/menu-open';
@@ -23,7 +24,7 @@ import { StatusRows, useInStatusRows, useStatusRow } from '@/components/status-r
 import { levelColor, replyAvatar, replyInset, ThreadLine, ThreadRails, underPostPadding } from '@/components/thread-line';
 import { DirectTint, Hairline, Radius, Shadow, Spacing } from '@/constants/theme';
 import { useDoubleTapLike } from '@/hooks/use-double-tap-like';
-import { useOpenStatus } from '@/hooks/use-open-status';
+import { useOpenStatus, useStatusHref } from '@/hooks/use-open-status';
 import { usePostView } from '@/hooks/use-post-view';
 import { useTheme } from '@/hooks/use-theme';
 import { contentToText, firstContentLink } from '@/model/content';
@@ -34,6 +35,7 @@ import { replyHandle } from '@/utils/timeline';
 import { ReplyParent } from '@/components/reply-parent';
 import { useKeyboardFocus } from '@/shortcuts/use-keyboard-focus';
 import { usePref } from '@/prefs/store';
+import { openInNewTab, webLink } from '@/utils/web-link';
 
 extend([mixPlugin]);
 
@@ -78,8 +80,10 @@ function StatusCardView({
 }: Props) {
   const { t } = useTranslation();
   const openAccount = useOpenAccount();
+  const accountHref = useAccountHref();
   const theme = useTheme();
   const open = useOpenStatus();
+  const statusHref = useStatusHref();
   const openUrl = useOpenUrl();
   const [hovered, setHovered] = useRecyclingState(false, [status.key]);
   const [menuOpen, setMenuOpen] = useRecyclingState(false, [status.key]);
@@ -98,6 +102,10 @@ function StatusCardView({
   const webWide = wide && Platform.OS === 'web';
   const hoverActions = webWide && !preview;
   const toolbar = hoverActions && (hovered || menuOpen);
+  const webLinks = Platform.OS === 'web' && !preview;
+  const profileHref = accountHref(status.author.id, status.accountKey);
+  const openProfile = () => openAccount(status.author.id, status.accountKey);
+  const openPost = () => open(status, `/post/${status.id}`);
   const mediaMaxHeight = webWide || density.capMedia ? density.mediaMaxHeight : undefined;
 
   const nested = rails !== undefined;
@@ -126,7 +134,7 @@ function StatusCardView({
   const onAccessibilityAction = (event: { nativeEvent: { actionName: string } }) => {
     switch (event.nativeEvent.actionName) {
       case 'profile':
-        return openAccount(status.author.id, status.accountKey);
+        return openProfile();
       case 'warning':
         AccessibilityInfo.announceForAccessibility(revealed ? t('status.card.warningHidden') : t('status.card.warningShown'));
         return setRevealed((r) => !r);
@@ -148,7 +156,7 @@ function StatusCardView({
   const onPress = useDoubleTapLike(
     status,
     cardRef,
-    () => open(status, `/post/${status.id}`),
+    openPost,
     (tap) => setBurst((b) => ({ id: (b?.id ?? 0) + 1, ...tap })),
     actions.like,
   );
@@ -157,7 +165,8 @@ function StatusCardView({
     <Pressable
       ref={cardRef}
       disabled={preview}
-      onPress={onPress}
+      // Holds other links, so it cannot be an <a>.
+      onPress={(event) => openInNewTab(event, statusHref(status)) || onPress(event)}
       // On web a button role renders a <button>, which cannot contain the card's own buttons.
       accessibilityRole={Platform.OS === 'web' ? undefined : 'button'}
       accessibilityLabel={(() => {
@@ -236,26 +245,59 @@ function StatusCardView({
       <View style={styles.row}>
         <Pressable
           disabled={preview}
-          onPress={() => openAccount(status.author.id, status.accountKey)}
           style={styles.avatar}
           accessibilityRole="button"
+          {...(!preview && webLink(profileHref, openProfile))}
           accessibilityLabel={t('status.card.openAccount', { acct: status.author.handle })}>
           <Avatar uri={status.author.avatar} size={avatar} />
         </Pressable>
 
         <View style={[styles.body, { gap: density.gap }]}>
           <View style={styles.meta}>
-            <EmojiText
-              type="name"
-              numberOfLines={1}
-              style={styles.name}
-              text={status.author.displayName}
-              emojis={status.author.emojis}
-            />
-            <ThemedText type="meta" numberOfLines={1} style={styles.handle}>
-              @{status.author.handle}
-            </ThemedText>
-            <ThemedText type="meta">{shortRelativeTime(status.createdAt)}</ThemedText>
+            {webLinks ? (
+              <HoverLink href={profileHref} onOpen={openProfile} style={styles.name}>
+                {(underline) => (
+                  <EmojiText
+                    type="name"
+                    numberOfLines={1}
+                    style={underline}
+                    text={status.author.displayName}
+                    emojis={status.author.emojis}
+                  />
+                )}
+              </HoverLink>
+            ) : (
+              <EmojiText
+                type="name"
+                numberOfLines={1}
+                style={styles.name}
+                text={status.author.displayName}
+                emojis={status.author.emojis}
+              />
+            )}
+            {webLinks ? (
+              // The wrapper keeps the handle's share of the row; only the text itself is the link.
+              <View style={styles.handle}>
+                <HoverLink href={profileHref} onOpen={openProfile} style={styles.handleLink}>
+                  {(underline) => (
+                    <ThemedText type="meta" numberOfLines={1} style={underline}>
+                      @{status.author.handle}
+                    </ThemedText>
+                  )}
+                </HoverLink>
+              </View>
+            ) : (
+              <ThemedText type="meta" numberOfLines={1} style={styles.handle}>
+                @{status.author.handle}
+              </ThemedText>
+            )}
+            {webLinks ? (
+              <HoverLink href={statusHref(status)} onOpen={openPost}>
+                {(underline) => <ThemedText type="meta" style={underline}>{shortRelativeTime(status.createdAt)}</ThemedText>}
+              </HoverLink>
+            ) : (
+              <ThemedText type="meta">{shortRelativeTime(status.createdAt)}</ThemedText>
+            )}
             {direct && (
               <SymbolView
                 name={{ ios: 'at', android: 'alternate_email', web: 'alternate_email' }}
@@ -352,6 +394,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: 0,
     minWidth: 0,
+  },
+  handleLink: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
   },
   body: {
     flex: 1,

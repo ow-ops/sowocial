@@ -1,4 +1,4 @@
-import { Link, useRouter, useSegments } from 'expo-router';
+import { useRouter, useSegments } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { Radius, RailWidth, Spacing, TouchTarget } from '@/constants/theme';
 import { useNotificationsUnread } from '@/hooks/use-notifications-unread';
 import { useTheme } from '@/hooks/use-theme';
 import { reselectTab } from '@/utils/tab-reselect';
+import { webLink } from '@/utils/web-link';
 
 const ITEMS = [
   { name: 'home', href: '/home', icon: { ios: 'house', android: 'home', web: 'home' } },
@@ -92,24 +93,26 @@ function RailItem({
   onReselect?: () => void;
 }) {
   const theme = useTheme();
+  const router = useRouter();
   const [hovered, setHovered] = useState(false);
+  // Not expo-router's Link: its onPress replaces the navigation handler on a Pressable, and the
+  // click then falls through to the <a> as a full page load.
   return (
-    <Link href={href} asChild onPress={onReselect}>
-      <Pressable
-        aria-current={active ? 'page' : undefined}
-        accessibilityLabel={accessibilityLabel}
-        onHoverIn={() => setHovered(true)}
-        onHoverOut={() => setHovered(false)}
-        style={StyleSheet.flatten([styles.item, (active || hovered) && { backgroundColor: theme.surface }])}>
-        <View style={styles.icon}>
-          <SymbolView name={icon} size={22} tintColor={active ? theme.primary : theme.text} />
-          {flagged && <View style={[styles.dot, { backgroundColor: theme.danger, borderColor: theme.canvas }]} />}
-        </View>
-        <ThemedText type="label" style={{ color: active ? theme.heading : theme.text }}>
-          {label}
-        </ThemedText>
-      </Pressable>
-    </Link>
+    <Pressable
+      {...webLink(href, onReselect ?? (() => router.navigate(href)))}
+      aria-current={active ? 'page' : undefined}
+      accessibilityLabel={accessibilityLabel}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      style={StyleSheet.flatten([styles.item, (active || hovered) && { backgroundColor: theme.surface }])}>
+      <View style={styles.icon}>
+        <SymbolView name={icon} size={22} tintColor={active ? theme.primary : theme.text} />
+        {flagged && <View style={[styles.dot, { backgroundColor: theme.danger, borderColor: theme.canvas }]} />}
+      </View>
+      <ThemedText type="label" style={{ color: active ? theme.heading : theme.text }}>
+        {label}
+      </ThemedText>
+    </Pressable>
   );
 }
 

@@ -10,9 +10,10 @@ import { Avatar } from '@/components/avatar';
 import { EmojiText } from '@/components/status-content';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useOpenStatus } from '@/hooks/use-open-status';
+import { useOpenStatus, useStatusHref } from '@/hooks/use-open-status';
 import { contentToText } from '@/model/content';
 import type { Post } from '@/model/post';
+import { webLink } from '@/utils/web-link';
 
 function useParent(status: Post, known?: Post) {
   const reply = status.replyTo;
@@ -45,13 +46,14 @@ function ReplyingTo({ handle }: { handle?: string }) {
 function ParentLine({ parent: original }: { parent: Post }) {
   const { t } = useTranslation();
   const open = useOpenStatus();
+  const statusHref = useStatusHref();
   const parent = useModeratedPost(original);
 
   const text = parent.contentWarning || contentToText(parent.content);
   return (
     <Pressable
-      onPress={() => open(parent, `/post/${parent.id}`)}
       accessibilityRole="button"
+      {...webLink(statusHref(parent), () => open(parent, `/post/${parent.id}`))}
       accessibilityLabel={t('status.card.replyingToPost', { acct: parent.author.handle, text })}
       style={styles.row}>
       <Avatar uri={parent.author.avatar} size={16} />

@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -24,12 +25,12 @@ export function ActionButton({ label, accessibilityLabel, failedTitle, run }: Ac
   );
 }
 
-type RowProps = ActionProps & { title: string; chevron?: boolean; onPress?: () => void };
+type RowProps = ActionProps & { title: string; chevron?: boolean; href?: ComponentProps<typeof Row>['href'] };
 
-export function ActionRow({ title, chevron, onPress, ...action }: RowProps) {
+export function ActionRow({ title, chevron, href, ...action }: RowProps) {
   return (
     <View style={styles.item}>
-      <Row title={title} chevron={chevron} onPress={onPress} trailing={<ActionButton {...action} />} />
+      <Row title={title} chevron={chevron} href={href} trailing={<ActionButton {...action} />} />
     </View>
   );
 }

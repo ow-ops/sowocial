@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -160,7 +160,7 @@ export default function SearchScreen() {
               <Row
                 title={t('timeline.instance.browse', { domain: browseDomain })}
                 chevron
-                onPress={() => router.push(`/instance/${browseDomain}`)}
+                href={`/instance/${encodeURIComponent(browseDomain)}`}
               />
             </Section>
           )}
@@ -176,12 +176,7 @@ export default function SearchScreen() {
                       detail={`@${a.handle}`}
                       leading={<Avatar uri={a.avatar} />}
                       chevron
-                      onPress={() =>
-                        router.push({
-                          pathname: '/account/[id]',
-                          params: { id: a.id },
-                        })
-                      }
+                      href={`/account/${encodeURIComponent(a.id)}`}
                     />
                   ))}
                 </Section>
@@ -194,12 +189,7 @@ export default function SearchScreen() {
                       title={`#${tag.name}`}
                       detail={tag.following ? t('timeline.search.following') : undefined}
                       chevron
-                      onPress={() =>
-                        router.push({
-                          pathname: '/tag/[name]',
-                          params: { name: tag.name },
-                        })
-                      }
+                      href={`/tag/${encodeURIComponent(tag.name)}`}
                     />
                   ))}
                 </Section>
@@ -287,12 +277,7 @@ function Explore({ recent, onRun }: { recent: ReturnType<typeof useRecentSearche
               title={`#${tag.name}`}
               detail={tag.uses === undefined ? undefined : t('timeline.trending.uses', { count: tag.uses })}
               chevron
-              onPress={() =>
-                router.push({
-                  pathname: '/tag/[name]',
-                  params: { name: tag.name },
-                })
-              }
+              href={`/tag/${encodeURIComponent(tag.name)}`}
             />
           ))}
         </Section>
@@ -302,32 +287,22 @@ function Explore({ recent, onRun }: { recent: ReturnType<typeof useRecentSearche
           <Row
             title={t('timeline.search.bookmarks')}
             chevron
-            onPress={() =>
-              router.push({
-                pathname: '/saved/[kind]',
-                params: { kind: 'bookmarks' },
-              })
-            }
+            href="/saved/bookmarks"
           />
         )}
         {favourites && (
           <Row
             title={t('timeline.search.favourites')}
             chevron
-            onPress={() =>
-              router.push({
-                pathname: '/saved/[kind]',
-                params: { kind: 'favourites' },
-              })
-            }
+            href="/saved/favourites"
           />
         )}
-        {lists && <Row title={t('timeline.search.lists')} chevron onPress={() => router.push('/lists')} />}
-        {tags && <Row title={t('timeline.search.followedHashtags')} chevron onPress={() => router.push('/followed-tags')} />}
+        {lists && <Row title={t('timeline.search.lists')} chevron href="/lists" />}
+        {tags && <Row title={t('timeline.search.followedHashtags')} chevron href="/followed-tags" />}
         {suggestions.kind === 'trending' && (
-          <Row title={t('common.nav.trending')} chevron onPress={() => router.push('/trending')} />
+          <Row title={t('common.nav.trending')} chevron href="/trending" />
         )}
-        {feeds && <Row title={t('timeline.feeds.title')} chevron onPress={() => router.push('/feeds')} />}
+        {feeds && <Row title={t('timeline.feeds.title')} chevron href="/feeds" />}
       </Section>
     </>
   );

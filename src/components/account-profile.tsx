@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +30,7 @@ import { useTheme } from '@/hooks/use-theme';
 import type { Author, ProfileField } from '@/model/post';
 import { domainOf, fullHandle } from '@/utils/acct';
 import { tapHaptic } from '@/utils/haptics';
+import { webLink } from '@/utils/web-link';
 
 export function AccountProfile({ id, underTabs = false }: { id: string; underTabs?: boolean }) {
   const { t } = useTranslation();
@@ -179,13 +180,13 @@ function ProfileHeader({ id }: { id: string }) {
           <Count
             value={counts.following}
             label={t('profile.counts.following')}
-            onPress={() => router.push({ pathname: '/follows/[id]', params: { id, kind: 'following' } })}
+            href={`/follows/${encodeURIComponent(id)}?kind=following`}
           />
           <ThemedText type="meta">·</ThemedText>
           <Count
             value={counts.followers}
             label={t('profile.counts.followers', { count: counts.followers })}
-            onPress={() => router.push({ pathname: '/follows/[id]', params: { id, kind: 'followers' } })}
+            href={`/follows/${encodeURIComponent(id)}?kind=followers`}
           />
         </View>
 
@@ -341,7 +342,7 @@ function RelationshipBadges({ id }: { id: string }) {
   ));
 }
 
-function Count({ value, label, onPress }: { value: number; label: string; onPress?: () => void }) {
+function Count({ value, label, href }: { value: number; label: string; href?: Extract<Href, string> }) {
   const { t } = useTranslation();
   const text = (
     <ThemedText type="meta">
@@ -351,13 +352,13 @@ function Count({ value, label, onPress }: { value: number; label: string; onPres
       {label}
     </ThemedText>
   );
-  if (!onPress) return text;
+  if (!href) return text;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t('profile.counts.a11y', { count: value, label })}
       hitSlop={{ top: 13, bottom: 13, left: Spacing.one, right: Spacing.one }}
-      onPress={onPress}
+      {...webLink(href, () => router.push(href))}
       style={({ pressed }) => pressed && { opacity: Press.opacity }}>
       {text}
     </Pressable>

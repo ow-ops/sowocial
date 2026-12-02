@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import type { ModListKind } from '@/api/backend/types';
@@ -25,7 +24,7 @@ function Subscriptions({ kind }: { kind: ModListKind }) {
           title={list.title}
           detail={list.creator.handle}
           chevron
-          onPress={() => router.push({ pathname: '/lists/[id]', params: { id: list.id } })}
+          href={`/lists/${encodeURIComponent(list.id)}`}
         />
       ))}
     </Section>

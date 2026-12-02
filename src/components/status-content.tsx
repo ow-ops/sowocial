@@ -1,14 +1,14 @@
 import RenderHTML, {
   defaultHTMLElementModels,
   HTMLContentModel,
+  type CustomMixedRenderer,
   type CustomRendererProps,
   type MixedStyleRecord,
-  type RenderersProps,
   type TBlock,
 } from '@native-html/render';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef } from 'react';
+import { createContext, use, useMemo } from 'react';
 import { Platform, Text, View } from 'react-native';
 
 import { ThemedText, useTextStyle, type ThemedTextProps } from '@/components/themed-text';
@@ -17,11 +17,12 @@ import { useColumn } from '@/hooks/use-column';
 import { useOpenUrl } from '@/hooks/use-open-url';
 import { useTheme } from '@/hooks/use-theme';
 import type { RichContent, Segment } from '@/model/content';
-import { useOpenAccount } from '@/hooks/use-open-account';
+import { useAccountHref, useOpenAccount } from '@/hooks/use-open-account';
 import type { Emoji, Hashtag, Mention } from '@/model/post';
 import { EMOJI_SIZE, emojifyHtml, SHORTCODE } from '@/utils/emoji';
 import { isWebUrl } from '@/utils/links';
 import { renderMarkdown } from '@/utils/markdown';
+import { webLink } from '@/utils/web-link';
 
 const customHTMLElementModels = {
   img: defaultHTMLElementModels.img.extend({ contentModel: HTMLContentModel.mixed }),
@@ -42,7 +43,34 @@ function EmojiImage({ tnode }: CustomRendererProps<TBlock>) {
   );
 }
 
-const renderers = { img: EmojiImage };
+type LinkProps = ReturnType<typeof webLink>;
+
+const LinkContext = createContext<(href: string, className?: string) => Partial<LinkProps>>(() => ({}));
+
+const hoverUnderline = Platform.OS === 'web' ? { dataSet: { postLink: '' } } : {};
+const HoverStyle = () =>
+  Platform.OS === 'web' ? (
+    <style href="sowocial-post-links" precedence="default">
+      {'[data-post-link]:hover { text-decoration-line: underline; }'}
+    </style>
+  ) : null;
+
+const Anchor: CustomMixedRenderer = function Anchor({ TDefaultRenderer, ...props }) {
+  const link = use(LinkContext);
+  const { href, class: className } = props.tnode.attributes;
+  if (!href) return <TDefaultRenderer {...props} />;
+  const { onPress, ...attrs } = link(href, className);
+  return (
+    <TDefaultRenderer
+      {...props}
+      onPress={onPress}
+      textProps={{ ...props.textProps, ...attrs, ...hoverUnderline }}
+      viewProps={{ ...props.viewProps, ...attrs }}
+    />
+  );
+};
+
+const renderers = { img: EmojiImage, a: Anchor };
 
 // Android sits an inline image on the text baseline, so it rides above the capitals; this centres it on them.
 const inlineEmoji = (size: number) =>
@@ -96,6 +124,7 @@ export function StatusContent({
   const theme = useTheme();
   const router = useRouter();
   const openAccount = useOpenAccount();
+  const accountHref = useAccountHref();
   const openUrl = useOpenUrl();
   const { width } = useColumn();
   const lead = useTextStyle('lead');
@@ -130,29 +159,24 @@ export function StatusContent({
     [content.kind, html, emojis],
   );
 
-  const openLink = async (href: string, className = '') => {
+  // Points mentions and hashtags at their in-app pages, so the href matches where a click goes.
+  const linkFor = (href: string, className = '') => {
     const mention = mentions.find((m) => m.url === href);
-    if (mention) return openAccount(mention.id);
+    if (mention) return webLink(accountHref(mention.id), () => openAccount(mention.id));
 
     const tag =
       tags.find((t) => t.url.toLowerCase() === href.toLowerCase())?.name ??
       (className.includes('hashtag') ? href.match(/\/tags?\/([^/?#]+)$/i)?.[1] : undefined);
-    if (tag) return router.push(`/tag/${decodeURIComponent(tag)}`);
+    if (tag) {
+      const name = decodeURIComponent(tag);
+      return webLink(`/tag/${encodeURIComponent(name)}`, () => router.push(`/tag/${name}`));
+    }
 
-    if (!isWebUrl(href)) return;
-
-    openUrl(href, className.includes('mention'));
+    // Relative paths and other schemes never opened, so they get no href.
+    return isWebUrl(href) ? webLink(href, () => openUrl(href, className.includes('mention'))) : {};
   };
 
-  const openLinkRef = useRef(openLink);
-  useEffect(() => {
-    openLinkRef.current = openLink;
-  });
   const textProps = useMemo(() => ({ selectable }), [selectable]);
-  const renderersProps = useMemo<Partial<RenderersProps>>(
-    () => ({ a: { onPress: (_event, href, attrs) => void openLinkRef.current(href, attrs.class) } }),
-    [],
-  );
 
   if (content.kind === 'segments') {
     if (content.segments.length === 0) return null;
@@ -161,12 +185,18 @@ export function StatusContent({
         segments={content.segments}
         style={[baseStyle, { marginBottom: compact ? 0 : Spacing.two }]}
         selectable={selectable}
-        onOpen={(segment) => {
+        linkFor={(segment) => {
           if (segment.type === 'mention') {
-            if (segment.id) openAccount(segment.id);
-            else if (segment.url) openUrl(segment.url, true);
-          } else if (segment.type === 'tag') router.push(`/tag/${encodeURIComponent(segment.name)}`);
-          else if (segment.type === 'link') openUrl(segment.url);
+            const id = segment.id;
+            if (id) return webLink(accountHref(id), () => openAccount(id));
+            const url = segment.url;
+            return url && isWebUrl(url) ? webLink(url, () => openUrl(url, true)) : {};
+          }
+          if (segment.type === 'tag') {
+            const href = `/tag/${encodeURIComponent(segment.name)}`;
+            return webLink(href, () => router.push(href as `/tag/${string}`));
+          }
+          return isWebUrl(segment.url) ? webLink(segment.url, () => openUrl(segment.url)) : {};
         }}
       />
     );
@@ -186,16 +216,18 @@ export function StatusContent({
   }
 
   return (
-    <RenderHTML
-      source={source}
-      contentWidth={Math.min(width, ColumnWidth) - Spacing.three * 2}
-      baseStyle={baseStyle}
-      tagsStyles={tagsStyles}
-      customHTMLElementModels={customHTMLElementModels}
-      renderers={renderers}
-      renderersProps={renderersProps}
-      defaultTextProps={textProps}
-    />
+    <LinkContext value={linkFor}>
+      <HoverStyle />
+      <RenderHTML
+        source={source}
+        contentWidth={Math.min(width, ColumnWidth) - Spacing.three * 2}
+        baseStyle={baseStyle}
+        tagsStyles={tagsStyles}
+        customHTMLElementModels={customHTMLElementModels}
+        renderers={renderers}
+        defaultTextProps={textProps}
+      />
+    </LinkContext>
   );
 }
 
@@ -205,16 +237,17 @@ function SegmentsText({
   segments,
   style,
   selectable,
-  onOpen,
+  linkFor,
 }: {
   segments: Segment[];
   style: ThemedTextProps['style'];
   selectable: boolean;
-  onOpen: (segment: LinkSegment) => void;
+  linkFor: (segment: LinkSegment) => Partial<LinkProps>;
 }) {
   const theme = useTheme();
   return (
     <ThemedText style={style} selectable={selectable}>
+      <HoverStyle />
       {segments.map((segment, i) => {
         switch (segment.type) {
           case 'text':
@@ -230,7 +263,8 @@ function SegmentsText({
               <Text
                 key={i}
                 accessibilityRole="link"
-                onPress={() => onOpen(segment)}
+                {...linkFor(segment)}
+                {...hoverUnderline}
                 style={{ color: theme.primary }}>
                 {segment.text}
               </Text>

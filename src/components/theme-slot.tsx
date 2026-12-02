@@ -77,7 +77,7 @@ export function OwnThemeNote({ session }: { session: Session }) {
     <Row
       title={t('settings.accountTheme.note', { handle: sessionHandle(session) })}
       chevron
-      onPress={() => router.push({ pathname: '/settings/account-theme', params: { account: accountKey(session) } })}
+      href={`/settings/account-theme?account=${encodeURIComponent(accountKey(session))}`}
     />
   );
 }

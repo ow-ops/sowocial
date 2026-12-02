@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { router, Stack, type Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Children, createContext, Fragment, isValidElement, use, useState, type ReactElement, type ReactNode } from 'react';
 import { Platform, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
@@ -10,6 +10,7 @@ import { ColumnWidth, Hairline, Outlined, Press, Radius, Spacing } from '@/const
 import { useColumn } from '@/hooks/use-column';
 import { useTheme } from '@/hooks/use-theme';
 import { tapHaptic } from '@/utils/haptics';
+import { webLink } from '@/utils/web-link';
 
 export function SettingsScreen({ title, onRefresh, children }: { title?: string; onRefresh?: () => Promise<unknown>; children: ReactNode }) {
   const theme = useTheme();
@@ -106,6 +107,7 @@ type RowProps = {
   leading?: ReactNode;
   trailing?: ReactNode;
   onPress?: () => void;
+  href?: Extract<Href, string>;
   selected?: boolean;
   role?: 'button' | 'radio' | 'switch';
   chevron?: boolean;
@@ -120,6 +122,7 @@ export function Row({
   leading,
   trailing,
   onPress,
+  href,
   selected,
   role,
   chevron,
@@ -129,15 +132,16 @@ export function Row({
 }: RowProps) {
   const theme = useTheme();
   const grouped = use(GroupContext);
-  const accessibilityRole = role ?? (onPress ? 'button' : undefined);
+  const press = href ? webLink(href, () => router.push(href)) : { onPress };
+  const accessibilityRole = role ?? (press.onPress ? 'button' : undefined);
   // The pressable area and trailing controls are siblings so VoiceOver can reach both.
   return (
     <View style={[styles.rowShell, !grouped && [styles.card, { borderColor: selected ? theme.primary : theme.border }]]}>
       <Pressable
-        onPress={onPress}
-        disabled={!onPress}
+        disabled={!press.onPress}
         accessible={accessibilityRole ? undefined : false}
         accessibilityRole={accessibilityRole}
+        {...press}
         accessibilityLabel={accessibilityLabel}
         accessibilityState={role === 'radio' || role === 'switch' ? { checked: !!selected } : selected ? { selected } : undefined}
         style={({ pressed }) => [

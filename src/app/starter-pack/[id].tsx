@@ -18,10 +18,12 @@ import { Section, SectionTitle, SettingsScreen } from '@/components/settings';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, TouchTarget } from '@/constants/theme';
 import { useColumn } from '@/hooks/use-column';
+import { accountPath } from '@/hooks/use-open-account';
 import { useTheme } from '@/hooks/use-theme';
 import { confirmAction } from '@/utils/dialog';
 import { tapHaptic } from '@/utils/haptics';
 import { showError, showToast } from '@/utils/toast';
+import { webLink } from '@/utils/web-link';
 
 export default function StarterPackScreen() {
   const { t } = useTranslation();
@@ -100,7 +102,7 @@ function Header({ pack, list, count, owner }: { pack: AppBskyGraphDefs.StarterPa
         </ThemedText>
         <Pressable
           accessibilityRole="link"
-          onPress={() => router.push({ pathname: '/account/[id]', params: { id: pack.creator.did } })}
+          {...webLink(accountPath(pack.creator.did), () => router.push(accountPath(pack.creator.did)))}
           style={styles.creator}>
           <ThemedText type="meta" themeColor="primary">
             {t('profile.starterPacks.by', { handle: pack.creator.handle })}

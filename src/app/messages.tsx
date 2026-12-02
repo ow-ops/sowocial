@@ -17,11 +17,12 @@ import { InfiniteList } from '@/components/infinite-list';
 import { StatusContent } from '@/components/status-content';
 import { ThemedText } from '@/components/themed-text';
 import { Hairline, Pill, Spacing } from '@/constants/theme';
-import { useOpenStatus } from '@/hooks/use-open-status';
+import { useOpenStatus, useStatusHref } from '@/hooks/use-open-status';
 import { useTheme } from '@/hooks/use-theme';
 import { contentToText } from '@/model/content';
 import { confirmAction } from '@/utils/dialog';
 import { shortRelativeTime } from '@/utils/relative-time';
+import { openInNewTab } from '@/utils/web-link';
 
 export default function MessagesScreen() {
   return useCapabilities().chat ? <BskyConversations /> : <FediverseMessages />;
@@ -67,6 +68,7 @@ function ConversationRow({ conversation: c }: { conversation: Conversation }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const open = useOpenStatus();
+  const statusHref = useStatusHref();
   const markRead = useMarkConversationRead();
   const remove = useDeleteConversation();
   const last = c.lastStatus;
@@ -86,7 +88,8 @@ function ConversationRow({ conversation: c }: { conversation: Conversation }) {
   return (
     <Pressable
       disabled={!last}
-      onPress={() => {
+      onPress={(event) => {
+        if (last && openInNewTab(event, statusHref(last))) return;
         if (c.unread) markRead.mutate(c.id);
         if (last) open(last, `/post/${last.id}`);
       }}
