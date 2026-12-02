@@ -2,7 +2,6 @@ import type { FlashListRef } from '@shopify/flash-list';
 import { useQueryClient, type InfiniteData, type QueryKey, type UseInfiniteQueryResult } from '@tanstack/react-query';
 import { useMemo, useRef, type ReactElement, type RefObject } from 'react';
 import { View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 
 import { useAccountHomePosition, type HomePosition } from '@/api/home-position';
 import type { Timeline } from '@/api/keys';
@@ -103,7 +102,6 @@ function LiveList({
   ...props
 }: LiveProps & { unread?: number }) {
   const queryClient = useQueryClient();
-  const reduceMotion = useReducedMotion();
   // Keeps the pills below the list header (the source switch on Home).
   const headerSize = useListHeaderHeight();
   const pill = usePillPosition(!!props.underTabs, Math.max(0, headerSize.height - scroll.offset));
@@ -113,7 +111,7 @@ function LiveList({
   const gaps = useGaps(source, item.renderItem);
   const overflow = usePendingOverflow(source.queryKey);
   const count = useWaitingCount(source, props.query.data?.pages);
-  const { showNew, keepPosition, onScroll: onJumpScroll } = useScrollToNew(listRef, items[0]?.key, () => {
+  const { showNew, toTop, keepPosition, onScroll: onJumpScroll } = useScrollToNew(listRef, items[0]?.key, () => {
     showPending(queryClient, source);
     return count > 0 || overflow;
   });
@@ -134,6 +132,7 @@ function LiveList({
             onJumpScroll(e);
           }}
           keepPosition={keepPosition}
+          toTop={toTop}
         />
       </StatusRows>
       <NewPostsButton
@@ -141,7 +140,7 @@ function LiveList({
         more={overflow}
         position={pill}
         hidden={scroll.scrolling}
-        onPress={count > 0 || overflow ? showNew : () => listRef.current?.scrollToOffset({ offset: 0, animated: !reduceMotion })}
+        onPress={count > 0 || overflow ? showNew : toTop}
       />
     </View>
   );

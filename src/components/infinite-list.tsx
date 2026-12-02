@@ -1,6 +1,6 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useQueryClient, type InfiniteData, type QueryKey, type UseInfiniteQueryResult } from '@tanstack/react-query';
-import { Stack, useScrollToTop } from 'expo-router';
+import { Stack, useNavigation, useScrollToTop } from 'expo-router';
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { RefreshControl, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
@@ -11,6 +11,7 @@ import { useColumn } from '@/hooks/use-column';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { tapHaptic } from '@/utils/haptics';
+import { onTabReselect } from '@/utils/tab-reselect';
 import { showError, showToast } from '@/utils/toast';
 
 export function useRefreshColors() {
@@ -37,6 +38,7 @@ type Props<T> = {
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   // Off while new posts go in above a list that is about to scroll to them.
   keepPosition?: boolean;
+  toTop?: () => void;
 };
 
 export function InfiniteList<T>({
@@ -54,6 +56,7 @@ export function InfiniteList<T>({
   onRefresh,
   onScroll,
   keepPosition = true,
+  toTop,
 }: Props<T>) {
   const queryClient = useQueryClient();
   const theme = useTheme();
@@ -63,8 +66,15 @@ export function InfiniteList<T>({
   const [refreshing, setRefreshing] = useState(false);
   const ownRef = useRef<FlashListRef<T>>(null);
   const ref = listRef ?? ownRef;
+  const scrollToTop = toTop ?? (() => ref.current?.scrollToOffset({ offset: 0, animated: true }));
+  const tab = useRef({ scrollToTop });
+  useEffect(() => {
+    tab.current.scrollToTop = scrollToTop;
+  });
   // The native tab bar only finds a scroll view that is the tab's first child, which ours are not.
-  useScrollToTop(ref);
+  useScrollToTop(tab);
+  const navigation = useNavigation();
+  useEffect(() => onTabReselect(() => navigation.isFocused() && tab.current.scrollToTop()), [navigation]);
   const firstKey = items[0] === undefined ? undefined : keyExtractor(items[0]);
   // Posts a user refresh merges at index 0 would land above the viewport, so a changed top scrolls to it.
   const refreshedFrom = useRef<{ key: string | undefined } | null>(null);

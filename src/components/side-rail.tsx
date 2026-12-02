@@ -11,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, RailWidth, Spacing, TouchTarget } from '@/constants/theme';
 import { useNotificationsUnread } from '@/hooks/use-notifications-unread';
 import { useTheme } from '@/hooks/use-theme';
+import { reselectTab } from '@/utils/tab-reselect';
 
 const ITEMS = [
   { name: 'home', href: '/home', icon: { ios: 'house', android: 'home', web: 'home' } },
@@ -32,7 +33,10 @@ export function SideRail() {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const current = useSegments()[1];
+  const segments = useSegments();
+  const current = segments[1];
+  // Only the tab's first screen scrolls to the top; deeper in, the link goes back to it.
+  const atRoot = segments.length === 2;
   const { localTimeline } = useCapabilities();
   const unread = useNotificationsUnread();
 
@@ -58,6 +62,7 @@ export function SideRail() {
               accessibilityLabel={flagged ? t('timeline.rail.unread', { label }) : label}
               active={active}
               flagged={!!flagged}
+              onReselect={active && atRoot ? reselectTab : undefined}
             />
           );
         })}
@@ -76,6 +81,7 @@ function RailItem({
   accessibilityLabel,
   active,
   flagged,
+  onReselect,
 }: {
   href: (typeof ITEMS)[number]['href'];
   icon: SymbolViewProps['name'];
@@ -83,11 +89,12 @@ function RailItem({
   accessibilityLabel: string;
   active: boolean;
   flagged: boolean;
+  onReselect?: () => void;
 }) {
   const theme = useTheme();
   const [hovered, setHovered] = useState(false);
   return (
-    <Link href={href} asChild>
+    <Link href={href} asChild onPress={onReselect}>
       <Pressable
         aria-current={active ? 'page' : undefined}
         accessibilityLabel={accessibilityLabel}
