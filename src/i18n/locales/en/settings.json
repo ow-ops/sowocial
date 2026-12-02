@@ -282,6 +282,8 @@
     },
     "alwaysShowSensitive": "Always show sensitive media",
     "alwaysExpandWarnings": "Always expand content warnings",
+    "compactLinkPreviews": "Compact link previews",
+    "compactLinkPreviewsDetail": "Shows a small thumbnail beside the title instead of a large image.",
     "highlightDirect": "Highlight private mentions",
     "highlightDirectDetail": "Tints posts only the people mentioned can see.",
     "links": "Open links in",

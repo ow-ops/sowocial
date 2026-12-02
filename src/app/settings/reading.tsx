@@ -9,7 +9,7 @@ import { Outlined, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { PREF_OPTIONS, setPref, usePref } from '@/prefs/store';
 
-type Toggle = 'alwaysShowSensitive' | 'alwaysExpandWarnings' | 'haptics' | 'altReminder' | 'columns' | 'mixedTimeline' | 'highlightDirect';
+type Toggle = 'alwaysShowSensitive' | 'alwaysExpandWarnings' | 'haptics' | 'altReminder' | 'columns' | 'mixedTimeline' | 'highlightDirect' | 'compactLinkPreviews';
 
 function ToggleRow({ pref, title, detail }: { pref: Toggle; title: string; detail?: string }) {
   const theme = useTheme();
@@ -94,6 +94,11 @@ export default function ReadingScreen() {
           <ToggleRow pref="alwaysShowSensitive" title={t('settings.reading.alwaysShowSensitive')} />
         )}
         <ToggleRow pref="alwaysExpandWarnings" title={t('settings.reading.alwaysExpandWarnings')} />
+        <ToggleRow
+          pref="compactLinkPreviews"
+          title={t('settings.reading.compactLinkPreviews')}
+          detail={t('settings.reading.compactLinkPreviewsDetail')}
+        />
       </Section>
 
       {Platform.OS !== 'web' && (

@@ -23,6 +23,7 @@ export type Prefs = {
   columns: boolean;
   mixedTimeline: boolean;
   highlightDirect: boolean;
+  compactLinkPreviews: boolean;
 };
 
 export const PREF_DEFAULTS: Prefs = {
@@ -37,6 +38,7 @@ export const PREF_DEFAULTS: Prefs = {
   columns: false,
   mixedTimeline: true,
   highlightDirect: true,
+  compactLinkPreviews: false,
 };
 
 export const TEXT_SCALE: Record<Prefs['textSize'], number> = { small: 0.9, default: 1, large: 1.15, xlarge: 1.3 };
