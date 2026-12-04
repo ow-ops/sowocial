@@ -77,7 +77,7 @@ export function fromBskyDraft({ id, draft, updatedAt }: AppBskyDraftDefs.DraftVi
   };
 }
 
-export async function bskyDrafts(agent: Agent) {
+async function draftViews(agent: Agent) {
   const drafts: AppBskyDraftDefs.DraftView[] = [];
   let cursor: string | undefined;
   do {
@@ -85,7 +85,11 @@ export async function bskyDrafts(agent: Agent) {
     drafts.push(...data.drafts);
     cursor = data.cursor;
   } while (cursor);
-  return drafts.map(fromBskyDraft);
+  return drafts;
+}
+
+export async function bskyDrafts(agent: Agent) {
+  return (await draftViews(agent)).map(fromBskyDraft);
 }
 
 export async function bskySaveDraft(
@@ -97,8 +101,11 @@ export async function bskySaveDraft(
 ): Promise<ServerDraft | null> {
   const draft = toBskyDraft(saved, quoted, interactions);
   if (!draft) return null;
-  const serverId = id ?? (await agent.app.bsky.draft.createDraft({ draft })).data.id;
-  if (id) await agent.app.bsky.draft.updateDraft({ draft: { id, draft } });
+  // updateDraft ignores an id the server no longer holds, such as one deleted in another app, so a draft that is
+  // gone is written anew. The lexicon has no single-draft lookup, hence the list.
+  const held = id !== undefined && (await draftViews(agent)).some((view) => view.id === id);
+  if (held) await agent.app.bsky.draft.updateDraft({ draft: { id, draft } });
+  const serverId = held ? id : (await agent.app.bsky.draft.createDraft({ draft })).data.id;
   const now = new Date().toISOString();
   return fromBskyDraft({ id: serverId, draft, createdAt: now, updatedAt: now });
 }

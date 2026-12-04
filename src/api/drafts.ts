@@ -29,7 +29,7 @@ export async function saveServerDraft(
   if (saved) {
     queryClient.setQueryData<ServerDraft[]>(
       keys.serverDrafts(account),
-      (drafts) => drafts && [saved, ...drafts.filter((d) => d.draft.id !== saved.draft.id)],
+      (drafts) => drafts && [saved, ...drafts.filter((d) => d.draft.id !== saved.draft.id && d.draft.id !== id)],
     );
   }
   return saved;

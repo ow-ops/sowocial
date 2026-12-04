@@ -82,22 +82,50 @@ describe('Bluesky server drafts', () => {
 });
 
 describe('saving a Bluesky server draft', () => {
-  const createDraft = jest.fn(async () => ({ data: { id: 'new' } }));
-  const updateDraft = jest.fn(async () => ({}));
-  const agent = { app: { bsky: { draft: { createDraft, updateDraft } } } } as unknown as Agent;
-  beforeEach(() => jest.clearAllMocks());
+  // updateDraft succeeds on an id the server does not hold, and changes nothing.
+  const fakeAgent = (ids: string[]) => {
+    const stored = new Set(ids);
+    let next = 0;
+    const draft = {
+      createDraft: jest.fn(async () => {
+        const id = `tid${++next}`;
+        stored.add(id);
+        return { data: { id } };
+      }),
+      updateDraft: jest.fn(async () => ({})),
+      deleteDraft: jest.fn(async ({ id }: { id: string }) => void stored.delete(id)),
+      getDrafts: jest.fn(async () => ({ data: { drafts: [...stored].map((id) => ({ id })) } })),
+    };
+    return { stored, draft, agent: { app: { bsky: { draft } } } as unknown as Agent };
+  };
 
   it('writes nothing for a draft the server cannot hold', async () => {
+    const { draft, agent } = fakeAgent(['old']);
     expect(await bskySaveDraft(agent, saved({ replyTo: 'x' }), undefined, OPEN_INTERACTIONS, 'old')).toBeNull();
-    expect(createDraft).not.toHaveBeenCalled();
-    expect(updateDraft).not.toHaveBeenCalled();
+    expect(draft.createDraft).not.toHaveBeenCalled();
+    expect(draft.updateDraft).not.toHaveBeenCalled();
   });
 
-  it('creates a draft without an id and updates one with an id', async () => {
-    expect((await bskySaveDraft(agent, saved(), undefined, OPEN_INTERACTIONS, undefined))?.draft.serverId).toBe('new');
-    expect(updateDraft).not.toHaveBeenCalled();
+  it('creates a draft without an id', async () => {
+    const { stored, agent } = fakeAgent([]);
+    expect((await bskySaveDraft(agent, saved(), undefined, OPEN_INTERACTIONS, undefined))?.draft.serverId).toBe('tid1');
+    expect([...stored]).toEqual(['tid1']);
+  });
+
+  it('updates a draft the server still holds, keeping its id', async () => {
+    const { stored, draft, agent } = fakeAgent(['old']);
     expect((await bskySaveDraft(agent, saved(), undefined, OPEN_INTERACTIONS, 'old'))?.draft.serverId).toBe('old');
-    expect(createDraft).toHaveBeenCalledTimes(1);
-    expect(updateDraft).toHaveBeenCalledWith({ draft: { id: 'old', draft: expect.objectContaining({ posts: [{ text: 'first' }, { text: 'second' }] }) } });
+    expect([...stored]).toEqual(['old']);
+    expect(draft.createDraft).not.toHaveBeenCalled();
+    expect(draft.updateDraft).toHaveBeenCalledWith({
+      draft: { id: 'old', draft: expect.objectContaining({ posts: [{ text: 'first' }, { text: 'second' }] }) },
+    });
+  });
+
+  it('keeps a draft deleted in another app', async () => {
+    const { stored, draft, agent } = fakeAgent([]);
+    const result = await bskySaveDraft(agent, saved(), undefined, OPEN_INTERACTIONS, 'gone');
+    expect(stored.has(result!.draft.serverId!)).toBe(true);
+    expect(draft.updateDraft).not.toHaveBeenCalled();
   });
 });
