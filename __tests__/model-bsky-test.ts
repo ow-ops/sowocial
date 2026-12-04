@@ -300,4 +300,8 @@ describe('activity subscriptions', () => {
     expect(maySubscribe(relationship({ following: 'at://follow', followedBy: 'at://back' }, 'mutuals'))).toBe(true);
     expect(maySubscribe(relationship({ following: 'at://follow', followedBy: 'at://back' }, 'none'))).toBe(false);
   });
+
+  it('lets nobody subscribe under a policy it does not know', () => {
+    expect(relationship({ following: 'at://follow' }, 'everyone').allowSubscriptions).toBe('none');
+  });
 });

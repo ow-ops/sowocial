@@ -135,6 +135,8 @@ type Viewer = {
   quotable?: boolean;
 };
 
+export type SubscriptionAudience = 'followers' | 'mutuals' | 'none';
+
 export type Relationship = Pick<
   mastodon.v1.Relationship,
   'following' | 'followedBy' | 'requested' | 'blocking' | 'muting'
@@ -146,7 +148,7 @@ export type Relationship = Pick<
     blockUri?: string;
     notifyingReplies?: boolean;
     // Who the account lets subscribe to its posts, on Bluesky.
-    allowSubscriptions?: string;
+    allowSubscriptions?: SubscriptionAudience;
   };
 
 export type PostFilter = { title: string; action: 'warn' | 'hide' };

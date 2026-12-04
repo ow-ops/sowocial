@@ -2,12 +2,14 @@ import { ComAtprotoLabelDefs, type Agent, type AppBskyActorProfile } from '@atpr
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAccountScope } from '@/auth/session';
+import { subscriptionAudience } from '@/model/adapters/bsky';
+import type { SubscriptionAudience } from '@/model/post';
 
 import { getAgent } from '../clients';
 import { keys } from '../keys';
 import { orMissing } from './profile-edit';
 
-export type BskyPrivacy = { allowSubscriptions: string; hideFromRecommendations: boolean; hideFromLoggedOut: boolean };
+export type BskyPrivacy = { allowSubscriptions: SubscriptionAudience; hideFromRecommendations: boolean; hideFromLoggedOut: boolean };
 
 const NO_UNAUTHENTICATED = '!no-unauthenticated';
 
@@ -33,7 +35,7 @@ export async function bskyPrivacy(agent: Agent): Promise<BskyPrivacy> {
     orMissing(agent.app.bsky.actor.profile.get({ repo, rkey: 'self' })),
   ]);
   return {
-    allowSubscriptions: declaration?.value.allowSubscriptions ?? 'followers',
+    allowSubscriptions: subscriptionAudience(declaration?.value.allowSubscriptions),
     hideFromRecommendations: visibility?.value.hideFromAlgorithmicRecommendations ?? false,
     hideFromLoggedOut: selfLabels(profile?.value).some((label) => label.val === NO_UNAUTHENTICATED),
   };

@@ -19,7 +19,7 @@ import { isWebUrl } from '@/utils/links';
 
 import type { RichContent, Segment } from '../content';
 import { pageOf } from '../page';
-import type { Author, BskyPost, Card, Hashtag, Media, Mention, Notification, NotificationType, Post, ProfileField, Relationship } from '../post';
+import type { Author, BskyPost, Card, Hashtag, Media, Mention, Notification, NotificationType, Post, ProfileField, Relationship, SubscriptionAudience } from '../post';
 
 type AnyProfile =
   | AppBskyActorDefs.ProfileViewBasic
@@ -133,10 +133,13 @@ export const toRelationship = (
   blockUri: viewer.blocking,
   notifying: !!viewer.activitySubscription?.post,
   notifyingReplies: !!viewer.activitySubscription?.reply,
-  allowSubscriptions: associated?.activitySubscription?.allowSubscriptions,
+  allowSubscriptions: subscriptionAudience(associated?.activitySubscription?.allowSubscriptions),
 });
 
-// An account without a declaration lets its followers subscribe.
+// An account without a declaration lets its followers subscribe; a value this app does not know lets nobody.
+export const subscriptionAudience = (value = 'followers'): SubscriptionAudience =>
+  value === 'followers' || value === 'mutuals' ? value : 'none';
+
 export function maySubscribe({ following, followedBy, allowSubscriptions = 'followers' }: Relationship) {
   if (allowSubscriptions === 'followers') return following;
   if (allowSubscriptions === 'mutuals') return following && followedBy;
