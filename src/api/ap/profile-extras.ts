@@ -35,6 +35,18 @@ export function useFollowRequests() {
   );
 }
 
+// masto does not type this GoToSocial endpoint; its client turns the property chain into the path.
+type OutgoingClient = { followRequests: { outgoing: { list(params: { limit: number }): AsyncIterable<mastodon.v1.Account[]> } } };
+
+export function useOutgoingFollowRequests() {
+  const account = useAccountScope();
+  return usePagedList(
+    keys.accountList(account, 'outgoing-follow-requests'),
+    () => (getMasto(account).v1 as unknown as OutgoingClient).followRequests.outgoing.list({ limit: PAGE_SIZE }),
+    toAuthor,
+  );
+}
+
 export function useFollowRequestCount() {
   const { followRequests } = useCapabilities();
   const account = useAccountScope();

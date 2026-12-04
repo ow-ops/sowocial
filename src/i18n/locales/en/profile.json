@@ -300,7 +300,11 @@
     "acceptLabel": "Accept follow request from @{{acct}}",
     "rejectLabel": "Reject follow request from @{{acct}}",
     "acceptFailed": "Could not accept the request",
-    "rejectFailed": "Could not reject the request"
+    "rejectFailed": "Could not reject the request",
+    "sentTitle": "Sent follow requests",
+    "sentEmpty": "No pending requests you sent.",
+    "cancelLabel": "Cancel follow request to @{{acct}}",
+    "cancelFailed": "Could not cancel the request"
   },
   "moved": {
     "title": "This account has moved to",

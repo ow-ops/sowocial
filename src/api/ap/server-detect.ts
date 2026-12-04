@@ -2,7 +2,13 @@ import type { mastodon } from 'masto';
 
 export type ReactionApi = 'pleroma' | 'fedibird';
 
-export type ServerFeatures = { software: 'gotosocial' | 'other'; quotes: boolean; interactionPolicies: boolean; reactions?: ReactionApi };
+export type ServerFeatures = {
+  software: 'gotosocial' | 'other';
+  quotes: boolean;
+  interactionPolicies: boolean;
+  outgoingFollowRequests: boolean;
+  reactions?: ReactionApi;
+};
 
 type LooseInstance = mastodon.v1.Instance & {
   pleroma?: { metadata?: { features?: string[] } };
@@ -23,9 +29,12 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
   const quotes = software === 'other' && atLeast(instance.version, 4, 5);
   // GoToSocial 0.20 named the policy rules automatic_approval and manual_approval.
   const interactionPolicies = software === 'gotosocial' && atLeast(instance.version, 0, 20);
-  if (instance.pleroma?.metadata?.features?.includes('pleroma_emoji_reactions')) return { software, quotes, interactionPolicies, reactions: 'pleroma' };
-  if (instance.fedibirdCapabilities?.includes('emoji_reaction')) return { software, quotes, interactionPolicies, reactions: 'fedibird' };
-  return { software, quotes, interactionPolicies };
+  // GoToSocial 0.20 lists follow requests you sent; Mastodon has no such list.
+  const outgoingFollowRequests = software === 'gotosocial' && atLeast(instance.version, 0, 20);
+  const features = { software, quotes, interactionPolicies, outgoingFollowRequests } as const;
+  if (instance.pleroma?.metadata?.features?.includes('pleroma_emoji_reactions')) return { ...features, reactions: 'pleroma' };
+  if (instance.fedibirdCapabilities?.includes('emoji_reaction')) return { ...features, reactions: 'fedibird' };
+  return features;
 }
 
 // GoToSocial 0.20 added avatar and header descriptions to update_credentials.

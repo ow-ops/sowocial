@@ -90,9 +90,14 @@ describe('detectServer', () => {
     expect(detectServer(instance({ fedibirdCapabilities: ['emoji_reaction'] })).reactions).toBe('fedibird');
   });
 
+  it('lists sent follow requests on GoToSocial 0.20 only', () => {
+    expect(detectServer(instance({ version: '0.20.0' })).outgoingFollowRequests).toBe(true);
+    expect(detectServer(instance({})).outgoingFollowRequests).toBe(false);
+  });
+
   it('shows nothing on vanilla Mastodon and GoToSocial', () => {
     expect(detectServer(instance({})).reactions).toBeUndefined();
-    expect(detectServer(instance({ version: '0.19.0 git-abc' }))).toEqual({ software: 'gotosocial', quotes: false, interactionPolicies: false });
+    expect(detectServer(instance({ version: '0.19.0 git-abc' }))).toEqual({ software: 'gotosocial', quotes: false, interactionPolicies: false, outgoingFollowRequests: false });
   });
 
   it('sets interaction policies on GoToSocial 0.20 and later only', () => {

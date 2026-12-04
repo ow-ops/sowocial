@@ -5,6 +5,7 @@ import {
   useQueryClient,
   type InfiniteData,
   type QueryClient,
+  type QueryKey,
 } from '@tanstack/react-query';
 import { accountKey } from '@/auth/account-key';
 import type { Session } from '@/auth/types';
@@ -166,6 +167,16 @@ export function useToggleFollow(id: string) {
   });
 }
 
+async function dropFromList(queryClient: QueryClient, listKey: QueryKey, accountId: string) {
+  await queryClient.cancelQueries({ queryKey: listKey });
+  const previous = queryClient.getQueryData<InfiniteData<Author[]>>(listKey);
+  queryClient.setQueryData<InfiniteData<Author[]>>(
+    listKey,
+    (old) => old && { ...old, pages: old.pages.map((page) => page.filter((a) => a.id !== accountId)) },
+  );
+  return { previous };
+}
+
 export function useFollowRequest(accountId: string) {
   const scope = useAccountScope();
   const queryClient = useQueryClient();
@@ -176,15 +187,7 @@ export function useFollowRequest(accountId: string) {
       const request = getMasto(scope).v1.followRequests.$select(accountId);
       return accept ? request.authorize() : request.reject();
     },
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: listKey });
-      const previous = queryClient.getQueryData<InfiniteData<Author[]>>(listKey);
-      queryClient.setQueryData<InfiniteData<Author[]>>(
-        listKey,
-        (old) => old && { ...old, pages: old.pages.map((page) => page.filter((a) => a.id !== accountId)) },
-      );
-      return { previous };
-    },
+    onMutate: () => dropFromList(queryClient, listKey, accountId),
     onError: (error, accept, context) => {
       if (context?.previous) queryClient.setQueryData(listKey, context.previous);
       toastFailure(accept ? 'profile.followRequests.acceptFailed' : 'profile.followRequests.rejectFailed', error);
@@ -193,6 +196,26 @@ export function useFollowRequest(accountId: string) {
       queryClient.setQueryData(keys.relationship(scope, accountId), relationship);
       queryClient.invalidateQueries({ queryKey: keys.accounts(scope) });
       queryClient.invalidateQueries({ queryKey: keys.credentials(scope) });
+    },
+  });
+}
+
+export function useCancelFollowRequest(accountId: string) {
+  const backend = useBackend();
+  const scope = useAccountScope();
+  const queryClient = useQueryClient();
+  const listKey = keys.accountList(scope, 'outgoing-follow-requests');
+  return useMutation({
+    meta: handlesError,
+    mutationFn: () => backend.setRelationship(accountId, 'unfollow'),
+    onMutate: () => dropFromList(queryClient, listKey, accountId),
+    onError: (error, _, context) => {
+      if (context?.previous) queryClient.setQueryData(listKey, context.previous);
+      toastFailure('profile.followRequests.cancelFailed', error);
+    },
+    onSuccess: (relationship) => {
+      queryClient.setQueryData(keys.relationship(scope, accountId), relationship);
+      queryClient.invalidateQueries({ queryKey: keys.account(scope, accountId) });
     },
   });
 }

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useFollowRequest } from '@/api/accounts';
+import { useCancelFollowRequest, useFollowRequest } from '@/api/accounts';
 import { AccountRow } from '@/components/account-row';
 import { Button } from '@/components/button';
 import { Spacing } from '@/constants/theme';
@@ -38,6 +38,29 @@ export function FollowRequestRow({ account }: { account: Author }) {
             onPress={() => answer(false)}
           />
         </View>
+      }
+    />
+  );
+}
+
+export function SentFollowRequestRow({ account }: { account: Author }) {
+  const { t } = useTranslation();
+  const cancel = useCancelFollowRequest(account.id);
+  return (
+    <AccountRow
+      account={account}
+      trailing={
+        <Button
+          label={t('profile.follow.cancelRequest')}
+          accessibilityLabel={t('profile.followRequests.cancelLabel', { acct: account.handle })}
+          variant="outline"
+          size="small"
+          loading={cancel.isPending}
+          onPress={() => {
+            tapHaptic();
+            cancel.mutate();
+          }}
+        />
       }
     />
   );

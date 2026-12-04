@@ -300,7 +300,11 @@
     "acceptLabel": "Accepter la demande d’abonnement de @{{acct}}",
     "rejectLabel": "Refuser la demande d’abonnement de @{{acct}}",
     "acceptFailed": "Impossible d’accepter la demande",
-    "rejectFailed": "Impossible de refuser la demande"
+    "rejectFailed": "Impossible de refuser la demande",
+    "sentTitle": "Demandes d’abonnement envoyées",
+    "sentEmpty": "Aucune demande envoyée en attente.",
+    "cancelLabel": "Annuler la demande d’abonnement à @{{acct}}",
+    "cancelFailed": "Impossible d’annuler la demande"
   },
   "moved": {
     "title": "Ce compte a déménagé vers",

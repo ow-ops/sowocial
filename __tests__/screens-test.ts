@@ -39,6 +39,7 @@ describe('app screens', () => {
       'federated',
       'followed-tags',
       'follow-requests',
+      'follow-requests-sent',
       'interaction-requests',
       'scheduled',
       'instance/[domain]',
