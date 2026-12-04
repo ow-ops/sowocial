@@ -85,8 +85,6 @@ export function useFamiliarFollowers(id: string, enabled: boolean) {
   });
 }
 
-// An option left out keeps its current value on the server.
-export type FollowOptions = { reblogs?: boolean; notify?: boolean };
 
 export function useFollowOptions(accountId: string) {
   const scope = useAccountScope();
@@ -94,16 +92,11 @@ export function useFollowOptions(accountId: string) {
   const key = keys.relationship(scope, accountId);
   return useMutation({
     meta: handlesError,
-    mutationFn: (options: FollowOptions) => getMasto(scope).v1.accounts.$select(accountId).follow(options),
-    onMutate: async ({ reblogs, notify }) => {
+    mutationFn: ({ reblogs }: { reblogs: boolean }) => getMasto(scope).v1.accounts.$select(accountId).follow({ reblogs }),
+    onMutate: async ({ reblogs }) => {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<Relationship>(key);
-      if (previous)
-        queryClient.setQueryData<Relationship>(key, {
-          ...previous,
-          showingReblogs: reblogs ?? previous.showingReblogs,
-          notifying: notify ?? previous.notifying,
-        });
+      if (previous) queryClient.setQueryData<Relationship>(key, { ...previous, showingReblogs: reblogs });
       return { previous };
     },
     onError: (_error, _options, context) => {
