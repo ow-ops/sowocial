@@ -7,15 +7,22 @@ import { OPEN_INTERACTIONS } from '@/api/backend/draft';
 import { deleteServerDraft, saveServerDraft } from '@/api/drafts';
 import { useComposeDraft } from '@/hooks/use-compose-draft';
 import { deleteDraft, saveDraft, type SavedDraft } from '@/utils/drafts';
-import { showError } from '@/utils/toast';
+import { showError, showToast } from '@/utils/toast';
 
+let mockBlur: (() => void) | undefined;
 jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual('react');
-  return { useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };
+  return {
+    useFocusEffect: (effect: () => (() => void) | undefined) =>
+      useEffect(() => {
+        mockBlur = effect();
+        return mockBlur;
+      }, [effect]),
+  };
 });
 jest.mock('@/utils/drafts', () => ({ saveDraft: jest.fn(), deleteDraft: jest.fn(), isDraftEmpty: () => false }));
 jest.mock('@/api/drafts', () => ({ saveServerDraft: jest.fn(), deleteServerDraft: jest.fn() }));
-jest.mock('@/utils/toast', () => ({ showError: jest.fn() }));
+jest.mock('@/utils/toast', () => ({ showError: jest.fn(), showToast: jest.fn() }));
 let mockServerDrafts = false;
 jest.mock('@/api/backend', () => ({ useCapabilities: () => ({ serverDrafts: mockServerDrafts }) }));
 
@@ -121,6 +128,24 @@ describe('useComposeDraft on an account with server drafts', () => {
     expect(saveServerDraft).toHaveBeenLastCalledWith(expect.anything(), 'me', draft('a'), undefined, OPEN_INTERACTIONS, 'tid1');
   });
 
+  it('says the draft was saved to Drafts when the composer is left, not when the app goes to the background', async () => {
+    const { unmount } = await render(draft('a'));
+    appStateChange('background');
+    await jest.runAllTimersAsync();
+    expect(showToast).not.toHaveBeenCalled();
+    await unmount();
+    await jest.runAllTimersAsync();
+    expect(showToast).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves the draft quietly when a screen opens on top of the composer', async () => {
+    await render(draft('a'));
+    mockBlur?.();
+    await jest.runAllTimersAsync();
+    expect(saveServerDraft).toHaveBeenCalledTimes(1);
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
   it('keeps on this device a draft the server cannot hold', async () => {
     jest.mocked(saveServerDraft).mockResolvedValue(null);
     const { unmount } = await render(draft('a'));
@@ -128,6 +153,7 @@ describe('useComposeDraft on an account with server drafts', () => {
     await jest.runAllTimersAsync();
     expect(saveDraft).toHaveBeenCalledTimes(1);
     expect(deleteDraft).not.toHaveBeenCalled();
+    expect(showToast).not.toHaveBeenCalled();
   });
 
   it('keeps the draft on this device and says so when the server refuses it', async () => {

@@ -186,7 +186,9 @@
     "copyFailed": "Couldn’t keep an attachment with the draft.",
     "link": "Drafts",
     "deleteFailed": "Couldn’t delete the draft",
+    "saved": "Saved to Drafts",
     "keptHere": "Draft kept on this device",
+    "onDevice": "On this device",
     "cannotOpen": "Can’t be opened here"
   },
   "submitFailed": "Couldn’t post",

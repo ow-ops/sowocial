@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { useCapabilities } from '@/api/backend';
 import { deleteServerDraft, useServerDrafts } from '@/api/drafts';
 import { accountKey, useAuthedSession } from '@/auth/session';
 import { Button } from '@/components/button';
@@ -25,6 +26,7 @@ export default function DraftsScreen() {
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<SavedDraft[]>([]);
   const serverDrafts = useServerDrafts();
+  const capabilities = useCapabilities();
   useFocusEffect(
     useCallback(() => {
       const reload = () => setDrafts(loadDrafts(owner));
@@ -65,7 +67,7 @@ export default function DraftsScreen() {
       ) : (
         <Section title={t('common.nav.drafts')}>
           {items.map((item) => {
-            const { draft, loadable } = item;
+            const { draft, server, loadable } = item;
             const [first] = draft.segments;
             const title = first.text.trim() || draft.warning.trim() || t('compose.drafts.noText');
             const details = [
@@ -74,6 +76,7 @@ export default function DraftsScreen() {
               draft.segments.length > 1 ? t('compose.drafts.posts', { count: draft.segments.length }) : null,
               first.media.length ? t('compose.scheduled.attachments', { count: first.media.length }) : null,
               first.poll ? t('compose.drafts.poll') : null,
+              capabilities.serverDrafts && !server && !draft.serverId ? t('compose.drafts.onDevice') : null,
               loadable ? null : t('compose.drafts.cannotOpen'),
             ].filter(Boolean);
             return (

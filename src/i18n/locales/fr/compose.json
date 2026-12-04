@@ -186,7 +186,9 @@
     "copyFailed": "Impossible de conserver une pièce jointe avec le brouillon.",
     "link": "Brouillons",
     "deleteFailed": "Impossible de supprimer le brouillon",
+    "saved": "Enregistré dans les brouillons",
     "keptHere": "Brouillon gardé sur cet appareil",
+    "onDevice": "Sur cet appareil",
     "cannotOpen": "Ne peut pas être ouvert ici"
   },
   "submitFailed": "Impossible de publier",
