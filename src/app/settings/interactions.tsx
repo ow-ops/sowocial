@@ -1,0 +1,82 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useDefaultPolicies, useUpdateDefaultPolicies, type DefaultPolicies } from '@/api/ap/interaction-policies';
+import { GTS_INTERACTION_CONTROLS } from '@/api/backend/capabilities';
+import {
+  audiencesFor,
+  fromInteractionPolicy,
+  INTERACTIONS,
+  shownAudience,
+  toInteractionPolicy,
+  type PostInteractions,
+} from '@/api/backend/draft';
+import { QueryState } from '@/components/query-state';
+import { Row, Section, SettingsScreen, ToggleRow } from '@/components/settings';
+import { SegmentedControl } from '@/components/segmented-control';
+import { ThemedText } from '@/components/themed-text';
+
+// GoToSocial's own settings leave direct posts to their mentions.
+const VISIBILITIES = ['public', 'unlisted', 'private'] as const;
+
+type EditedVisibility = (typeof VISIBILITIES)[number];
+
+export default function InteractionsScreen() {
+  const { t } = useTranslation();
+  const { data: policies, isLoading, error, refetch } = useDefaultPolicies();
+  const [visibility, setVisibility] = useState<EditedVisibility>('public');
+
+  return (
+    <SettingsScreen title={t('settings.interactions.title')}>
+      <Section title={t('settings.interactions.newPosts')}>
+        <ThemedText type="meta">{t('settings.interactions.hint')}</ThemedText>
+        <SegmentedControl
+          label={t('settings.interactions.newPosts')}
+          options={VISIBILITIES.map((value) => ({ value, label: t(`compose.options.visibilities.${value}`) }))}
+          value={visibility}
+          onChange={setVisibility}
+        />
+        <QueryState pending={isLoading} error={error} onRetry={() => void refetch()} />
+      </Section>
+
+      {policies && <PolicySections policies={policies} visibility={visibility} />}
+    </SettingsScreen>
+  );
+}
+
+function PolicySections({ policies, visibility }: { policies: DefaultPolicies; visibility: EditedVisibility }) {
+  const { t } = useTranslation();
+  const update = useUpdateDefaultPolicies();
+  const interactions = fromInteractionPolicy(policies[visibility], visibility);
+  const approval = interactions.approval ?? [];
+  // Every visibility is sent back, the ones not shown here as the server gave them.
+  const change = (next: Partial<PostInteractions>) =>
+    update.mutate({ ...policies, [visibility]: toInteractionPolicy({ ...interactions, ...next }, visibility)! });
+
+  return INTERACTIONS.map((key) => {
+    const audiences = audiencesFor(GTS_INTERACTION_CONTROLS, key, visibility);
+    if (!audiences.length) return null;
+    const current = shownAudience(interactions[key] ?? 'everyone', visibility);
+    const asking = approval.includes(key);
+    return (
+      <Section key={key} title={t(`settings.interactions.${key}`)}>
+        {audiences.map((audience) => (
+          <Row
+            key={audience}
+            title={t(`compose.options.audiences.${audience}`)}
+            role="radio"
+            selected={current === audience}
+            onPress={() => change({ [key]: audience })}
+          />
+        ))}
+        {current !== 'everyone' && (
+          <ToggleRow
+            title={t('compose.options.othersWithApproval')}
+            value={asking}
+            onChange={(on) => change({ approval: on ? [...approval, key] : approval.filter((i) => i !== key) })}
+          />
+        )}
+      </Section>
+    );
+  });
+}

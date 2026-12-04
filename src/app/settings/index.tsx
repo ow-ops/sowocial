@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, Switch, View } from 'react-native';
 
+import { useInteractionPolicies } from '@/api/ap/interaction-policies';
 import { useCanModerate } from '@/api/ap/moderation';
 import { capabilitiesFor } from '@/api/backend/capabilities';
 import { exportBackup, importBackup } from '@/backup/transfer';
@@ -32,6 +33,7 @@ export default function SettingsScreenRoute() {
   const { session } = useSession();
   const capabilities = session && capabilitiesFor(session.protocol);
   const moderator = useCanModerate();
+  const interactionPolicies = useInteractionPolicies();
 
   return (
     <SettingsScreen title={t('common.nav.settings')}>
@@ -56,6 +58,7 @@ export default function SettingsScreenRoute() {
           <Row title={t('settings.privacy.muted')} chevron href="/settings/muted" />
           <Row title={t('settings.privacy.blocked')} chevron href="/settings/blocked" />
           <Row title={t('settings.privacy.blockedServers')} chevron href="/settings/blocked-domains" />
+          {interactionPolicies && <Row title={t('settings.interactions.title')} chevron href="/settings/interactions" />}
         </Section>
       )}
 

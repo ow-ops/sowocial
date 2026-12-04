@@ -51,6 +51,7 @@ describe('app screens', () => {
       'settings/muted',
       'settings/blocked',
       'settings/blocked-domains',
+      'settings/interactions',
       'lists/index',
       'lists/[id]',
       'lists/add/[accountId]',

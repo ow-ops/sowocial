@@ -1,5 +1,12 @@
+jest.mock('expo/fetch', () => ({ fetch: jest.fn() }));
+jest.mock('@/auth/session', () => ({}));
+jest.mock('@/api/clients', () => ({}));
+jest.mock('@/api/ap/server', () => ({}));
+
+import { fetch } from 'expo/fetch';
 import type { mastodon } from 'masto';
 
+import { updateDefaultPolicies } from '@/api/ap/interaction-policies';
 import { GTS_INTERACTION_CONTROLS } from '@/api/backend/capabilities';
 import { audiencesFor, fromInteractionPolicy, OPEN_INTERACTIONS, toInteractionPolicy, type InteractionPolicy } from '@/api/backend/draft';
 import { toPost } from '@/model/adapters/ap';
@@ -81,5 +88,27 @@ describe('a post’s policy for the viewer', () => {
     for (const interactionPolicy of [undefined, { canReply: { always: ['author'] } }]) {
       expect(toPost(status({ interactionPolicy })).viewer).toMatchObject({ replyDisabled: undefined, reblogDisabled: undefined, likeDisabled: undefined, approval: undefined });
     }
+  });
+});
+
+describe('updateDefaultPolicies', () => {
+  it('sends every visibility with GoToSocial’s field names', async () => {
+    const send = jest.mocked(fetch).mockResolvedValue({ ok: true } as Awaited<ReturnType<typeof fetch>>);
+    const open: InteractionPolicy = { canReply: rules(['public']), canReblog: rules(['public']), canFavourite: rules(['public']) };
+    const direct: InteractionPolicy = { canReply: rules(['author', 'mentioned']), canReblog: rules(['author']), canFavourite: rules(['author', 'mentioned']) };
+    await updateDefaultPolicies(
+      { protocol: 'ap', instance: 'https://g.test', token: 't', accountId: '1' },
+      { public: open, unlisted: open, private: open, direct },
+    );
+    const [url, init] = send.mock.calls[0];
+    expect(url).toBe('https://g.test/api/v1/interaction_policies/defaults');
+    expect(init?.method).toBe('PATCH');
+    const body = JSON.parse(init?.body as string);
+    expect(Object.keys(body)).toEqual(['public', 'unlisted', 'private', 'direct']);
+    expect(body.direct).toEqual({
+      can_reply: { automatic_approval: ['author', 'mentioned'], manual_approval: [] },
+      can_reblog: { automatic_approval: ['author'], manual_approval: [] },
+      can_favourite: { automatic_approval: ['author', 'mentioned'], manual_approval: [] },
+    });
   });
 });

@@ -11,6 +11,15 @@
     "blocked": "Comptes bloqués",
     "blockedServers": "Serveurs bloqués"
   },
+  "interactions": {
+    "title": "Qui peut interagir",
+    "newPosts": "Nouvelles publications",
+    "hint": "Pour vos nouvelles publications. Vous pouvez toujours les changer sur chacune.",
+    "replies": "Qui peut répondre",
+    "reblogs": "Qui peut booster",
+    "favourites": "Qui peut mettre en favori",
+    "saveFailed": "Impossible d’enregistrer qui peut interagir (erreur {{status}})"
+  },
   "moderationLists": {
     "title": "Listes de modération",
     "muted": "Listes masquées",
