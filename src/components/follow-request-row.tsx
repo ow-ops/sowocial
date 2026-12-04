@@ -21,7 +21,7 @@ export function FollowRequestRow({ account }: { account: Author }) {
       trailing={
         <View style={styles.actions}>
           <Button
-            label={t('notifications.followRequest.accept')}
+            label={t('common.request.accept')}
             accessibilityLabel={t('profile.followRequests.acceptLabel', { acct: account.handle })}
             size="small"
             loading={respond.isPending && respond.variables}
@@ -29,7 +29,7 @@ export function FollowRequestRow({ account }: { account: Author }) {
             onPress={() => answer(true)}
           />
           <Button
-            label={t('notifications.followRequest.reject')}
+            label={t('common.request.reject')}
             accessibilityLabel={t('profile.followRequests.rejectLabel', { acct: account.handle })}
             variant="outline"
             size="small"

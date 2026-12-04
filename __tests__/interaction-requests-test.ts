@@ -53,14 +53,14 @@ describe('toInteractionRequest', () => {
   });
 
   it('reads the answer from the timestamps', () => {
-    expect(request({ acceptedAt: '2025-01-02T00:00:00.000Z' }).outcome).toBe('approved');
+    expect(request({ acceptedAt: '2025-01-02T00:00:00.000Z' }).outcome).toBe('accepted');
     expect(request({ rejectedAt: '2025-01-02T00:00:00.000Z' }).outcome).toBe('rejected');
   });
 });
 
 describe('pendingCount', () => {
   const page = (length: number, answered = 0) =>
-    Array.from({ length }, (_, i) => ({ outcome: i < answered ? 'approved' : undefined }) as InteractionRequest);
+    Array.from({ length }, (_, i) => ({ outcome: i < answered ? 'accepted' : undefined }) as InteractionRequest);
 
   it('counts only a list whose end has been loaded', () => {
     expect(pendingCount([page(3)])).toBe(3);

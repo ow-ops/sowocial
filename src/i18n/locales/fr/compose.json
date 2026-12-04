@@ -7,7 +7,6 @@
   "submitPost": "Publier",
   "submitReply": "Répondre",
   "replyingTo": "En réponse à <handle>@{{acct}}</handle>",
-  "replyNeedsApproval": "Votre réponse s’affichera une fois approuvée.",
   "contentWarningPlaceholder": "Avertissement de contenu",
   "placeholderPost": "Votre publication",
   "placeholderReply": "Votre réponse",

@@ -250,7 +250,7 @@ export type InteractionRequest = {
   author: Author;
   post: Post;
   reply?: Post;
-  outcome?: 'approved' | 'rejected';
+  outcome?: 'accepted' | 'rejected';
   createdAt: string;
 };
 

@@ -21,7 +21,7 @@
   "interactions": {
     "title": "Who can interact",
     "newPosts": "New posts",
-    "hint": "Used for new posts. You can still change them on each post.",
+    "hint": "You can still change them on each post.",
     "reply": "Who can reply",
     "reblog": "Who can boost",
     "favourite": "Who can favourite",
@@ -53,6 +53,7 @@
     "moveTitle": "Move to another account",
     "moveHint": "Only your followers move. This cannot be undone, and this account can no longer post.",
     "targetLabel": "Account to move to",
+    "passwordLabel": "Current password, to confirm the move",
     "passwordPlaceholder": "Current password",
     "move": "Move account",
     "moveConfirm": "Move this account to {{target}}? This cannot be undone.",

@@ -40,24 +40,14 @@
     "more_one": "{{first}}, {{second}} and {{count}} other",
     "more_other": "{{first}}, {{second}} and {{count}} others"
   },
-  "followRequest": {
-    "accepted": "Accepted",
-    "noLongerPending": "No longer pending",
-    "accept": "Accept",
-    "reject": "Reject"
-  },
   "pending": {
     "title": "Interaction requests",
     "empty": "No pending interaction requests.",
     "favourite": "wants to favourite your post",
     "reblog": "wants to boost your post",
     "reply": "wants to reply to your post",
-    "approved": "Accepted",
-    "rejected": "Rejected",
     "acceptLabel": "Accept request from @{{acct}}",
-    "rejectLabel": "Reject request from @{{acct}}",
-    "acceptFailed": "Could not accept the request",
-    "rejectFailed": "Could not reject the request"
+    "rejectLabel": "Reject request from @{{acct}}"
   },
   "conversations": {
     "emptyText": "Direct messages you send or receive will show up here.",

@@ -492,9 +492,6 @@ function ComposerForm({
                     )}
                   </ThemedText>
                 )}
-                {parent?.viewer.approval?.includes('reply') && (
-                  <ThemedText type="meta">{t('compose.replyNeedsApproval')}</ThemedText>
-                )}
 
                 {pickRecipients && <RecipientField recipients={recipients} onChange={setRecipients} />}
 

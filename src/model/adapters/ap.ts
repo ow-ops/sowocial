@@ -316,6 +316,6 @@ export const toInteractionRequest = (r: ApInteractionRequest): InteractionReques
   author: toAuthor(r.account),
   post: toPost(r.status),
   reply: r.reply ? toPost(r.reply) : undefined,
-  outcome: r.acceptedAt ? 'approved' : r.rejectedAt ? 'rejected' : undefined,
+  outcome: r.acceptedAt ? 'accepted' : r.rejectedAt ? 'rejected' : undefined,
   createdAt: r.createdAt,
 });

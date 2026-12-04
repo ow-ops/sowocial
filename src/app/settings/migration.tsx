@@ -107,7 +107,7 @@ function MigrationSettings() {
           secureTextEntry
           returnKeyType="done"
           editable={!move.isPending}
-          accessibilityLabel={t('settings.migration.passwordPlaceholder')}
+          accessibilityLabel={t('settings.migration.passwordLabel')}
         />
         <Button label={t('settings.migration.move')} variant="outline" destructive disabled={!canMove} loading={move.isPending} onPress={submitMove} />
       </Section>

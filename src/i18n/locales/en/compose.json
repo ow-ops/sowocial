@@ -7,7 +7,6 @@
   "submitPost": "Post",
   "submitReply": "Reply",
   "replyingTo": "Replying to <handle>@{{acct}}</handle>",
-  "replyNeedsApproval": "Your reply shows once they approve it.",
   "contentWarningPlaceholder": "Content warning",
   "placeholderPost": "Your post",
   "placeholderReply": "Your reply",

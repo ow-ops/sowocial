@@ -76,17 +76,17 @@ export function useAnswerRequest(request: InteractionRequest) {
   const list = listKey(account);
   return useMutation({
     meta: handlesError,
-    mutationFn: (approve: boolean) => {
+    mutationFn: (accept: boolean) => {
       const selected = requestsOf(account).$select(request.id);
-      return approve ? selected.authorize() : selected.reject();
+      return accept ? selected.authorize() : selected.reject();
     },
-    onMutate: (approve) => {
-      const outcome = approve ? 'approved' : 'rejected';
+    onMutate: (accept) => {
+      const outcome = accept ? 'accepted' : 'rejected';
       return editPages<InteractionRequest>(queryClient, list, (page) => page.map((r) => (r.id === request.id ? { ...r, outcome } : r)));
     },
-    onError: (error, approve, context) => {
+    onError: (error, accept, context) => {
       if (context?.previous) queryClient.setQueryData(list, context.previous);
-      toastFailure(approve ? 'notifications.pending.acceptFailed' : 'notifications.pending.rejectFailed', error);
+      toastFailure(accept ? 'common.request.acceptFailed' : 'common.request.rejectFailed', error);
     },
     onSuccess: (answered) => {
       const updated = toInteractionRequest(answered);

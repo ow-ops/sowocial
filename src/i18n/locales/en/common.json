@@ -21,6 +21,15 @@
   "error": "Something went wrong",
   "unknownError": "Unknown error",
   "requestFailed": "Error {{status}}",
+  "request": {
+    "accept": "Accept",
+    "reject": "Reject",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "noLongerPending": "No longer pending",
+    "acceptFailed": "Could not accept the request",
+    "rejectFailed": "Could not reject the request"
+  },
   "time": {
     "now": "now",
     "minutes": "{{count}}m",

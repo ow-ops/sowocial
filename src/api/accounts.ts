@@ -182,7 +182,7 @@ export function useFollowRequest(accountId: string) {
     onMutate: () => dropFromList(queryClient, listKey, accountId),
     onError: (error, accept, context) => {
       if (context?.previous) queryClient.setQueryData(listKey, context.previous);
-      toastFailure(accept ? 'profile.followRequests.acceptFailed' : 'profile.followRequests.rejectFailed', error);
+      toastFailure(accept ? 'common.request.acceptFailed' : 'common.request.rejectFailed', error);
     },
     onSuccess: (relationship) => {
       queryClient.setQueryData(keys.relationship(scope, accountId), relationship);

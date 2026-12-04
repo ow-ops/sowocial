@@ -40,24 +40,14 @@
     "more_one": "{{first}}, {{second}} et {{count}} autre",
     "more_other": "{{first}}, {{second}} et {{count}} autres"
   },
-  "followRequest": {
-    "accepted": "Acceptée",
-    "noLongerPending": "Plus en attente",
-    "accept": "Accepter",
-    "reject": "Refuser"
-  },
   "pending": {
     "title": "Demandes d’interaction",
     "empty": "Aucune demande d’interaction en attente.",
     "favourite": "souhaite mettre votre publication en favori",
     "reblog": "souhaite booster votre publication",
     "reply": "souhaite répondre à votre publication",
-    "approved": "Acceptée",
-    "rejected": "Refusée",
     "acceptLabel": "Accepter la demande de @{{acct}}",
-    "rejectLabel": "Refuser la demande de @{{acct}}",
-    "acceptFailed": "Impossible d’accepter la demande",
-    "rejectFailed": "Impossible de refuser la demande"
+    "rejectLabel": "Refuser la demande de @{{acct}}"
   },
   "conversations": {
     "emptyText": "Les messages privés que vous envoyez ou recevez apparaîtront ici.",

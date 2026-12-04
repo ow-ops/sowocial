@@ -21,6 +21,15 @@
   "error": "Une erreur est survenue",
   "unknownError": "Erreur inconnue",
   "requestFailed": "Erreur {{status}}",
+  "request": {
+    "accept": "Accepter",
+    "reject": "Refuser",
+    "accepted": "Acceptée",
+    "rejected": "Refusée",
+    "noLongerPending": "Plus en attente",
+    "acceptFailed": "Impossible d’accepter la demande",
+    "rejectFailed": "Impossible de refuser la demande"
+  },
   "time": {
     "now": "à l’instant",
     "minutes": "{{count}} min",

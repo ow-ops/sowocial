@@ -322,21 +322,21 @@ function FollowRequestActions({ accountId }: { accountId: string }) {
   // Servers that omit `requested_by` still get the buttons.
   if (relationship?.followedBy || relationship?.requestedBy === false) {
     return (
-      <ThemedText type="meta">{relationship.followedBy ? t('notifications.followRequest.accepted') : t('notifications.followRequest.noLongerPending')}</ThemedText>
+      <ThemedText type="meta">{relationship.followedBy ? t('common.request.accepted') : t('common.request.noLongerPending')}</ThemedText>
     );
   }
 
   return (
     <View style={styles.requestActions}>
       <Button
-        label={t('notifications.followRequest.accept')}
+        label={t('common.request.accept')}
         size="small"
         loading={respond.isPending && respond.variables}
         disabled={respond.isPending}
         onPress={() => respond.mutate(true)}
       />
       <Button
-        label={t('notifications.followRequest.reject')}
+        label={t('common.request.reject')}
         variant="outline"
         size="small"
         loading={respond.isPending && !respond.variables}
@@ -353,24 +353,24 @@ function PendingRequestActions({ notification, interaction }: { notification: No
   const { data: request, isLoading } = useNotificationRequest(notification, interaction);
 
   if (isLoading) return <ActivityIndicator color={theme.muted} style={styles.requestStatus} />;
-  if (request === null) return <ThemedText type="meta">{t('notifications.followRequest.noLongerPending')}</ThemedText>;
+  if (request === null) return <ThemedText type="meta">{t('common.request.noLongerPending')}</ThemedText>;
   return request ? <InteractionRequestActions key={request.id} request={request} /> : null;
 }
 
 export function InteractionRequestActions({ request }: { request: InteractionRequest }) {
   const { t } = useTranslation();
   const answer = useAnswerRequest(request);
-  const respond = (approve: boolean) => {
+  const respond = (accept: boolean) => {
     tapHaptic();
-    answer.mutate(approve);
+    answer.mutate(accept);
   };
 
-  if (request.outcome) return <ThemedText type="meta">{t(`notifications.pending.${request.outcome}`)}</ThemedText>;
+  if (request.outcome) return <ThemedText type="meta">{t(`common.request.${request.outcome}`)}</ThemedText>;
 
   return (
     <View style={styles.requestActions}>
       <Button
-        label={t('notifications.followRequest.accept')}
+        label={t('common.request.accept')}
         accessibilityLabel={t('notifications.pending.acceptLabel', { acct: request.author.handle })}
         size="small"
         loading={answer.isPending && answer.variables}
@@ -378,7 +378,7 @@ export function InteractionRequestActions({ request }: { request: InteractionReq
         onPress={() => respond(true)}
       />
       <Button
-        label={t('notifications.followRequest.reject')}
+        label={t('common.request.reject')}
         accessibilityLabel={t('notifications.pending.rejectLabel', { acct: request.author.handle })}
         variant="outline"
         size="small"
