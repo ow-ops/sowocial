@@ -293,6 +293,8 @@
     "role": "Role: {{name}}",
     "bot": "Bot",
     "botA11y": "Automated account",
+    "live": "Live",
+    "liveA11y": "Watch the live stream",
     "locked": "Locked account"
   },
   "fields": {

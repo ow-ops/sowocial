@@ -293,6 +293,8 @@
     "role": "Rôle : {{name}}",
     "bot": "Bot",
     "botA11y": "Compte automatisé",
+    "live": "En direct",
+    "liveA11y": "Regarder le direct",
     "locked": "Compte verrouillé"
   },
   "fields": {

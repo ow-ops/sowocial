@@ -3,6 +3,7 @@ import {
   AppBskyEmbedImages,
   AppBskyEmbedRecord,
   AppBskyEmbedRecordWithMedia,
+  AppBskyActorStatus,
   AppBskyEmbedVideo,
   AppBskyFeedDefs,
   AppBskyFeedPost,
@@ -13,6 +14,8 @@ import {
   type AppBskyRichtextFacet,
   type ComAtprotoLabelDefs,
 } from '@atproto/api';
+
+import { isWebUrl } from '@/utils/links';
 
 import type { RichContent, Segment } from '../content';
 import { pageOf } from '../page';
@@ -79,6 +82,12 @@ function profileFields({ links, website }: AppBskyActorDefs.ProfileViewDetailed)
   return website ? [linkField(website)] : undefined;
 }
 
+function liveStatus(status?: AppBskyActorDefs.StatusView): Author['live'] {
+  if (status?.status !== AppBskyActorStatus.LIVE || status.isDisabled || status.isActive === false) return undefined;
+  const url = AppBskyEmbedExternal.isView(status.embed) ? status.embed.external.uri : undefined;
+  return { url: url && isWebUrl(url) ? url : undefined, expiresAt: status.expiresAt };
+}
+
 export function toAuthor(profile: AnyProfile): Author {
   const detailed = profile as AppBskyActorDefs.ProfileViewDetailed;
   const counts =
@@ -102,6 +111,7 @@ export function toAuthor(profile: AnyProfile): Author {
     createdAt: profile.createdAt,
     note: 'description' in profile && profile.description ? bio(profile.description) : undefined,
     fields: profileFields(detailed),
+    live: liveStatus(profile.status),
     counts,
     url: profileUrl(profile.handle),
     raw: { bsky: profile },

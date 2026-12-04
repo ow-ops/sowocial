@@ -28,8 +28,9 @@ import { StatusList } from '@/components/status-list';
 import { ThemedText, textStyles } from '@/components/themed-text';
 import { BorderWidth, Hairline, Outlined, Press, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { Author, ProfileField } from '@/model/post';
+import { isLive, type Author, type ProfileField } from '@/model/post';
 import { domainOf, fullHandle } from '@/utils/acct';
+import { openLink } from '@/utils/open-link';
 import { webLink } from '@/utils/web-link';
 
 export function AccountProfile({ id, underTabs = false }: { id: string; underTabs?: boolean }) {
@@ -214,7 +215,8 @@ const monthYear = (iso: string) =>
 function AccountBadges({ account, domain }: { account: Author; domain?: string }) {
   const { t } = useTranslation();
   const roles = account.roles ?? [];
-  if (!roles.length && !account.bot) return null;
+  const live = isLive(account);
+  if (!roles.length && !account.bot && !live) return null;
   return (
     <View style={styles.labels}>
       {roles.map((role) => (
@@ -226,7 +228,27 @@ function AccountBadges({ account, domain }: { account: Author; domain?: string }
         </Badge>
       ))}
       {account.bot && <Badge accessibilityLabel={t('profile.badges.botA11y')}>{t('profile.badges.bot')}</Badge>}
+      {live && <LiveBadge url={account.live?.url} />}
     </View>
+  );
+}
+
+function LiveBadge({ url }: { url?: string }) {
+  const { t } = useTranslation();
+  if (!url) return <Badge>{t('profile.badges.live')}</Badge>;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={t('profile.badges.liveA11y')}
+      hitSlop={12}
+      onPress={() => void openLink(url)}
+      style={({ pressed }) => pressed && { opacity: Press.opacity }}>
+      <Badge>
+        <ThemedText type="meta" themeColor="primary">
+          {t('profile.badges.live')}
+        </ThemedText>
+      </Badge>
+    </Pressable>
   );
 }
 

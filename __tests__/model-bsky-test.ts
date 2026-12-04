@@ -2,6 +2,7 @@ import type { AppBskyActorDefs, AppBskyFeedDefs } from '@atproto/api';
 
 import { postId, postUri, toAuthor, toPage, toPost, toSegments, toThread } from '@/model/adapters/bsky';
 import { contentToText } from '@/model/content';
+import { isLive } from '@/model/post';
 
 import fixtures from './fixtures/bsky.json';
 
@@ -36,6 +37,34 @@ describe('profile links', () => {
   it('falls back to the deprecated website only without links', () => {
     expect(detailed({ website: 'https://old.test' }).fields?.map((f) => f.name)).toEqual(['old.test']);
     expect(detailed({}).fields).toBeUndefined();
+  });
+});
+
+describe('live status', () => {
+  const status = (extra: Partial<AppBskyActorDefs.StatusView>): AppBskyActorDefs.StatusView => ({
+    uri: 'at://did:plc:a/app.bsky.actor.status/self',
+    cid: 'c',
+    record: {},
+    status: 'app.bsky.actor.status#live',
+    embed: { $type: 'app.bsky.embed.external#view', external: { uri: 'https://stream.test/a', title: '', description: '' } },
+    expiresAt: '2026-12-04T12:00:00Z',
+    ...extra,
+  });
+  const author = (extra: Partial<AppBskyActorDefs.StatusView>) => toAuthor({ did: 'did:plc:a', handle: 'a.test', status: status(extra) });
+
+  it('keeps the stream link until the status expires', () => {
+    const live = author({});
+    expect(live.live).toEqual({ url: 'https://stream.test/a', expiresAt: '2026-12-04T12:00:00Z' });
+    expect(isLive(live, Date.parse('2026-12-04T11:59:00Z'))).toBe(true);
+    expect(isLive(live, Date.parse('2026-12-04T12:01:00Z'))).toBe(false);
+  });
+
+  it('drops inactive, disabled and other statuses, and links that are not web pages', () => {
+    expect(author({ isActive: false }).live).toBeUndefined();
+    expect(author({ isDisabled: true }).live).toBeUndefined();
+    expect(author({ status: 'app.example.status#away' }).live).toBeUndefined();
+    expect(author({ embed: { $type: 'app.bsky.embed.external#view', external: { uri: 'javascript:alert(1)', title: '', description: '' } } }).live?.url).toBeUndefined();
+    expect(isLive(toAuthor({ did: 'did:plc:a', handle: 'a.test' }))).toBe(false);
   });
 });
 

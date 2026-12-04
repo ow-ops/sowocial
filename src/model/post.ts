@@ -80,10 +80,15 @@ type AuthorFields = {
   counts?: { posts: number; following: number; followers: number };
   moved?: Author;
   url: string;
+  // A Bluesky live status; `url` is the stream.
+  live?: { url?: string; expiresAt?: string };
   // Profile tab choices; only Mastodon 4.6 and later report them.
   showMedia?: boolean;
   showFeatured?: boolean;
 };
+
+export const isLive = ({ live }: Pick<Author, 'live'>, now = Date.now()) =>
+  !!live && (!live.expiresAt || Date.parse(live.expiresAt) > now);
 
 export type Author = AuthorFields &
   (
