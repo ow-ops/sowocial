@@ -127,7 +127,7 @@
     "discovery": "Découverte",
     "discoverable": "Afficher dans l’annuaire",
     "discoverableDetail": "Inscrire votre profil dans l’annuaire du serveur.",
-    "discoverableWebDetail": "Inscrire votre profil dans l’annuaire du serveur. Avec les publications trouvables, les moteurs de recherche peuvent aussi l’indexer.",
+    "discoverableWebDetail": "Inscrire votre profil dans l’annuaire du serveur, et laisser les moteurs de recherche l’indexer si vos publications sont trouvables.",
     "indexable": "Publications trouvables",
     "indexableDetail": "Permettre à tous de trouver vos publications publiques par la recherche.",
     "web": "Profil web",

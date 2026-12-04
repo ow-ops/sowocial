@@ -56,15 +56,6 @@ export function useFollowRequestCount() {
   }).data;
 }
 
-export function useProfileThemes(enabled: boolean) {
-  const account = useAccountScope();
-  return useQuery({
-    queryKey: keys.profileThemes(account),
-    queryFn: async () => gts(getMasto(account)).accounts.themes.list(),
-    enabled,
-  });
-}
-
 export function useFeaturedTags(id: string, enabled: boolean) {
   const scope = useAccountScope();
   return useQuery({

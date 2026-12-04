@@ -8,7 +8,7 @@ import type { EditableProfile, ProfileEdit, WebProfile } from '../backend/types'
 import type { Masto } from '../clients';
 import { formFile } from '../local-file';
 
-export const toEditableProfile = (profile: mastodon.v1.Profile, tabs: boolean): EditableProfile => ({
+export const toEditableProfile = (profile: mastodon.v1.Profile, tabs: boolean): Omit<EditableProfile, 'maxFields'> => ({
   displayName: profile.displayName,
   note: profile.note,
   avatar: profile.avatar ?? '',

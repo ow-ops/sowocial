@@ -103,6 +103,8 @@ export type EditableProfile = {
   fields: { name: string; value: string }[];
   // Bluesky's profile links: a title and a URL each.
   links?: { name: string; value: string }[];
+  // How many fields, or Bluesky links, the profile can hold.
+  maxFields: number;
   avatarAlt?: string;
   headerAlt?: string;
   tabs?: ProfileTabs;
@@ -110,8 +112,13 @@ export type EditableProfile = {
   indexable?: boolean;
   hideCollections?: boolean;
   web?: WebProfile;
+  webThemes?: WebTheme[];
+  // GoToSocial lets search engines index the web profile of an account that is both discoverable and indexable.
+  discoverableOnWeb?: boolean;
   imagesRemovable?: boolean;
 };
+
+export type WebTheme = { title: string; fileName: string };
 
 export type ProfileTabs = { media: boolean; mediaReplies: boolean; featured: boolean };
 
@@ -124,7 +131,7 @@ export type WebProfile = {
   rss: boolean;
 };
 
-export type ProfileEdit = Omit<EditableProfile, 'avatar' | 'header' | 'imagesRemovable'> & {
+export type ProfileEdit = Omit<EditableProfile, 'avatar' | 'header' | 'maxFields' | 'webThemes' | 'discoverableOnWeb' | 'imagesRemovable'> & {
   avatarUri?: string;
   headerUri?: string;
   removeAvatar?: boolean;

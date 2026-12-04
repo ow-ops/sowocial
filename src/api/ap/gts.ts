@@ -3,14 +3,13 @@ import type { mastodon } from 'masto';
 import type { ApInteractionRequest } from '@/model/adapters/ap';
 import type { InteractionPolicy, Visibility } from '@/model/post';
 
+import type { WebTheme } from '../backend/types';
 import type { Masto } from '../clients';
 
 export type DefaultPolicies = Record<Visibility, InteractionPolicy>;
 
 // GoToSocial reports aliases in `source`, and leaves them out when there are none.
 export type AliasedAccount = mastodon.v1.CredentialAccount & { source: { alsoKnownAsUris?: string[] } };
-
-export type ProfileTheme = { title: string; fileName: string };
 
 type RequestFilter = { statusId?: string; favourites?: boolean; replies?: boolean; reblogs?: boolean; limit: number };
 
@@ -27,7 +26,7 @@ type GtsClient = {
   };
   followRequests: { outgoing: { list(params: { limit: number }): List<mastodon.v1.Account> } };
   accounts: {
-    themes: { list(): PromiseLike<ProfileTheme[]> };
+    themes: { list(): PromiseLike<WebTheme[]> };
     alias(params: { alsoKnownAsUris: string[] }): Promise<AliasedAccount>;
     move(params: { password: string; movedToUri: string }): Promise<unknown>;
   };

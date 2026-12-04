@@ -10,7 +10,7 @@ import { compress } from './post';
 const NAME_LIMIT = 64;
 const BIO_LIMIT = 256;
 const LINK_TITLE_LIMIT = 40;
-export const MAX_LINKS = 10;
+const MAX_LINKS = 10;
 
 type LinkRecord = { uri: string; cid: string; value: AppBskyActorLink.Record };
 type LinkInput = { title: string; url: string };
@@ -72,6 +72,7 @@ export async function bskyEditableProfile(agent: Agent): Promise<EditableProfile
     bot: false,
     fields: [],
     links: links.map(({ value }) => ({ name: value.title ?? '', value: value.url })),
+    maxFields: MAX_LINKS,
   };
 }
 

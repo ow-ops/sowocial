@@ -18,10 +18,13 @@ import { toPollParams } from './poll';
 import { toEditableProfile, toProfileSettings, updateApProfile } from './profile';
 import { isScheduled } from './scheduled';
 import { fediverseSearchQuery, hasPostFilters } from './search-query';
-import { serverFeatures } from './server-detect';
+import { gts } from './gts';
+import { featuresOf, loadServer, serverFeatures } from './server-detect';
 import { uploadMedia } from './upload';
 
 const FOLLOW_PAGE_SIZE = 40;
+// Mastodon's limit, for servers that do not report theirs.
+const DEFAULT_MAX_FIELDS = 4;
 
 const NOTIFICATION_TYPES: Record<NotificationFilter, mastodon.v1.NotificationType[] | undefined> = {
   all: undefined,
@@ -58,6 +61,15 @@ export async function fetchTimelinePage(
         ? timelines.public.list({ ...page, local: false })
         : timelines.tag.$select(timeline.tag).list(page));
   return statuses.map(toPost);
+}
+
+// Without the theme list, the profile keeps its theme and the rest stays editable.
+async function webThemes(masto: Masto) {
+  try {
+    return await gts(masto).accounts.themes.list();
+  } catch {
+    return [];
+  }
 }
 
 const postPage = (posts: Post[]) => pageOf(posts, posts.at(-1)?.cursor);
@@ -172,14 +184,18 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
       await masto.v1.reports.create({ accountId, statusIds, comment, forward, category });
     },
     editableProfile: async () => {
-      const features = await serverFeatures(masto);
+      const server = await loadServer(masto).catch(() => undefined);
+      const features = server && featuresOf(server);
+      const accounts = server?.instance?.configuration.accounts as { maxProfileFields?: number } | undefined;
+      const maxFields = accounts?.maxProfileFields ?? DEFAULT_MAX_FIELDS;
       if (features?.profileApi) {
-        return { ...toEditableProfile(await masto.v1.profile.fetch(), features.profileTabs), imagesRemovable: true };
+        return { ...toEditableProfile(await masto.v1.profile.fetch(), features.profileTabs), maxFields, imagesRemovable: true };
       }
       const credentials = await masto.v1.accounts.verifyCredentials();
       const { displayName, source, avatar, header, locked, bot } = credentials;
       // GoToSocial omits empty descriptions.
       const { avatarDescription = '', headerDescription = '' } = credentials as { avatarDescription?: string; headerDescription?: string };
+      const settings = toProfileSettings(credentials);
       return {
         ...(features?.imageDescriptions && { avatarAlt: avatarDescription, headerAlt: headerDescription }),
         displayName,
@@ -189,7 +205,10 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
         locked: !!locked,
         bot: !!bot,
         fields: source.fields.map(({ name, value }) => ({ name, value })),
-        ...toProfileSettings(credentials),
+        maxFields,
+        ...settings,
+        ...(settings.web && { webThemes: await webThemes(masto) }),
+        discoverableOnWeb: features?.software === 'gotosocial',
         imagesRemovable: !!features?.removableImages,
       };
     },

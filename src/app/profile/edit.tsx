@@ -6,11 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useCredentialAccount, useUpdateProfile } from '@/api/accounts';
-import { useInstance } from '@/api/ap/server';
-import { useProfileThemes } from '@/api/ap/profile-extras';
 import { useCapabilities } from '@/api/backend';
 import type { EditableProfile, ProfileTabs, WebProfile } from '@/api/backend/types';
-import { MAX_LINKS } from '@/api/bsky/profile-edit';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ErrorView } from '@/components/error-view';
@@ -23,7 +20,6 @@ import { t } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
 import { showError } from '@/utils/toast';
 
-const DEFAULT_MAX_FIELDS = 4;
 const WEB_VISIBILITIES = ['public', 'unlisted', 'none'] as const satisfies WebProfile['visibility'][];
 const WEB_LAYOUTS = ['microblog', 'gallery'] as const satisfies NonNullable<WebProfile['layout']>[];
 
@@ -73,8 +69,7 @@ function EditForm({ account }: { account: EditableProfile }) {
   const [bot, setBot] = useState(account.bot);
   const [fields, setFields] = useState(account.fields);
   const [links, setLinks] = useState(account.links);
-  const accountsConfig = useInstance().data?.configuration?.accounts as { maxProfileFields?: number } | undefined;
-  const maxFields = Math.max(accountsConfig?.maxProfileFields ?? DEFAULT_MAX_FIELDS, fields.length);
+  const maxFields = Math.max(account.maxFields, fields.length);
   const [avatarUri, setAvatarUri] = useState<string>();
   const [headerUri, setHeaderUri] = useState<string>();
   const [removeAvatar, setRemoveAvatar] = useState(false);
@@ -88,7 +83,7 @@ function EditForm({ account }: { account: EditableProfile }) {
   const [hideCollections, setHideCollections] = useState(account.hideCollections);
   const [web, setWeb] = useState(account.web);
   const setWebValue = <K extends keyof WebProfile>(key: K) => (value: WebProfile[K]) => setWeb((current) => current && { ...current, [key]: value });
-  const themes = useProfileThemes(!!account.web).data ?? [];
+  const themes = account.webThemes ?? [];
 
   const changeHeader = async () => {
     const uri = await pickImage([3, 1]);
@@ -215,7 +210,7 @@ function EditForm({ account }: { account: EditableProfile }) {
 
       {links && (
         <Section title={t('profile.editProfile.links')}>
-          <ProfileFieldsEditor fields={links} max={MAX_LINKS} onChange={setLinks} links />
+          <ProfileFieldsEditor fields={links} max={account.maxFields} onChange={setLinks} links />
         </Section>
       )}
 
@@ -239,8 +234,7 @@ function EditForm({ account }: { account: EditableProfile }) {
           {discoverable !== undefined && (
             <ToggleRow
               title={t('profile.editProfile.discoverable')}
-              // GoToSocial's discoverable flag, which comes with its web settings, also opens the web profile to search engines.
-              detail={t(web ? 'profile.editProfile.discoverableWebDetail' : 'profile.editProfile.discoverableDetail')}
+              detail={t(account.discoverableOnWeb ? 'profile.editProfile.discoverableWebDetail' : 'profile.editProfile.discoverableDetail')}
               value={discoverable}
               onChange={setDiscoverable}
             />

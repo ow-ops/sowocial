@@ -127,7 +127,7 @@
     "discovery": "Discovery",
     "discoverable": "Show in directory",
     "discoverableDetail": "List your profile in the server directory.",
-    "discoverableWebDetail": "List your profile in the server directory. With searchable posts on, search engines can index it too.",
+    "discoverableWebDetail": "List your profile in the server directory, and let search engines index it when your posts are searchable.",
     "indexable": "Searchable posts",
     "indexableDetail": "Let anyone find your public posts in search.",
     "web": "Web profile",
