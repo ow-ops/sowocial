@@ -6,11 +6,13 @@ import { useAccountModeration, useBlockDomain, useRelationship } from '@/api/acc
 import { useInstance } from '@/api/ap/instance';
 import { hideTranslation, useCanTranslate, useShownTranslation, useTranslatePost } from '@/api/ap/translate';
 import { useEndorseAccount, useFollowOptions } from '@/api/ap/profile-extras';
+import { useActivitySubscription } from '@/api/bsky/activity-subscriptions';
 import { useCanWriteQuotes, useDeleteStatus, useRedraftStatus, useSeedStatus, useStatusToggle } from '@/api/statuses';
 import { capabilitiesFor } from '@/api/backend/capabilities';
 import { isForeign } from '@/api/clients';
 import { accountKey } from '@/auth/account-key';
 import { useActingKey, useAuthedSession, useSession } from '@/auth/session';
+import { maySubscribe } from '@/model/adapters/bsky';
 import { contentToCopy } from '@/model/content';
 import type { Author, Post, Relationship } from '@/model/post';
 import { domainOf, fullHandle } from '@/utils/acct';
@@ -300,6 +302,7 @@ export function useAccountActions(account: Author, options: MenuOptions & { own?
   const { data: relationship } = useRelationship(account.id);
   const followOptions = useFollowOptions(account.id);
   const endorse = useEndorseAccount(account.id);
+  const subscribe = useActivitySubscription(account.id);
   const moderation = useModerationActions(account, relationship, options);
   const domain = useInstance().data?.domain;
   const capabilities = capabilitiesFor(account.protocol);
@@ -391,6 +394,27 @@ export function useAccountActions(account: Author, options: MenuOptions & { own?
         onPress: () => endorse.mutate(!relationship.endorsed, mutate),
       },
     );
+  }
+  if (capabilities.activitySubscriptions && relationship) {
+    const post = !!relationship.notifying;
+    const reply = !!relationship.notifyingReplies;
+    // Kept while subscribed, so a subscription the account no longer allows can still be turned off.
+    if (post || reply || maySubscribe(relationship)) {
+      accountItems.push({
+        key: 'notify',
+        title: post ? t('profile.followOptions.stopNotify') : t('profile.followOptions.notify'),
+        icon: post ? 'bell.slash' : 'bell',
+        onPress: () => subscribe.mutate({ post: !post, reply: !post && reply }, mutate),
+      });
+    }
+    if (post || reply) {
+      accountItems.push({
+        key: 'notifyReplies',
+        title: reply ? t('profile.followOptions.stopNotifyReplies') : t('profile.followOptions.notifyReplies'),
+        icon: 'arrowshape.turn.up.left',
+        onPress: () => subscribe.mutate({ post, reply: !reply }, mutate),
+      });
+    }
   }
   if (accountItems.length) groups.push({ key: 'account', items: accountItems });
   groups.push(share, { key: 'moderation', items: moderation });

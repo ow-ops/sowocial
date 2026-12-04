@@ -120,7 +120,10 @@ export function toAuthor(profile: AnyProfile): Author {
   };
 }
 
-export const toRelationship = (viewer: AppBskyActorDefs.ViewerState = {}): Relationship => ({
+export const toRelationship = (
+  viewer: AppBskyActorDefs.ViewerState = {},
+  associated?: AppBskyActorDefs.ProfileAssociated,
+): Relationship => ({
   following: !!viewer.following,
   followedBy: !!viewer.followedBy,
   requested: false,
@@ -128,7 +131,17 @@ export const toRelationship = (viewer: AppBskyActorDefs.ViewerState = {}): Relat
   muting: !!viewer.muted,
   followUri: viewer.following,
   blockUri: viewer.blocking,
+  notifying: !!viewer.activitySubscription?.post,
+  notifyingReplies: !!viewer.activitySubscription?.reply,
+  allowSubscriptions: associated?.activitySubscription?.allowSubscriptions,
 });
+
+// An account without a declaration lets its followers subscribe.
+export function maySubscribe({ following, followedBy, allowSubscriptions = 'followers' }: Relationship) {
+  if (allowSubscriptions === 'followers') return following;
+  if (allowSubscriptions === 'mutuals') return following && followedBy;
+  return false;
+}
 
 const aspect = (ratio?: { width: number; height: number }) => (ratio ? ratio.width / ratio.height : undefined);
 

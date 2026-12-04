@@ -347,6 +347,10 @@
     "hideBoosts": "Hide boosts from this account",
     "notify": "Notify me when they post",
     "stopNotify": "Stop notifying me when they post",
+    "notifyReplies": "Notify me when they reply",
+    "stopNotifyReplies": "Stop notifying me when they reply",
+    "notifiedTitle": "Post notifications",
+    "notifiedEmpty": "You are not notified about anyone’s posts.",
     "feature": "Feature on my profile",
     "unfeature": "Remove from my featured accounts"
   },

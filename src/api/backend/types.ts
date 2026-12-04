@@ -59,6 +59,7 @@ export type BackendCapabilities = {
   suggestedFollows: boolean;
   favourites: boolean;
   starterPacks: boolean;
+  activitySubscriptions: boolean;
 };
 
 export type PostOutcome =

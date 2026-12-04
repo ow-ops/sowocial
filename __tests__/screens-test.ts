@@ -83,6 +83,7 @@ describe('app screens', () => {
       'settings/moderation-lists',
       'starter-pack/[id]',
       'starter-pack/create',
+      'notified-accounts',
       'messages/new-group',
       'messages/group/[id]',
     ]);

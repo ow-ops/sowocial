@@ -33,6 +33,7 @@ function BlueskyMore() {
       <Section title={t('timeline.more.organise')}>
         <Row title={t('timeline.search.lists')} chevron href="/lists" />
         <Row title={t('common.nav.drafts')} chevron href="/drafts" />
+        <Row title={t('profile.followOptions.notifiedTitle')} chevron href="/notified-accounts" />
         {accounts && <Row title={t('timeline.more.findFollows')} chevron href="/find-follows" />}
       </Section>
       <Section title={t('timeline.more.safety')}>

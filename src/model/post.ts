@@ -144,6 +144,9 @@ export type Relationship = Pick<
     note?: string | null;
     followUri?: string;
     blockUri?: string;
+    notifyingReplies?: boolean;
+    // Who the account lets subscribe to its posts, on Bluesky.
+    allowSubscriptions?: string;
   };
 
 export type PostFilter = { title: string; action: 'warn' | 'hide' };

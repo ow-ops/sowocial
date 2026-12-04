@@ -1,6 +1,6 @@
 import type { AppBskyActorDefs, AppBskyFeedDefs } from '@atproto/api';
 
-import { postId, postUri, toAuthor, toPage, toPost, toSegments, toThread } from '@/model/adapters/bsky';
+import { maySubscribe, postId, postUri, toAuthor, toPage, toPost, toRelationship, toSegments, toThread } from '@/model/adapters/bsky';
 import { contentToText } from '@/model/content';
 import { isLive } from '@/model/post';
 
@@ -278,5 +278,26 @@ describe('toThread', () => {
       'did:plc:bob22222@3knested',
       'did:plc:bob22222@3kquote',
     ]);
+  });
+});
+
+describe('activity subscriptions', () => {
+  const relationship = (viewer: AppBskyActorDefs.ViewerState, allowSubscriptions?: string) =>
+    toRelationship(viewer, allowSubscriptions ? { activitySubscription: { allowSubscriptions } } : undefined);
+
+  it('reads the subscription from the viewer state', () => {
+    const r = relationship({ activitySubscription: { post: true, reply: false } }, 'mutuals');
+    expect([r.notifying, r.notifyingReplies, r.allowSubscriptions]).toEqual([true, false, 'mutuals']);
+  });
+
+  it('lets followers subscribe when the account declares nothing', () => {
+    expect(maySubscribe(relationship({ following: 'at://follow' }))).toBe(true);
+    expect(maySubscribe(relationship({}))).toBe(false);
+  });
+
+  it('follows the declared policy', () => {
+    expect(maySubscribe(relationship({ following: 'at://follow' }, 'mutuals'))).toBe(false);
+    expect(maySubscribe(relationship({ following: 'at://follow', followedBy: 'at://back' }, 'mutuals'))).toBe(true);
+    expect(maySubscribe(relationship({ following: 'at://follow', followedBy: 'at://back' }, 'none'))).toBe(false);
   });
 });

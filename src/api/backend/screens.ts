@@ -40,6 +40,7 @@ export const CAPABILITY_SCREENS = {
   'settings/moderation-lists': (c) => c.listPurposes,
   'starter-pack/[id]': (c) => c.starterPacks,
   'starter-pack/create': (c) => c.starterPacks,
+  'notified-accounts': (c) => c.activitySubscriptions,
   'messages/new-group': (c) => c.chat,
   'messages/group/[id]': (c) => c.chat,
 } satisfies Record<string, Requirement>;

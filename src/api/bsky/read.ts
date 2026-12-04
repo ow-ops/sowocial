@@ -125,7 +125,7 @@ export async function bskySearch(agent: Agent, q: string, filters?: SearchFilter
 
 export async function bskyRelationship(agent: Agent, actor: string) {
   const { data } = await agent.getProfile({ actor });
-  return toRelationship(data.viewer);
+  return toRelationship(data.viewer, data.associated);
 }
 
 export type BskyRelationshipAction = 'follow' | 'unfollow' | 'mute' | 'unmute' | 'block' | 'unblock';
