@@ -15,13 +15,13 @@ export function AnnouncementCard({ announcement, dismissible }: { announcement: 
   const theme = useTheme();
   const dismiss = useDismissAnnouncement();
   const react = useReactToAnnouncement();
-  const { id, content, reactions, publishedAt } = announcement;
+  const { id, content, reactions, reactionsAllowed, publishedAt } = announcement;
 
   return (
     <View style={[styles.card, { borderColor: theme.border, backgroundColor: theme.surface }]}>
       <ThemedText type="meta">{t('announcements.published', { when: shortRelativeTime(publishedAt) })}</ThemedText>
       <StatusContent content={content} />
-      {reactions.length > 0 && (
+      {reactionsAllowed && reactions.length > 0 && (
         <ReactionChips reactions={reactions} onToggle={({ name, me }) => react.mutate({ id, name, on: !me })} />
       )}
       {dismissible && (

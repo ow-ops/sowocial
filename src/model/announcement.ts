@@ -7,4 +7,5 @@ export type Announcement = {
   publishedAt: string;
   read: boolean;
   reactions: Reaction[];
+  reactionsAllowed: boolean;
 };

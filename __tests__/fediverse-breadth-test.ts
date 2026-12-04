@@ -163,5 +163,18 @@ describe('toAnnouncement', () => {
     expect(a.read).toBe(true);
     expect(a.content).toMatchObject({ kind: 'html', emojis: [{ shortcode: 'blob' }] });
     expect(a.reactions).toHaveLength(1);
+    expect(a.reactionsAllowed).toBe(true);
+  });
+
+  it('turns reactions off only when the server says so', () => {
+    const a = toAnnouncement({
+      id: '1',
+      content: '<p>Hi</p>',
+      publishedAt: '2025-01-01T00:00:00.000Z',
+      emojis: [],
+      reactions: [],
+      reactionsAllowed: false,
+    } as unknown as mastodon.v1.Announcement);
+    expect(a.reactionsAllowed).toBe(false);
   });
 });
