@@ -14,7 +14,7 @@ import type { Backend, UserList } from '../backend/types';
 import type { Masto } from '../clients';
 import type { NotificationFilter, Timeline } from '../keys';
 import { PAGE_SIZE } from '../pagination';
-import { hasApiVersion, MASTODON_4_6, serverHasApiVersion, serverInstance } from './instance';
+import { hasApiVersion, MASTODON_4_6, serverHasApiVersion, serverInstance } from './api-version';
 import { toPollParams } from './poll';
 import { toEditableProfile, updateApProfile } from './profile';
 import { isScheduled } from './scheduled';

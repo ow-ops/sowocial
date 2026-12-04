@@ -1,6 +1,3 @@
-jest.mock('@/auth/session', () => ({}));
-jest.mock('@/api/backend', () => ({}));
-jest.mock('@/api/clients', () => ({}));
 jest.mock('masto', () => ({
   MastoHttpError: class extends Error {
     statusCode: number;
@@ -13,7 +10,7 @@ jest.mock('masto', () => ({
 
 import { MastoHttpError } from 'masto';
 
-import { hasApiVersion, MASTODON_4_6, serverHasApiVersion } from '@/api/ap/instance';
+import { hasApiVersion, MASTODON_4_6, serverHasApiVersion } from '@/api/ap/api-version';
 import type { Masto } from '@/api/clients';
 
 const client = (fetch: jest.Mock) => ({ v2: { instance: { fetch } } }) as unknown as Masto;
