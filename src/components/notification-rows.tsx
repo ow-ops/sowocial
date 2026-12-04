@@ -19,7 +19,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Hairline, Pill, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { contentToText } from '@/model/content';
-import type { InteractionRequest, Notification, NotificationType, Post, Interaction } from '@/model/post';
+import type { Author, Interaction, InteractionRequest, Notification, NotificationType, Post } from '@/model/post';
 import { tapHaptic } from '@/utils/haptics';
 import { shortRelativeTime } from '@/utils/relative-time';
 import { webLink } from '@/utils/web-link';
@@ -132,6 +132,28 @@ export function RowShell({ summary, hint, expanded, onPress, href, icon, childre
   );
 }
 
+// The author's avatar, which opens their profile, then their name and what they did.
+export function RowAuthor({ author, action }: { author: Author; action: string }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const profile = `/account/${author.id}` as const;
+  return (
+    <>
+      <Pressable
+        hitSlop={AVATAR_HIT_SLOP}
+        accessibilityRole="button"
+        {...webLink(profile, () => router.push(profile))}
+        accessibilityLabel={t('notifications.row.openAccount', { acct: author.handle })}>
+        <Avatar uri={author.avatar} size={36} />
+      </Pressable>
+      <View pointerEvents="none" {...HIDDEN}>
+        <EmojiText type="name" numberOfLines={1} text={author.displayName} emojis={author.emojis} />
+        <ThemedText type="meta">{action}</ThemedText>
+      </View>
+    </>
+  );
+}
+
 export function Excerpt({ status }: { status: Post }) {
   return (
     <View style={styles.excerpt} pointerEvents="none" {...HIDDEN}>
@@ -155,11 +177,10 @@ export function NotificationRow({
   }
 
   const label = LABELS[n.type];
-  const name = n.author.displayName;
   const action = actionText(t, n, label, 1);
   const starterPack = n.protocol === 'bsky' && n.nativeType === 'starterpack-joined' ? n.raw?.bsky.reasonSubject : undefined;
   const summary = summarize(t, {
-    text: t('notifications.row.sentence', { who: name, action }),
+    text: t('notifications.row.sentence', { who: n.author.displayName, action }),
     unread,
     status: n.post,
     createdAt: n.createdAt,
@@ -181,17 +202,7 @@ export function NotificationRow({
       }
       href={target}
       icon={label?.icon ?? (n.detail?.kind === 'pending' ? PENDING_ICONS[n.detail.interaction] : { ios: 'bell', android: 'notifications', web: 'notifications' })}>
-      <Pressable
-        hitSlop={AVATAR_HIT_SLOP}
-        accessibilityRole="button"
-        {...webLink(profile, () => router.push(profile))}
-        accessibilityLabel={t('notifications.row.openAccount', { acct: n.author.handle })}>
-        <Avatar uri={n.author.avatar} size={36} />
-      </Pressable>
-      <View pointerEvents="none" {...HIDDEN}>
-        <EmojiText type="name" numberOfLines={1} text={name} emojis={n.author.emojis} />
-        <ThemedText type="meta">{action}</ThemedText>
-      </View>
+      <RowAuthor author={n.author} action={action} />
       {n.type === 'follow_request' && <FollowRequestActions accountId={n.author.id} />}
       {n.detail?.kind === 'pending' && <PendingRequestActions notification={n} interaction={n.detail.interaction} />}
       {n.type === 'follow' && n.protocol === 'bsky' && <FollowBack accountId={n.author.id} />}

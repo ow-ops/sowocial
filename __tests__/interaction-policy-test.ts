@@ -12,7 +12,7 @@ import { updateDefaultPolicies } from '@/api/ap/interaction-policies';
 import { GTS_INTERACTION_CONTROLS } from '@/api/backend/capabilities';
 import { audiencesFor, fromInteractionPolicy, OPEN_INTERACTIONS, toInteractionPolicy } from '@/api/backend/draft';
 import { toPost, toVisitorPost } from '@/model/adapters/ap';
-import type { InteractionPolicy } from '@/model/post';
+import { canInteract, type InteractionPolicy } from '@/model/post';
 
 import accountLocal from './fixtures/account-local.json';
 import statusFixture from './fixtures/status.json';
@@ -91,6 +91,11 @@ describe('a post’s policy for the viewer', () => {
       }),
     );
     expect(post.viewer).toMatchObject({ replyDisabled: true, reblogDisabled: undefined, likeDisabled: undefined, approval: ['reblog'] });
+  });
+
+  it('lets the viewer undo a favourite the policy no longer allows', () => {
+    const post = toPost(status({ favourited: true, interactionPolicy: { canReply: rules(['author']), canReblog: rules(['author']), canFavourite: rules(['author']) } }));
+    expect(canInteract(post)).toEqual({ reply: false, reblog: false, favourite: true });
   });
 
   it('ignores the policy of a post fetched without an account, which names no viewer', () => {

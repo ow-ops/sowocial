@@ -7,7 +7,7 @@ import type { InteractionRequest, Notification, Interaction } from '@/model/post
 import { getMasto } from '../clients';
 import { keys } from '../keys';
 import { handlesError, toastFailure } from '../mutation-meta';
-import { usePagedList } from '../paged-list';
+import { editPages, usePagedList } from '../paged-list';
 import { PAGE_SIZE } from '../pagination';
 import { gts } from './gts';
 import { useServerFeature } from './server';
@@ -20,16 +20,27 @@ const requestsOf = (account: string) => gts(getMasto(account)).interactionReques
 const listKey = (account: string) => keys.accountList(account, 'interaction-requests');
 const lookupsKey = (account: string) => keys.accountList(account, 'interaction-request');
 
-export function useInteractionRequests() {
+// An answered request stays cached until the list loads again, so each page keeps the length the server gave it.
+function useRequestList<S>(select: (data: InfiniteData<InteractionRequest[]>) => S) {
   const account = useAccountScope();
-  return usePagedList(listKey(account), () => requestsOf(account).list({ limit: PAGE_SIZE }), toInteractionRequest, !!useServerFeature('interactionPolicies'));
+  return usePagedList(
+    listKey(account),
+    () => requestsOf(account).list({ limit: PAGE_SIZE }),
+    toInteractionRequest,
+    !!useServerFeature('interactionPolicies'),
+    select,
+  );
 }
 
-// GoToSocial gives no count, so there is one only once a page shorter than a full one has ended the list.
-export const pendingCount = (pages: InteractionRequest[][] | undefined) =>
-  pages && pages.at(-1)!.length < PAGE_SIZE ? pages.flat().length : undefined;
+const unanswered = (data: InfiniteData<InteractionRequest[]>) => ({ ...data, pages: data.pages.map((page) => page.filter((r) => !r.outcome)) });
 
-export const useInteractionRequestCount = () => pendingCount(useInteractionRequests().data?.pages);
+export const useInteractionRequests = () => useRequestList(unanswered);
+
+// GoToSocial gives no count, so there is one only once a page shorter than a full one has ended the list.
+export const pendingCount = (pages: InteractionRequest[][]) =>
+  pages.at(-1)!.length < PAGE_SIZE ? pages.flat().filter((r) => !r.outcome).length : undefined;
+
+export const useInteractionRequestCount = () => useRequestList((data) => pendingCount(data.pages)).data;
 
 // A pending reply notification carries the reply; the others carry the post they target.
 export const requestTarget = (n: Notification, interaction: Interaction) =>
@@ -69,14 +80,9 @@ export function useAnswerRequest(request: InteractionRequest) {
       const selected = requestsOf(account).$select(request.id);
       return approve ? selected.authorize() : selected.reject();
     },
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: list });
-      const previous = queryClient.getQueryData<InfiniteData<InteractionRequest[]>>(list);
-      queryClient.setQueryData<InfiniteData<InteractionRequest[]>>(
-        list,
-        (old) => old && { ...old, pages: old.pages.map((page) => page.filter((r) => r.id !== request.id)) },
-      );
-      return { previous };
+    onMutate: (approve) => {
+      const outcome = approve ? 'approved' : 'rejected';
+      return editPages<InteractionRequest>(queryClient, list, (page) => page.map((r) => (r.id === request.id ? { ...r, outcome } : r)));
     },
     onError: (error, approve, context) => {
       if (context?.previous) queryClient.setQueryData(list, context.previous);

@@ -3,7 +3,6 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
-  type InfiniteData,
   type QueryClient,
   type QueryKey,
 } from '@tanstack/react-query';
@@ -17,7 +16,7 @@ import { getBackend, useBackend, useCapabilities } from './backend';
 import type { InteractionKind, MuteOptions, ProfileEdit, ReportInput } from './backend/types';
 import { getMasto } from './clients';
 import { keys } from './keys';
-import { usePagedList } from './paged-list';
+import { editPages, usePagedList } from './paged-list';
 import { handlesError, toastFailure } from './mutation-meta';
 import { byPage, invalidateFeeds, invalidateInfinite, selectItems } from './pagination';
 
@@ -167,15 +166,8 @@ export function useToggleFollow(id: string) {
   });
 }
 
-async function dropFromList(queryClient: QueryClient, listKey: QueryKey, accountId: string) {
-  await queryClient.cancelQueries({ queryKey: listKey });
-  const previous = queryClient.getQueryData<InfiniteData<Author[]>>(listKey);
-  queryClient.setQueryData<InfiniteData<Author[]>>(
-    listKey,
-    (old) => old && { ...old, pages: old.pages.map((page) => page.filter((a) => a.id !== accountId)) },
-  );
-  return { previous };
-}
+const dropFromList = (queryClient: QueryClient, listKey: QueryKey, accountId: string) =>
+  editPages<Author>(queryClient, listKey, (page) => page.filter((a) => a.id !== accountId));
 
 export function useFollowRequest(accountId: string) {
   const scope = useAccountScope();

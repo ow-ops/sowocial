@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, type InfiniteData, type QueryClient, type QueryKey } from '@tanstack/react-query';
 
 type Cursor = { iterator: AsyncIterator<unknown[], undefined, undefined>; position: number };
 
@@ -19,11 +19,12 @@ export async function nextPage(queryKey: readonly unknown[], create: () => Async
   return page.done ? [] : page.value;
 }
 
-export function usePagedList<T, R = T>(
+export function usePagedList<T, R = T, S = InfiniteData<R[]>>(
   queryKey: readonly unknown[],
   create: () => AsyncIterable<T[]>,
   convert?: (item: T) => R,
   enabled = true,
+  select?: (data: InfiniteData<R[], number>) => S,
 ) {
   // eslint-disable-next-line @tanstack/query/exhaustive-deps
   return useInfiniteQuery({
@@ -35,5 +36,14 @@ export function usePagedList<T, R = T>(
     initialPageParam: 0,
     enabled,
     getNextPageParam: (last: R[], pages) => (last.length > 0 ? pages.length : undefined),
+    select,
   });
+}
+
+// Changes every loaded page at once, and returns what they held to put back if the change fails.
+export async function editPages<T>(queryClient: QueryClient, queryKey: QueryKey, edit: (page: T[]) => T[]) {
+  await queryClient.cancelQueries({ queryKey });
+  const previous = queryClient.getQueryData<InfiniteData<T[]>>(queryKey);
+  queryClient.setQueryData<InfiniteData<T[]>>(queryKey, (old) => old && { ...old, pages: old.pages.map(edit) });
+  return { previous };
 }

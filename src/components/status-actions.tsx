@@ -13,7 +13,7 @@ import { ReactAction } from '@/components/status-reactions';
 import { ThemedText } from '@/components/themed-text';
 import { Press, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { Post } from '@/model/post';
+import { canInteract, type Post } from '@/model/post';
 import { webTitle } from '@/utils/accessibility';
 import { tapHaptic } from '@/utils/haptics';
 import { quoteParams } from '@/utils/links';
@@ -67,12 +67,12 @@ export function useStatusActions(status: Post) {
     favourite: status.viewer.liked,
     bookmark: !!status.viewer.bookmarked,
   };
+  const can = canInteract(status);
   return {
     isActive,
-    canReply: !status.viewer.replyDisabled,
-    // An earlier boost or favourite can still be undone.
-    canReblog: status.capabilities.reblog && (!status.viewer.reblogDisabled || status.viewer.reposted),
-    canFavourite: !status.viewer.likeDisabled || status.viewer.liked,
+    canReply: can.reply,
+    canReblog: can.reblog,
+    canFavourite: can.favourite,
     reply: () => {
       seed(status);
       router.push({ pathname: '/compose', params: { replyTo: status.id, account: status.accountKey } });

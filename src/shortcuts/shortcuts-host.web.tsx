@@ -6,6 +6,7 @@ import { defaultKeybindingsHandlerIgnore, tinykeys } from 'tinykeys';
 import { setHomeSource, useHomeSources, type HomeSource } from '@/api/home-sources';
 import { useSession } from '@/auth/session';
 import { useStatusAction, type StatusAction } from '@/api/statuses';
+import { canInteract } from '@/model/post';
 
 import type { ShortcutAction } from './definitions';
 import { focusedStatus, moveFocus, useFocusStore } from './focus-store';
@@ -31,10 +32,7 @@ function Bindings() {
     };
     const toggle = (action: StatusAction) =>
       withStatus((status) => {
-        if (action === 'reblog' && status.protocol === 'ap' && status.visibility !== 'public' && status.visibility !== 'unlisted') return;
-        if (action === 'reblog' && status.viewer.reblogDisabled && !status.viewer.reposted) return;
-        if (action === 'favourite' && status.viewer.likeDisabled && !status.viewer.liked) return;
-        if (action === 'bookmark' && !status.capabilities.bookmark) return;
+        if (action === 'bookmark' ? !status.capabilities.bookmark : !canInteract(status)[action]) return;
         mutate({ status, action });
       });
     const go = (href: '/home' | '/notifications' | '/local' | '/search' | '/me') => () => router.navigate(href);
@@ -44,7 +42,7 @@ function Bindings() {
       previous: () => moveFocus(-1),
       open: withStatus((status) => useFocusStore.getState().list?.open(status)),
       reply: withStatus((status) => {
-        if (!status.viewer.replyDisabled) router.push({ pathname: '/compose', params: { replyTo: status.id } });
+        if (canInteract(status).reply) router.push({ pathname: '/compose', params: { replyTo: status.id } });
       }),
       like: toggle('favourite'),
       boost: toggle('reblog'),

@@ -202,6 +202,13 @@ export type Post = PostFields &
       }
   );
 
+// What the viewer may do with a post. An earlier boost or favourite can still be undone.
+export const canInteract = ({ viewer, capabilities }: Post): Record<Interaction, boolean> => ({
+  reply: !viewer.replyDisabled,
+  reblog: capabilities.reblog && (!viewer.reblogDisabled || viewer.reposted),
+  favourite: !viewer.likeDisabled || viewer.liked,
+});
+
 export type StrongRef = { uri: string; cid: string };
 
 export type BskyPost = Extract<Post, { protocol: 'bsky' }>;

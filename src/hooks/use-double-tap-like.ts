@@ -2,7 +2,7 @@ import { useEffect, useRef, type ComponentRef, type RefObject } from 'react';
 import { type GestureResponderEvent, Platform, Pressable } from 'react-native';
 
 import { useScreenReader } from '@/hooks/use-screen-reader';
-import type { Post } from '@/model/post';
+import { canInteract, type Post } from '@/model/post';
 import { tapHaptic } from '@/utils/haptics';
 import { selectingText } from '@/utils/text-selection';
 
@@ -34,7 +34,7 @@ export function useDoubleTapLike(
       timer.current = undefined;
       lastDouble.current = now;
       // On web a double-click selects text, so it does not like the post.
-      if (Platform.OS === 'web' || status.viewer.likeDisabled) return;
+      if (Platform.OS === 'web' || !canInteract(status).favourite) return;
       tapHaptic();
       if (!status.viewer.liked) like();
       if (typeof pageX === 'number' && typeof pageY === 'number' && ref.current) {

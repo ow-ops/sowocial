@@ -59,13 +59,18 @@ describe('toInteractionRequest', () => {
 });
 
 describe('pendingCount', () => {
-  const page = (length: number) => Array.from({ length }, () => ({}) as InteractionRequest);
+  const page = (length: number, answered = 0) =>
+    Array.from({ length }, (_, i) => ({ outcome: i < answered ? 'approved' : undefined }) as InteractionRequest);
 
   it('counts only a list whose end has been loaded', () => {
     expect(pendingCount([page(3)])).toBe(3);
     expect(pendingCount([page(3), page(0)])).toBe(3);
     expect(pendingCount([page(PAGE_SIZE), page(2)])).toBe(PAGE_SIZE + 2);
     expect(pendingCount([page(PAGE_SIZE)])).toBeUndefined();
-    expect(pendingCount(undefined)).toBeUndefined();
+  });
+
+  it('leaves answered requests out without taking a full page for the end', () => {
+    expect(pendingCount([page(PAGE_SIZE, 1)])).toBeUndefined();
+    expect(pendingCount([page(3, 1)])).toBe(2);
   });
 });
