@@ -151,6 +151,12 @@ export type Relationship = Pick<
     allowSubscriptions?: SubscriptionAudience;
   };
 
+export function maySubscribe({ following, followedBy, allowSubscriptions = 'followers' }: Relationship) {
+  if (allowSubscriptions === 'followers') return following;
+  if (allowSubscriptions === 'mutuals') return following && followedBy;
+  return false;
+}
+
 export type PostFilter = { title: string; action: 'warn' | 'hide' };
 
 type PostFields = {

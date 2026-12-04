@@ -140,12 +140,6 @@ export const toRelationship = (
 export const subscriptionAudience = (value = 'followers'): SubscriptionAudience =>
   value === 'followers' || value === 'mutuals' ? value : 'none';
 
-export function maySubscribe({ following, followedBy, allowSubscriptions = 'followers' }: Relationship) {
-  if (allowSubscriptions === 'followers') return following;
-  if (allowSubscriptions === 'mutuals') return following && followedBy;
-  return false;
-}
-
 const aspect = (ratio?: { width: number; height: number }) => (ratio ? ratio.width / ratio.height : undefined);
 
 function hostnameOf(uri: string) {

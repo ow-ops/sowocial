@@ -1,8 +1,8 @@
 import type { AppBskyActorDefs, AppBskyFeedDefs } from '@atproto/api';
 
-import { maySubscribe, postId, postUri, toAuthor, toPage, toPost, toRelationship, toSegments, toThread } from '@/model/adapters/bsky';
+import { postId, postUri, toAuthor, toPage, toPost, toRelationship, toSegments, toThread } from '@/model/adapters/bsky';
 import { contentToText } from '@/model/content';
-import { isLive } from '@/model/post';
+import { isLive, maySubscribe } from '@/model/post';
 
 import fixtures from './fixtures/bsky.json';
 
