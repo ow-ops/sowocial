@@ -14,7 +14,7 @@ import type { Backend, UserList } from '../backend/types';
 import type { Masto } from '../clients';
 import type { NotificationFilter, Timeline } from '../keys';
 import { PAGE_SIZE } from '../pagination';
-import { hasApiVersion, MASTODON_4_6, serverHasApiVersion, serverInstance } from './api-version';
+import { hasApiVersion, MASTODON_4_6, PROFILE_DESCRIPTIONS, serverHasApiVersion, serverInstance } from './api-version';
 import { toPollParams } from './poll';
 import { toEditableProfile, updateApProfile } from './profile';
 import { isScheduled } from './scheduled';
@@ -174,7 +174,9 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
     },
     editableProfile: async () => {
       const instance = await serverInstance(masto);
-      if (hasApiVersion(instance, MASTODON_4_6)) return toEditableProfile(await masto.v1.profile.fetch());
+      if (hasApiVersion(instance, PROFILE_DESCRIPTIONS)) {
+        return toEditableProfile(await masto.v1.profile.fetch(), hasApiVersion(instance, MASTODON_4_6));
+      }
       const credentials = await masto.v1.accounts.verifyCredentials();
       const { displayName, source, avatar, header, locked, bot } = credentials;
       // GoToSocial omits empty descriptions.
@@ -190,7 +192,7 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
         fields: source.fields.map(({ name, value }) => ({ name, value })),
       };
     },
-    updateProfile: async (edit) => updateApProfile(session, edit, await serverHasApiVersion(masto, MASTODON_4_6)),
+    updateProfile: async (edit) => updateApProfile(session, edit, await serverHasApiVersion(masto, PROFILE_DESCRIPTIONS)),
     bookmarksPage: async () => {
       throw unavailable();
     },

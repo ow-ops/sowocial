@@ -5,6 +5,8 @@ import { isUnsupported } from './unsupported';
 
 // Mastodon 4.6 is API version 10.
 export const MASTODON_4_6 = 10;
+// API version 9 added image descriptions to the Profile API.
+export const PROFILE_DESCRIPTIONS = 9;
 
 // GoToSocial and Mastodon before 4.3 report no API version.
 export const hasApiVersion = (instance: Pick<mastodon.v2.Instance, 'apiVersions'> | undefined, version: number) =>

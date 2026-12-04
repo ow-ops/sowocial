@@ -27,7 +27,7 @@ const profile = {
 
 describe('toEditableProfile', () => {
   it('keeps raw text and reads descriptions and tab choices', () => {
-    expect(toEditableProfile(profile)).toEqual({
+    expect(toEditableProfile(profile, true)).toEqual({
       displayName: 'Me',
       note: 'Hi **there**',
       avatar: '',
@@ -40,6 +40,12 @@ describe('toEditableProfile', () => {
       tabs: { media: true, mediaReplies: false, featured: true },
     });
   });
+
+  it('leaves tab choices out before API version 10', () => {
+    const editable = toEditableProfile(profile, false);
+    expect(editable.tabs).toBeUndefined();
+    expect(editable.headerAlt).toBe('Hills');
+  });
 });
 
 describe('updateApProfile', () => {
@@ -51,7 +57,7 @@ describe('updateApProfile', () => {
   beforeEach(() => (fetch as jest.Mock).mockResolvedValue({ ok: true }));
 
   it('saves through the Profile API with descriptions and tabs', async () => {
-    await updateApProfile(session, { ...toEditableProfile(profile), fields: [] }, true);
+    await updateApProfile(session, { ...toEditableProfile(profile, true), fields: [] }, true);
     const { url, form } = sent();
     expect(url).toBe('https://m.test/api/v1/profile');
     expect(form.get('header_description')).toBe('Hills');

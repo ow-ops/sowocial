@@ -7,7 +7,7 @@ import { t } from '@/i18n';
 import type { EditableProfile, ProfileEdit } from '../backend/types';
 import { formFile } from '../local-file';
 
-export const toEditableProfile = (profile: mastodon.v1.Profile): EditableProfile => ({
+export const toEditableProfile = (profile: mastodon.v1.Profile, tabs: boolean): EditableProfile => ({
   displayName: profile.displayName,
   note: profile.note,
   avatar: profile.avatar ?? '',
@@ -17,11 +17,11 @@ export const toEditableProfile = (profile: mastodon.v1.Profile): EditableProfile
   fields: profile.fields.map(({ name, value }) => ({ name, value })),
   avatarAlt: profile.avatarDescription,
   headerAlt: profile.headerDescription,
-  tabs: { media: profile.showMedia, mediaReplies: profile.showMediaReplies, featured: profile.showFeatured },
+  tabs: tabs ? { media: profile.showMedia, mediaReplies: profile.showMediaReplies, featured: profile.showFeatured } : undefined,
 });
 
 // masto's multipart serializer can't send React Native files; expo/fetch with a File can.
-// Mastodon 4.6 edits through the Profile API, which also takes tab choices.
+// Mastodon 4.6 edits through the Profile API, which also takes tab choices from API version 10.
 export async function updateApProfile({ instance, token }: ApSession, edit: ProfileEdit, profileApi: boolean) {
   const form = new FormData();
   form.append('display_name', edit.displayName);
