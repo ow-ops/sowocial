@@ -59,6 +59,7 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
   const mastodon50 = apiVersion(instance) >= MASTODON_5_0;
   const features: ServerFeatures = {
     software: gotosocial ? 'gotosocial' : 'other',
+    // Mastodon 4.5 added quote posts. Forks report their own version, so a plain 4.5 or later is what counts.
     quotes: !gotosocial && atLeast(instance.version, 4, 5),
     // GoToSocial 0.20 named the policy rules automatic_approval and manual_approval.
     interactionPolicies: gts(20),
