@@ -67,6 +67,8 @@ type AuthorFields = {
   displayName: string;
   avatar: string;
   header?: string;
+  avatarAlt?: string;
+  headerAlt?: string;
   emojis?: Emoji[];
   bot?: boolean;
   locked?: boolean;
@@ -78,6 +80,9 @@ type AuthorFields = {
   counts?: { posts: number; following: number; followers: number };
   moved?: Author;
   url: string;
+  // Profile tab choices; only Mastodon 4.6 and later report them.
+  showMedia?: boolean;
+  showFeatured?: boolean;
 };
 
 export type Author = AuthorFields &

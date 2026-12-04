@@ -1,0 +1,66 @@
+jest.mock('expo/fetch', () => ({ fetch: jest.fn() }));
+jest.mock('@/api/local-file', () => ({ formFile: jest.fn() }));
+
+import { fetch } from 'expo/fetch';
+import type { mastodon } from 'masto';
+
+import { toEditableProfile, updateApProfile } from '@/api/ap/profile';
+import type { ApSession } from '@/auth/types';
+
+const session: ApSession = { protocol: 'ap', instance: 'https://m.test', token: 't', accountId: '1' };
+
+const profile = {
+  displayName: 'Me',
+  note: 'Hi **there**',
+  fields: [{ name: 'Site', value: 'https://a.example', verifiedAt: null }],
+  avatar: null,
+  header: 'https://m.test/header.png',
+  avatarDescription: '',
+  headerDescription: 'Hills',
+  locked: false,
+  bot: true,
+  showMedia: true,
+  showMediaReplies: false,
+  showFeatured: true,
+} as unknown as mastodon.v1.Profile;
+
+describe('toEditableProfile', () => {
+  it('keeps raw text and reads descriptions and tab choices', () => {
+    expect(toEditableProfile(profile)).toEqual({
+      displayName: 'Me',
+      note: 'Hi **there**',
+      avatar: '',
+      header: 'https://m.test/header.png',
+      locked: false,
+      bot: true,
+      fields: [{ name: 'Site', value: 'https://a.example' }],
+      avatarAlt: '',
+      headerAlt: 'Hills',
+      tabs: { media: true, mediaReplies: false, featured: true },
+    });
+  });
+});
+
+describe('updateApProfile', () => {
+  const sent = () => {
+    const [url, init] = (fetch as jest.Mock).mock.calls.at(-1);
+    return { url, form: init.body as FormData };
+  };
+
+  beforeEach(() => (fetch as jest.Mock).mockResolvedValue({ ok: true }));
+
+  it('saves through the Profile API with descriptions and tabs', async () => {
+    await updateApProfile(session, { ...toEditableProfile(profile), fields: [] }, true);
+    const { url, form } = sent();
+    expect(url).toBe('https://m.test/api/v1/profile');
+    expect(form.get('header_description')).toBe('Hills');
+    expect(form.get('show_media_replies')).toBe('false');
+  });
+
+  it('keeps update_credentials for older servers', async () => {
+    await updateApProfile(session, { displayName: 'Me', note: '', locked: false, bot: false, fields: [] }, false);
+    const { url, form } = sent();
+    expect(url).toBe('https://m.test/api/v1/accounts/update_credentials');
+    expect(form.get('show_media')).toBeNull();
+  });
+});

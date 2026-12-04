@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack } from 'expo-router';
+import type { mastodon } from 'masto';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
@@ -8,7 +9,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-na
 import { useCredentialAccount, useUpdateProfile } from '@/api/accounts';
 import { useInstance } from '@/api/ap/instance';
 import { useCapabilities } from '@/api/backend';
-import type { EditableProfile } from '@/api/backend/types';
+import type { EditableProfile, ProfileTabs } from '@/api/backend/types';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ErrorView } from '@/components/error-view';
@@ -65,10 +66,15 @@ function EditForm({ account }: { account: EditableProfile }) {
   const [locked, setLocked] = useState(account.locked);
   const [bot, setBot] = useState(account.bot);
   const [fields, setFields] = useState(account.fields);
-  const accountsConfig = useInstance().data?.configuration?.accounts as { maxProfileFields?: number } | undefined;
-  const maxFields = Math.max(accountsConfig?.maxProfileFields ?? DEFAULT_MAX_FIELDS, fields.length);
+  // Servers before Mastodon 4.6 report only some of these limits.
+  const limits = useInstance().data?.configuration?.accounts as Partial<mastodon.v2.InstanceAccountsConfiguration> | undefined;
+  const maxFields = Math.max(limits?.maxProfileFields ?? DEFAULT_MAX_FIELDS, fields.length);
   const [avatarUri, setAvatarUri] = useState<string>();
   const [headerUri, setHeaderUri] = useState<string>();
+  const [avatarAlt, setAvatarAlt] = useState(account.avatarAlt);
+  const [headerAlt, setHeaderAlt] = useState(account.headerAlt);
+  const [tabs, setTabs] = useState(account.tabs);
+  const setTab = (tab: keyof ProfileTabs) => (on: boolean) => setTabs((current) => current && { ...current, [tab]: on });
 
 
   const submit = () =>
@@ -81,6 +87,9 @@ function EditForm({ account }: { account: EditableProfile }) {
         fields: fields.filter((f) => f.name.trim() || f.value.trim()),
         avatarUri,
         headerUri,
+        avatarAlt,
+        headerAlt,
+        tabs,
       },
       { onSuccess: () => router.back() },
     );
@@ -108,6 +117,7 @@ function EditForm({ account }: { account: EditableProfile }) {
         <TextField
           value={displayName}
           onChangeText={setDisplayName}
+          maxLength={limits?.maxDisplayNameLength}
           accessibilityLabel={t('profile.editProfile.displayName')}
         />
       </Section>
@@ -116,15 +126,41 @@ function EditForm({ account }: { account: EditableProfile }) {
         <TextField
           value={note}
           onChangeText={setNote}
+          maxLength={limits?.maxNoteLength}
           accessibilityLabel={t('profile.editProfile.bio')}
           multiline
           style={styles.note}
         />
       </Section>
 
+      {avatarAlt !== undefined && headerAlt !== undefined && (
+        <Section title={t('profile.editProfile.altText')}>
+          <TextField
+            value={avatarAlt}
+            onChangeText={setAvatarAlt}
+            maxLength={limits?.maxAvatarDescriptionLength}
+            placeholder={t('profile.editProfile.avatarAlt')}
+            accessibilityLabel={t('profile.editProfile.avatarAlt')}
+          />
+          <TextField
+            value={headerAlt}
+            onChangeText={setHeaderAlt}
+            maxLength={limits?.maxHeaderDescriptionLength}
+            placeholder={t('profile.editProfile.headerAlt')}
+            accessibilityLabel={t('profile.editProfile.headerAlt')}
+          />
+        </Section>
+      )}
+
       {profileFields && (
         <Section title={t('profile.editProfile.fields')}>
-          <ProfileFieldsEditor fields={fields} max={maxFields} onChange={setFields} />
+          <ProfileFieldsEditor
+            fields={fields}
+            max={maxFields}
+            nameLimit={limits?.profileFieldNameLimit}
+            valueLimit={limits?.profileFieldValueLimit}
+            onChange={setFields}
+          />
         </Section>
       )}
 
@@ -163,8 +199,42 @@ function EditForm({ account }: { account: EditableProfile }) {
         </Section>
       )}
 
+      {tabs && (
+        <Section title={t('profile.editProfile.tabs')}>
+          <ToggleRow title={t('profile.editProfile.showMedia')} detail={t('profile.editProfile.showMediaDetail')} value={tabs.media} onChange={setTab('media')} />
+          {tabs.media && (
+            <ToggleRow
+              title={t('profile.editProfile.mediaReplies')}
+              detail={t('profile.editProfile.mediaRepliesDetail')}
+              value={tabs.mediaReplies}
+              onChange={setTab('mediaReplies')}
+            />
+          )}
+          <ToggleRow
+            title={t('profile.editProfile.showFeatured')}
+            detail={t('profile.editProfile.showFeaturedDetail')}
+            value={tabs.featured}
+            onChange={setTab('featured')}
+          />
+        </Section>
+      )}
+
       <Button label={t('common.save')} loading={save.isPending} onPress={submit} />
     </SettingsScreen>
+  );
+}
+
+function ToggleRow({ title, detail, value, onChange }: { title: string; detail: string; value: boolean; onChange: (value: boolean) => void }) {
+  const theme = useTheme();
+  return (
+    <Row
+      title={title}
+      detail={detail}
+      role="switch"
+      selected={value}
+      onPress={() => onChange(!value)}
+      trailing={<Switch value={value} onValueChange={onChange} trackColor={{ true: theme.primary }} accessibilityLabel={title} />}
+    />
   );
 }
 

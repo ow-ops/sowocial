@@ -99,7 +99,17 @@
     "nameTooLong": "Le nom affiché peut contenir au plus {{max}} caractères.",
     "bioTooLong": "La bio peut contenir au plus {{max}} caractères.",
     "saveFailed": "Impossible d’enregistrer votre profil",
-    "pickImageFailed": "Impossible d’ouvrir votre photothèque"
+    "pickImageFailed": "Impossible d’ouvrir votre photothèque",
+    "altText": "Texte alternatif",
+    "avatarAlt": "Décrivez votre avatar",
+    "headerAlt": "Décrivez votre bannière",
+    "tabs": "Onglets du profil",
+    "showMedia": "Onglet Médias",
+    "showMediaDetail": "Afficher vos publications avec médias dans un onglet à part.",
+    "mediaReplies": "Médias des réponses",
+    "mediaRepliesDetail": "Inclure les réponses dans l’onglet Médias.",
+    "showFeatured": "Onglet En vedette",
+    "showFeaturedDetail": "Afficher vos hashtags et comptes en vedette."
   },
   "follows": {
     "followers": "Abonnés",

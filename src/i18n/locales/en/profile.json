@@ -99,7 +99,17 @@
     "nameTooLong": "The display name can have at most {{max}} characters.",
     "bioTooLong": "The bio can have at most {{max}} characters.",
     "saveFailed": "Couldn't save your profile",
-    "pickImageFailed": "Couldn't open your photo library"
+    "pickImageFailed": "Couldn't open your photo library",
+    "altText": "Alt text",
+    "avatarAlt": "Describe your avatar",
+    "headerAlt": "Describe your header",
+    "tabs": "Profile tabs",
+    "showMedia": "Media tab",
+    "showMediaDetail": "Show your posts with media in their own tab.",
+    "mediaReplies": "Media from replies",
+    "mediaRepliesDetail": "Include replies in the Media tab.",
+    "showFeatured": "Featured tab",
+    "showFeaturedDetail": "Show your featured hashtags and accounts."
   },
   "follows": {
     "followers": "Followers",

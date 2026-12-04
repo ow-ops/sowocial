@@ -16,7 +16,7 @@ import type { NotificationFilter, Timeline } from '../keys';
 import { PAGE_SIZE } from '../pagination';
 import { MASTODON_4_6, serverHasApiVersion } from './instance';
 import { toPollParams } from './poll';
-import { updateApProfile } from './profile';
+import { toEditableProfile, updateApProfile } from './profile';
 import { isScheduled } from './scheduled';
 import { fediverseSearchQuery, hasPostFilters } from './search-query';
 import { uploadMedia } from './upload';
@@ -168,6 +168,7 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
       await masto.v1.reports.create({ accountId, statusIds, comment, forward, category });
     },
     editableProfile: async () => {
+      if (await serverHasApiVersion(masto, MASTODON_4_6)) return toEditableProfile(await masto.v1.profile.fetch());
       const { displayName, source, avatar, header, locked, bot } = await masto.v1.accounts.verifyCredentials();
       return {
         displayName,
@@ -179,7 +180,7 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
         fields: source.fields.map(({ name, value }) => ({ name, value })),
       };
     },
-    updateProfile: (edit) => updateApProfile(session, edit),
+    updateProfile: async (edit) => updateApProfile(session, edit, await serverHasApiVersion(masto, MASTODON_4_6)),
     bookmarksPage: async () => {
       throw unavailable();
     },

@@ -34,10 +34,11 @@ import { webLink } from '@/utils/web-link';
 
 export function AccountProfile({ id, underTabs = false }: { id: string; underTabs?: boolean }) {
   const { t } = useTranslation();
+  const showMedia = useAccount(id).data?.showMedia !== false;
   const tabs: { value: ProfileTab; label: string }[] = [
     { value: 'posts', label: t('profile.tabs.posts') },
     { value: 'replies', label: t('profile.tabs.replies') },
-    { value: 'media', label: t('profile.tabs.media') },
+    ...(showMedia ? [{ value: 'media' as const, label: t('profile.tabs.media') }] : []),
   ];
   const [tab, setTab] = useState<ProfileTab>('posts');
   const [hideBoosts, setHideBoosts] = useState(false);
@@ -95,6 +96,8 @@ function ProfileHeader({ id }: { id: string }) {
       {account.moved && <MovedBanner target={account.moved} />}
       <Image
         source={account.header}
+        accessible={!!account.headerAlt}
+        accessibilityLabel={account.headerAlt}
         style={[styles.banner, { backgroundColor: theme.surface }, account.moved && styles.movedDim]}
         contentFit="cover"
       />
@@ -102,7 +105,7 @@ function ProfileHeader({ id }: { id: string }) {
         <View style={styles.avatarRow}>
           <View style={[styles.avatarRing, { backgroundColor: theme.page }]}>
             <View style={account.moved && styles.movedDim}>
-              <Avatar uri={account.avatar} size={80} blurred={moderation.blurAvatar} />
+              <Avatar uri={account.avatar} size={80} blurred={moderation.blurAvatar} alt={account.avatarAlt} />
             </View>
           </View>
           {id === accountId ? (
@@ -167,8 +170,12 @@ function ProfileHeader({ id }: { id: string }) {
         {capabilities?.profileExtras && (
           <>
             {id !== accountId && <FamiliarFollowers id={id} />}
-            <FeaturedTags id={id} />
-            <EndorsedAccounts id={id} />
+            {account.showFeatured !== false && (
+              <>
+                <FeaturedTags id={id} />
+                <EndorsedAccounts id={id} />
+              </>
+            )}
           </>
         )}
 

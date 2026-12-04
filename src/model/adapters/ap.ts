@@ -33,8 +33,12 @@ export function toPostingDefaults({ source }: mastodon.v1.CredentialAccount): Po
   return { visibility: source.privacy ?? undefined, language: source.language || undefined, sensitive: !!source.sensitive };
 }
 
+// Mastodon 4.6 fields masto's Account does not type yet.
+type ProfileFields = { avatarDescription?: string; headerDescription?: string; showMedia?: boolean; showFeatured?: boolean };
+
 export function toAuthor(account: mastodon.v1.Account): Author {
   const emojis = account.emojis.map(emoji);
+  const { avatarDescription, headerDescription, showMedia, showFeatured } = account as ProfileFields;
   return {
     uid: `ap:${account.id}`,
     protocol: 'ap',
@@ -44,6 +48,8 @@ export function toAuthor(account: mastodon.v1.Account): Author {
     displayName: account.displayName || account.username,
     avatar: account.avatar,
     header: account.header,
+    avatarAlt: avatarDescription || undefined,
+    headerAlt: headerDescription || undefined,
     emojis,
     bot: account.bot,
     locked: account.locked,
@@ -59,6 +65,8 @@ export function toAuthor(account: mastodon.v1.Account): Author {
     counts: { posts: account.statusesCount, following: account.followingCount, followers: account.followersCount },
     moved: account.moved ? toAuthor(account.moved) : undefined,
     url: account.url,
+    showMedia,
+    showFeatured,
     raw: { ap: account },
   };
 }

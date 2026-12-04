@@ -99,7 +99,12 @@ export type EditableProfile = {
   locked: boolean;
   bot: boolean;
   fields: { name: string; value: string }[];
+  avatarAlt?: string;
+  headerAlt?: string;
+  tabs?: ProfileTabs;
 };
+
+export type ProfileTabs = { media: boolean; mediaReplies: boolean; featured: boolean };
 
 export type ProfileEdit = Omit<EditableProfile, 'avatar' | 'header'> & { avatarUri?: string; headerUri?: string };
 

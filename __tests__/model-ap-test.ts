@@ -32,6 +32,12 @@ const plain = (id: string, extra: Partial<Status> = {}) =>
 describe('toAuthor', () => {
   const account = (extra: object) => ({ ...alice, ...extra }) as unknown as mastodon.v1.Account;
 
+  it('reads Mastodon 4.6 image descriptions and tab choices', () => {
+    const author = toAuthor(account({ avatarDescription: 'A cat', headerDescription: '', showMedia: false, showFeatured: true }));
+    expect(author).toMatchObject({ avatarAlt: 'A cat', headerAlt: undefined, showMedia: false, showFeatured: true });
+    expect(toAuthor(alice).showMedia).toBeUndefined();
+  });
+
   it('maps profile fields with verification and html values', () => {
     const author = toAuthor(
       account({

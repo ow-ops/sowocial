@@ -1,13 +1,28 @@
 import { fetch } from 'expo/fetch';
+import type { mastodon } from 'masto';
 
 import type { ApSession } from '@/auth/types';
 import { t } from '@/i18n';
 
-import type { ProfileEdit } from '../backend/types';
+import type { EditableProfile, ProfileEdit } from '../backend/types';
 import { formFile } from '../local-file';
 
+export const toEditableProfile = (profile: mastodon.v1.Profile): EditableProfile => ({
+  displayName: profile.displayName,
+  note: profile.note,
+  avatar: profile.avatar ?? '',
+  header: profile.header ?? undefined,
+  locked: profile.locked,
+  bot: profile.bot,
+  fields: profile.fields.map(({ name, value }) => ({ name, value })),
+  avatarAlt: profile.avatarDescription,
+  headerAlt: profile.headerDescription,
+  tabs: { media: profile.showMedia, mediaReplies: profile.showMediaReplies, featured: profile.showFeatured },
+});
+
 // masto's multipart serializer can't send React Native files; expo/fetch with a File can.
-export async function updateApProfile({ instance, token }: ApSession, edit: ProfileEdit) {
+// Mastodon 4.6 edits through the Profile API, which also takes image descriptions and tab choices.
+export async function updateApProfile({ instance, token }: ApSession, edit: ProfileEdit, profileApi: boolean) {
   const form = new FormData();
   form.append('display_name', edit.displayName);
   form.append('note', edit.note);
@@ -19,8 +34,15 @@ export async function updateApProfile({ instance, token }: ApSession, edit: Prof
   });
   if (edit.avatarUri) form.append('avatar', await formFile(edit.avatarUri));
   if (edit.headerUri) form.append('header', await formFile(edit.headerUri));
+  if (profileApi && edit.tabs) {
+    form.append('avatar_description', edit.avatarAlt ?? '');
+    form.append('header_description', edit.headerAlt ?? '');
+    form.append('show_media', String(edit.tabs.media));
+    form.append('show_media_replies', String(edit.tabs.mediaReplies));
+    form.append('show_featured', String(edit.tabs.featured));
+  }
 
-  const res = await fetch(`${instance}/api/v1/accounts/update_credentials`, {
+  const res = await fetch(`${instance}/api/v1/${profileApi ? 'profile' : 'accounts/update_credentials'}`, {
     method: 'PATCH',
     headers: { Authorization: `Bearer ${token}` },
     body: form,
