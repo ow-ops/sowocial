@@ -25,6 +25,7 @@ const profile = {
   showFeatured: true,
   discoverable: null,
   indexable: true,
+  hideCollections: null,
 } as unknown as mastodon.v1.Profile;
 
 describe('toEditableProfile', () => {
@@ -42,6 +43,7 @@ describe('toEditableProfile', () => {
       tabs: { media: true, mediaReplies: false, featured: true },
       discoverable: false,
       indexable: true,
+      hideCollections: false,
     });
   });
 
@@ -102,8 +104,13 @@ describe('toProfileSettings', () => {
     expect(web).toEqual({ visibility: 'public', layout: undefined, boosts: undefined, theme: 'dark.css', rss: true });
   });
 
-  it('offers only discovery on Mastodon, and only what it reports', () => {
-    expect(toProfileSettings(credentials({ discoverable: null, indexable: true, hideCollections: true }))).toEqual({ discoverable: false, indexable: true });
+  it('offers discovery and hidden follows on Mastodon, and only what it reports', () => {
+    expect(toProfileSettings(credentials({ discoverable: null, indexable: true, source: { hideCollections: null } }))).toEqual({
+      discoverable: false,
+      indexable: true,
+      hideCollections: false,
+    });
+    expect(toProfileSettings(credentials({ source: { hideCollections: true } }))).toEqual({ hideCollections: true });
     expect(toProfileSettings(credentials({}))).toEqual({});
   });
 });
@@ -126,9 +133,10 @@ describe('profile settings on save', () => {
   });
 
   it('sends no GoToSocial keys to Mastodon', async () => {
-    await updateApProfile(session, { ...base, discoverable: false, indexable: true }, true);
+    await updateApProfile(session, { ...base, discoverable: false, indexable: true, hideCollections: false }, true);
     expect(form().get('indexable')).toBe('true');
-    for (const key of ['hide_collections', 'web_visibility', 'web_layout', 'theme', 'enable_rss']) expect(form().get(key)).toBeNull();
+    expect(form().get('hide_collections')).toBe('false');
+    for (const key of ['web_visibility', 'web_layout', 'theme', 'enable_rss']) expect(form().get(key)).toBeNull();
   });
 });
 

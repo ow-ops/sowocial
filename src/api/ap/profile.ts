@@ -20,6 +20,7 @@ export const toEditableProfile = (profile: mastodon.v1.Profile, tabs: boolean): 
   tabs: tabs ? { media: profile.showMedia, mediaReplies: profile.showMediaReplies, featured: profile.showFeatured } : undefined,
   discoverable: !!profile.discoverable,
   indexable: profile.indexable,
+  hideCollections: !!profile.hideCollections,
 });
 
 // Mastodon 4.3 reports `indexable` on the account, where masto's types leave it out. GoToSocial reports its flags only there.
@@ -31,13 +32,14 @@ type LooseCredentials = mastodon.v1.CredentialAccount & {
   source: { webVisibility?: WebProfile['visibility']; webLayout?: WebProfile['layout']; webIncludeBoosts?: boolean };
 };
 
-// Each setting is offered only where the server reports it. GoToSocial leaves out false flags and an unset theme,
-// so its web settings are recognised by `web_visibility`.
+// Each setting is offered only where the server reports it. Mastodon 4.1 reports `hide_collections` in `source`.
+// GoToSocial leaves out false flags and an unset theme, so its web settings are recognised by `web_visibility`.
 export function toProfileSettings(account: mastodon.v1.CredentialAccount): Pick<EditableProfile, 'discoverable' | 'indexable' | 'hideCollections' | 'web'> {
   const { discoverable, indexable, hideCollections, theme, enableRss, source } = account as LooseCredentials;
   return {
     ...(discoverable !== undefined && { discoverable: !!discoverable }),
     ...(indexable !== undefined && { indexable }),
+    ...(source.hideCollections !== undefined && { hideCollections: !!source.hideCollections }),
     ...(source.webVisibility && {
       hideCollections: !!hideCollections,
       web: { visibility: source.webVisibility, layout: source.webLayout, boosts: source.webIncludeBoosts, theme: theme ?? '', rss: !!enableRss },
