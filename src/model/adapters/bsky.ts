@@ -88,6 +88,20 @@ function liveStatus(status?: AppBskyActorDefs.StatusView): Author['live'] {
   return { url: url && isWebUrl(url) ? url : undefined, expiresAt: status.expiresAt };
 }
 
+function germ(declaration?: AppBskyActorDefs.ProfileAssociatedGerm): Author['germ'] {
+  if (!declaration || !isWebUrl(declaration.messageMeUrl)) return undefined;
+  if (declaration.showButtonTo !== 'everyone' && declaration.showButtonTo !== 'usersIFollow') return undefined;
+  return { url: declaration.messageMeUrl, followedOnly: declaration.showButtonTo === 'usersIFollow' };
+}
+
+// Germ opens the conversation from the platform in the path and both accounts' DIDs in the fragment.
+export function germLink(url: string, did: string, viewerDid: string, platform: string) {
+  const link = new URL(url);
+  link.pathname = `${link.pathname.replace(/\/$/, '')}/${platform === 'ios' ? 'iOS' : platform === 'android' ? 'android' : 'web'}`;
+  link.hash = `${did}+${viewerDid}`;
+  return link.toString();
+}
+
 export function toAuthor(profile: AnyProfile): Author {
   const detailed = profile as AppBskyActorDefs.ProfileViewDetailed;
   const counts =
@@ -114,6 +128,7 @@ export function toAuthor(profile: AnyProfile): Author {
     note: 'description' in profile && profile.description ? bio(profile.description) : undefined,
     fields: profileFields(detailed),
     live: liveStatus(profile.status),
+    germ: germ(profile.associated?.germ),
     counts,
     url: profileUrl(profile.handle),
     raw: { bsky: profile },

@@ -18,7 +18,10 @@
     "more": "Plus",
     "followsYou": "Vous suit",
     "blocked": "Bloqué",
-    "muted": "Masqué"
+    "muted": "Masqué",
+    "germ": "Germ DM",
+    "germA11y": "Écrire sur Germ",
+    "germHint": "Ouvre une conversation privée dans l’application Germ"
   },
   "counts": {
     "posts_one": "publication",

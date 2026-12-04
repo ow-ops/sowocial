@@ -1,6 +1,6 @@
 import type { AppBskyActorDefs, AppBskyFeedDefs } from '@atproto/api';
 
-import { postId, postUri, toAuthor, toPage, toPost, toRelationship, toSegments, toThread } from '@/model/adapters/bsky';
+import { germLink, postId, postUri, toAuthor, toPage, toPost, toRelationship, toSegments, toThread } from '@/model/adapters/bsky';
 import { contentToText } from '@/model/content';
 import { isLive, maySubscribe } from '@/model/post';
 
@@ -37,6 +37,29 @@ describe('profile links', () => {
   it('falls back to the deprecated website only without links', () => {
     expect(detailed({ website: 'https://old.test' }).fields?.map((f) => f.name)).toEqual(['old.test']);
     expect(detailed({}).fields).toBeUndefined();
+  });
+});
+
+describe('germ', () => {
+  const withGerm = (showButtonTo: string, messageMeUrl = 'https://landing.ger.mx/') =>
+    toAuthor({ did: 'did:plc:a', handle: 'a.test', associated: { germ: { showButtonTo, messageMeUrl } } }).germ;
+
+  it('offers Germ to everyone or to followed accounts only', () => {
+    expect(withGerm('everyone')).toEqual({ url: 'https://landing.ger.mx/', followedOnly: false });
+    expect(withGerm('usersIFollow')).toEqual({ url: 'https://landing.ger.mx/', followedOnly: true });
+  });
+
+  it('offers nothing for no one, an unknown policy or a link that is not on the web', () => {
+    expect(withGerm('none')).toBeUndefined();
+    expect(withGerm('somebody')).toBeUndefined();
+    expect(withGerm('everyone', 'javascript:alert(1)')).toBeUndefined();
+    expect(toAuthor({ did: 'did:plc:a', handle: 'a.test' }).germ).toBeUndefined();
+  });
+
+  it('links the platform and both accounts', () => {
+    expect(germLink('https://landing.ger.mx/', 'did:plc:a', 'did:plc:me', 'ios')).toBe('https://landing.ger.mx/iOS#did:plc:a+did:plc:me');
+    expect(germLink('https://landing.ger.mx/chat', 'did:plc:a', 'did:plc:me', 'android')).toBe('https://landing.ger.mx/chat/android#did:plc:a+did:plc:me');
+    expect(germLink('https://landing.ger.mx', 'did:plc:a', 'did:plc:me', 'web')).toBe('https://landing.ger.mx/web#did:plc:a+did:plc:me');
   });
 });
 

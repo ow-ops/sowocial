@@ -82,6 +82,8 @@ type AuthorFields = {
   url: string;
   // A Bluesky live status; `url` is the stream.
   live?: { url?: string; expiresAt?: string };
+  // Messages on Germ, offered to everyone or only to accounts this one follows.
+  germ?: { url: string; followedOnly: boolean };
   // Profile tab choices; only Mastodon 4.6 and later report them.
   showMedia?: boolean;
   showFeatured?: boolean;

@@ -3,7 +3,7 @@ import { router, type Href } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { intlLocale } from '@/i18n';
 import { useProfileModeration } from '@/api/bsky/moderation';
@@ -28,6 +28,7 @@ import { StatusList } from '@/components/status-list';
 import { ThemedText, textStyles } from '@/components/themed-text';
 import { BorderWidth, Hairline, Outlined, Press, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { germLink } from '@/model/adapters/bsky';
 import { isLive, type Author, type ProfileField } from '@/model/post';
 import { domainOf, fullHandle } from '@/utils/acct';
 import { openLink } from '@/utils/open-link';
@@ -122,6 +123,7 @@ function ProfileHeader({ id }: { id: string }) {
           ) : (
             <View style={styles.profileActions}>
               <FollowButton id={id} locked={!!account.locked} />
+              {account.germ && <GermButton id={id} germ={account.germ} />}
               <AccountMenuButton account={account} renderTrigger={(open) => <MoreButton onPress={open} />} />
             </View>
           )}
@@ -348,6 +350,23 @@ function PrivateNote({ id }: { id: string }) {
         />
       </View>
     </View>
+  );
+}
+
+function GermButton({ id, germ }: { id: string; germ: NonNullable<Author['germ']> }) {
+  const { t } = useTranslation();
+  const { accountId } = useAuthedSession();
+  const { data: relationship } = useRelationship(id);
+  if (germ.followedOnly && !relationship?.followedBy) return null;
+  return (
+    <Button
+      label={t('profile.header.germ')}
+      accessibilityLabel={t('profile.header.germA11y')}
+      accessibilityHint={t('profile.header.germHint')}
+      variant="outline"
+      size="small"
+      onPress={() => void openLink(germLink(germ.url, id, accountId, Platform.OS))}
+    />
   );
 }
 

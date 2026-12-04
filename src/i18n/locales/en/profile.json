@@ -18,7 +18,10 @@
     "more": "More",
     "followsYou": "Follows you",
     "blocked": "Blocked",
-    "muted": "Muted"
+    "muted": "Muted",
+    "germ": "Germ DM",
+    "germA11y": "Message on Germ",
+    "germHint": "Opens a private chat in the Germ app"
   },
   "counts": {
     "posts_one": "post",
