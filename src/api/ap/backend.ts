@@ -128,6 +128,9 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
       return mapPages(kind === 'likes' ? status.favouritedBy.list() : status.rebloggedBy.list(), toAuthor);
     },
     relationship: async (id) => (await masto.v1.accounts.relationships.fetch({ id: [id] }))[0] ?? null,
+    setNotify: async (id, { posts }) => {
+      await masto.v1.accounts.$select(id).follow({ notify: posts });
+    },
     setRelationship: (id, change, options) => {
       const account = masto.v1.accounts.$select(id);
       return change === 'mute' && options ? account.mute(options) : account[change]();

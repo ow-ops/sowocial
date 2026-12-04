@@ -2,11 +2,10 @@ import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
-import { useAccountModeration, useBlockDomain, useRelationship } from '@/api/accounts';
+import { useAccountModeration, useBlockDomain, useRelationship, useSetNotify } from '@/api/accounts';
 import { useInstance } from '@/api/ap/server';
 import { hideTranslation, useCanTranslate, useShownTranslation, useTranslatePost } from '@/api/ap/translate';
 import { useEndorseAccount, useFollowOptions } from '@/api/ap/profile-extras';
-import { useActivitySubscription } from '@/api/bsky/activity-subscriptions';
 import { useFeedFeedback } from '@/api/bsky/feeds';
 import { useCanWriteQuotes, useDeleteStatus, useRedraftStatus, useSeedStatus, useStatusToggle } from '@/api/statuses';
 import { capabilitiesFor } from '@/api/backend/capabilities';
@@ -310,7 +309,7 @@ export function useAccountActions(account: Author, options: MenuOptions & { own?
   const { data: relationship } = useRelationship(account.id);
   const followOptions = useFollowOptions(account.id);
   const endorse = useEndorseAccount(account.id);
-  const subscribe = useActivitySubscription(account.id);
+  const setNotify = useSetNotify(account.id);
   const moderation = useModerationActions(account, relationship, options);
   const domain = useInstance().data?.domain;
   const capabilities = capabilitiesFor(account.protocol);
@@ -379,50 +378,44 @@ export function useAccountActions(account: Author, options: MenuOptions & { own?
       onPress: () => router.push({ pathname: '/lists/add/[accountId]', params: { accountId: account.id } }),
     });
   }
-  if (capabilities.followOptions && relationship?.following) {
+  const followed = capabilities.followOptions && relationship?.following;
+  if (followed) {
     const reblogs = relationship.showingReblogs ?? true;
-    const notify = relationship.notifying ?? false;
-    accountItems.push(
-      {
-        key: 'reblogs',
-        title: reblogs ? t('profile.followOptions.hideBoosts') : t('profile.followOptions.showBoosts'),
-        icon: 'arrow.2.squarepath',
-        onPress: () => followOptions.mutate({ reblogs: !reblogs, notify }, mutate),
-      },
-      {
-        key: 'notify',
-        title: notify ? t('profile.followOptions.stopNotify') : t('profile.followOptions.notify'),
-        icon: notify ? 'bell.slash' : 'bell',
-        onPress: () => followOptions.mutate({ reblogs, notify: !notify }, mutate),
-      },
-      {
-        key: 'endorse',
-        title: relationship.endorsed ? t('profile.followOptions.unfeature') : t('profile.followOptions.feature'),
-        icon: relationship.endorsed ? 'star.slash' : 'star',
-        onPress: () => endorse.mutate(!relationship.endorsed, mutate),
-      },
-    );
+    accountItems.push({
+      key: 'reblogs',
+      title: reblogs ? t('profile.followOptions.hideBoosts') : t('profile.followOptions.showBoosts'),
+      icon: 'arrow.2.squarepath',
+      onPress: () => followOptions.mutate({ reblogs: !reblogs }, mutate),
+    });
   }
-  if (capabilities.activitySubscriptions && relationship) {
-    const post = !!relationship.notifying;
-    const reply = !!relationship.notifyingReplies;
+  if (relationship) {
+    const posts = !!relationship.notifying;
+    const replies = !!relationship.notifyingReplies;
     // Kept while subscribed, so a subscription the account no longer allows can still be turned off.
-    if (post || reply || maySubscribe(relationship)) {
+    if (posts || replies || maySubscribe(relationship)) {
       accountItems.push({
         key: 'notify',
-        title: post ? t('profile.followOptions.stopNotify') : t('profile.followOptions.notify'),
-        icon: post ? 'bell.slash' : 'bell',
-        onPress: () => subscribe.mutate({ post: !post, reply: !post && reply }, mutate),
+        title: posts ? t('profile.followOptions.stopNotify') : t('profile.followOptions.notify'),
+        icon: posts ? 'bell.slash' : 'bell',
+        onPress: () => setNotify.mutate({ posts: !posts, replies: !posts && replies }, mutate),
       });
     }
-    if (post || reply) {
+    if (capabilities.activitySubscriptions && (posts || replies)) {
       accountItems.push({
         key: 'notifyReplies',
-        title: reply ? t('profile.followOptions.stopNotifyReplies') : t('profile.followOptions.notifyReplies'),
+        title: replies ? t('profile.followOptions.stopNotifyReplies') : t('profile.followOptions.notifyReplies'),
         icon: 'arrowshape.turn.up.left',
-        onPress: () => subscribe.mutate({ post, reply: !reply }, mutate),
+        onPress: () => setNotify.mutate({ posts, replies: !replies }, mutate),
       });
     }
+  }
+  if (followed) {
+    accountItems.push({
+      key: 'endorse',
+      title: relationship.endorsed ? t('profile.followOptions.unfeature') : t('profile.followOptions.feature'),
+      icon: relationship.endorsed ? 'star.slash' : 'star',
+      onPress: () => endorse.mutate(!relationship.endorsed, mutate),
+    });
   }
   if (accountItems.length) groups.push({ key: 'account', items: accountItems });
   groups.push(share, { key: 'moderation', items: moderation });

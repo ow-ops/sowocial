@@ -13,7 +13,7 @@ import { toAuthor, toPostingDefaults } from '@/model/adapters/ap';
 import type { Author, Post, Relationship } from '@/model/post';
 
 import { getBackend, useBackend, useCapabilities } from './backend';
-import type { InteractionKind, MuteOptions, ProfileEdit, ReportInput } from './backend/types';
+import type { InteractionKind, MuteOptions, NotifyOptions, ProfileEdit, ReportInput } from './backend/types';
 import { getMasto } from './clients';
 import { keys } from './keys';
 import { editPages, usePagedList } from './paged-list';
@@ -163,6 +163,27 @@ export function useToggleFollow(id: string) {
       queryClient.setQueryData(keys.relationship(scope, id), relationship);
       queryClient.invalidateQueries({ queryKey: keys.account(scope, id) });
     },
+  });
+}
+
+export function useSetNotify(id: string) {
+  const backend = useBackend();
+  const scope = useAccountScope();
+  const queryClient = useQueryClient();
+  const key = keys.relationship(scope, id);
+  return useMutation({
+    meta: handlesError,
+    mutationFn: (notify: NotifyOptions) => backend.setNotify(id, notify),
+    onMutate: async ({ posts, replies }) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<Relationship>(key);
+      if (previous) queryClient.setQueryData<Relationship>(key, { ...previous, notifying: posts, notifyingReplies: replies });
+      return { previous };
+    },
+    onError: (_error, _notify, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.accountList(scope, 'activity-subscriptions') }),
   });
 }
 

@@ -77,6 +77,9 @@ export function createBskyBackend(session: BskySession, agent: Agent): Backend {
     interactions: (id, kind) => bskyInteractionPages(agent, id, kind, FOLLOW_PAGE_SIZE),
     relationship: (id) => bskyRelationship(agent, id),
     setRelationship: (id, change) => bskyUpdateRelationship(agent, id, change),
+    setNotify: async (id, { posts, replies }) => {
+      await agent.app.bsky.notification.putActivitySubscription({ subject: id, activitySubscription: { post: posts, reply: replies } });
+    },
     search: (q, filters) => bskySearch(agent, q, filters),
     resolvesUrl: (url) => bskyRecordLink(url) !== null,
     resolveUrl: (url) => bskyResolveUrl(agent, url),

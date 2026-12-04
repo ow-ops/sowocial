@@ -35,13 +35,13 @@ jest.mock('@/api/accounts', () => ({
   useAccountModeration: () => ({ mutate: jest.fn() }),
   useBlockDomain: () => ({ mutate: jest.fn() }),
   useRelationship: () => ({ data: mockState.relationship }),
+  useSetNotify: () => ({ mutate: jest.fn() }),
 }));
 jest.mock('@/api/ap/server', () => ({ useInstance: () => ({ data: { domain: 'social.example' } }) }));
 jest.mock('@/api/ap/profile-extras', () => ({
   useEndorseAccount: () => ({ mutate: jest.fn() }),
   useFollowOptions: () => ({ mutate: jest.fn() }),
 }));
-jest.mock('@/api/bsky/activity-subscriptions', () => ({ useActivitySubscription: () => ({ mutate: jest.fn() }) }));
 jest.mock('@/api/bsky/feeds', () => ({ useFeedFeedback: () => mockState.feedback }));
 jest.mock('@/api/ap/translate', () => ({
   hideTranslation: jest.fn(),

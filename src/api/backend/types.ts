@@ -169,6 +169,9 @@ export type UserList = {
 
 export type ListSettings = Pick<UserList, 'title' | 'repliesPolicy' | 'exclusive' | 'purpose'>;
 
+// Replies only where activitySubscriptions says so.
+export type NotifyOptions = { posts: boolean; replies: boolean };
+
 export type ServerDraft = { draft: SavedDraft; loadable: boolean };
 
 export type StarterPackInput = { name: string; description?: string; tag?: string; language?: string };
@@ -192,6 +195,7 @@ export type Backend = {
   interactions(postId: string, kind: InteractionKind): AsyncIterable<Author[]>;
   relationship(id: string): Promise<Relationship | null>;
   setRelationship(id: string, change: RelationshipChange, options?: MuteOptions): Promise<Relationship>;
+  setNotify(id: string, notify: NotifyOptions): Promise<void>;
   search(q: string, filters?: SearchFilters): Promise<SearchResults>;
   findByHandle(handle: string): Promise<Author | null>;
   resolvesUrl(url: string): boolean;
