@@ -40,6 +40,7 @@ describe('app screens', () => {
       'followed-tags',
       'follow-requests',
       'follow-requests-sent',
+      'directory',
       'interaction-requests',
       'scheduled',
       'instance/[domain]',

@@ -50,6 +50,13 @@
     "uses_one": "{{count}} use this week",
     "uses_other": "{{count}} uses this week"
   },
+  "directory": {
+    "title": "Directory",
+    "order": "Order",
+    "active": "Recently active",
+    "new": "New",
+    "empty": "No one is listed in the directory yet."
+  },
   "more": {
     "timelines": "Timelines",
     "organise": "Organise",

@@ -50,6 +50,13 @@
     "uses_one": "{{count}} utilisation cette semaine",
     "uses_other": "{{count}} utilisations cette semaine"
   },
+  "directory": {
+    "title": "Annuaire",
+    "order": "Ordre",
+    "active": "Actifs récemment",
+    "new": "Nouveaux",
+    "empty": "Personne n’est encore inscrit dans l’annuaire."
+  },
   "more": {
     "timelines": "Fils",
     "organise": "Organiser",

@@ -49,6 +49,7 @@ function FediverseMore() {
   const interactionPolicies = useInteractionPolicies();
   const interactionRequests = useInteractionRequestCount();
   const sentRequests = useServerFeatures((features) => features.outgoingFollowRequests).data;
+  const directory = useServerFeatures((features) => features.directory).data;
   const { accounts } = useHomeSources();
   return (
     <SettingsScreen title={t('common.nav.more')}>
@@ -56,6 +57,7 @@ function FediverseMore() {
         <Row title={t('common.nav.federated')} chevron href="/federated" />
         {trends === true && <Row title={t('common.nav.trending')} chevron href="/trending" />}
         {trends === false && <Row title={t('common.nav.trending')} detail={t('common.unavailable')} />}
+        {directory && <Row title={t('timeline.directory.title')} chevron href="/directory" />}
       </Section>
       <Section title={t('timeline.search.saved')}>
         <Row

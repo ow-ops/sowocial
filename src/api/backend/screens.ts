@@ -9,6 +9,7 @@ export const CAPABILITY_SCREENS = {
   'followed-tags': (c) => c.tags,
   'follow-requests': (c) => c.followRequests,
   'follow-requests-sent': (c) => c.followRequests,
+  directory: (c) => c.serverInfo,
   'interaction-requests': (c) => c.serverInfo,
   scheduled: (c) => c.scheduled,
   'instance/[domain]': (c) => c.localTimeline,

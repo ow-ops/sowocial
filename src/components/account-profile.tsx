@@ -10,7 +10,7 @@ import { useProfileModeration } from '@/api/bsky/moderation';
 import { useAccountPinned, useProfileStatuses, useSetAccountNote, type ProfileTab } from '@/api/accounts';
 import { capabilitiesFor } from '@/api/backend/capabilities';
 import { keys } from '@/api/keys';
-import { useAccount, useRelationship, useToggleFollow } from '@/api/accounts';
+import { useAccount, useRelationship } from '@/api/accounts';
 import { useInstance } from '@/api/ap/instance';
 import { useAccountScope, useAuthedSession } from '@/auth/session';
 import { AccountQuickSwitch } from '@/components/account-quick-switch';
@@ -18,6 +18,7 @@ import { Avatar } from '@/components/avatar';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { CrossNetworkRow } from '@/components/cross-network-row';
+import { FollowButton } from '@/components/follow-button';
 import { AccountMenuButton } from '@/components/post-menu';
 import { ActorStarterPacks, EndorsedAccounts, FamiliarFollowers, FeaturedTags, FollowRequestsButton, MovedBanner } from '@/components/profile-extras';
 import { SegmentedControl } from '@/components/segmented-control';
@@ -29,7 +30,6 @@ import { BorderWidth, Hairline, Outlined, Press, Radius, Spacing, TouchTarget } 
 import { useTheme } from '@/hooks/use-theme';
 import type { Author, ProfileField } from '@/model/post';
 import { domainOf, fullHandle } from '@/utils/acct';
-import { tapHaptic } from '@/utils/haptics';
 import { webLink } from '@/utils/web-link';
 
 export function AccountProfile({ id, underTabs = false }: { id: string; underTabs?: boolean }) {
@@ -399,36 +399,6 @@ function MoreButton({
       style={({ pressed }) => [styles.more, { borderColor: theme.outline }, pressed && { opacity: Press.opacity }]}>
       <SymbolView name={icon} size={18} tintColor={theme.heading} />
     </Pressable>
-  );
-}
-
-function FollowButton({ id, locked }: { id: string; locked: boolean }) {
-  const { t } = useTranslation();
-  const { data: relationship } = useRelationship(id);
-  const toggle = useToggleFollow(id);
-
-  if (!relationship) return null;
-
-  const active = relationship.following || relationship.requested;
-  const label = relationship.following
-    ? t('profile.follow.unfollow')
-    : relationship.requested
-      ? t('profile.follow.cancelRequest')
-      : locked
-        ? t('profile.follow.request')
-        : t('profile.follow.follow');
-
-  return (
-    <Button
-      label={label}
-      variant={active ? 'outline' : 'primary'}
-      size="small"
-      loading={toggle.isPending}
-      onPress={() => {
-        tapHaptic();
-        toggle.mutate(!active);
-      }}
-    />
   );
 }
 

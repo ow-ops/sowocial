@@ -97,7 +97,13 @@ describe('detectServer', () => {
 
   it('shows nothing on vanilla Mastodon and GoToSocial', () => {
     expect(detectServer(instance({})).reactions).toBeUndefined();
-    expect(detectServer(instance({ version: '0.19.0 git-abc' }))).toEqual({ software: 'gotosocial', quotes: false, interactionPolicies: false, outgoingFollowRequests: false });
+    expect(detectServer(instance({ version: '0.19.0 git-abc' }))).toEqual({ software: 'gotosocial', quotes: false, interactionPolicies: false, outgoingFollowRequests: false, directory: false });
+  });
+
+  it('browses the directory on Mastodon and on GoToSocial 0.22 and later', () => {
+    expect(detectServer(instance({})).directory).toBe(true);
+    expect(detectServer(instance({ version: '0.22.0' })).directory).toBe(true);
+    expect(detectServer(instance({ version: '0.21.2' })).directory).toBe(false);
   });
 
   it('sets interaction policies on GoToSocial 0.20 and later only', () => {
