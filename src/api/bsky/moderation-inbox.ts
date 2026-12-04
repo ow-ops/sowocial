@@ -16,7 +16,7 @@ import { hydratePosts } from './notification-page';
 const PAGE = 50;
 const GET_PROFILES_LIMIT = 25;
 
-export type InboxReport = ToolsOzoneInboxListReports.ReportView;
+type InboxReport = ToolsOzoneInboxListReports.ReportView;
 export type ActionedSubject = ToolsOzoneInboxDefs.SubjectView;
 export type SubjectDetail = ToolsOzoneInboxGetActionedSubject.OutputSchema;
 type SubjectRef = ActionedSubject['subject'];
@@ -30,7 +30,7 @@ const moderationAgent = (account: string, src?: string) => {
 export const subjectId = (subject: SubjectRef) =>
   'did' in subject && typeof subject.did === 'string' ? subject.did : 'uri' in subject && typeof subject.uri === 'string' ? subject.uri : undefined;
 
-export type SubjectKind = 'account' | 'post' | 'message' | 'content';
+type SubjectKind = 'account' | 'post' | 'message' | 'content';
 
 export function subjectKind(subject: InboxReport['subject']): SubjectKind {
   if (subject.$type.startsWith('chat.bsky.')) return 'message';

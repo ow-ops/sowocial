@@ -43,11 +43,11 @@ export function useHomeResume(query: Query, listRef: RefObject<FlashListRef<Post
 
   const [tried, setTried] = useState(false);
   // A list that starts over, after its home filters change, resumes again from the saved position.
-  const [loaded, setLoaded] = useState(false);
+  const [hasData, setHasData] = useState(false);
   const [restarted, setRestarted] = useState(false);
-  if (!!query.data !== loaded) {
-    setLoaded(!!query.data);
-    if (loaded) {
+  if (!!query.data !== hasData) {
+    setHasData(!!query.data);
+    if (hasData) {
       setStart(undefined);
       setTried(false);
       setReachedKey(null);

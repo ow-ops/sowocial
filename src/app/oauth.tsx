@@ -25,9 +25,9 @@ function FediverseCallback() {
   const result = useQuery({
     queryKey: keys.oauthCallback(code, state),
     queryFn: async () => {
-      const result = await completeRedirectSignIn(code, state);
-      if ('outcome' in result) handOverSignUp(result);
-      return result;
+      const completed = await completeRedirectSignIn(code, state);
+      if ('outcome' in completed) handOverSignUp(completed);
+      return completed;
     },
     enabled: !!code,
     retry: false,
