@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -17,16 +18,37 @@ import { webLink } from '@/utils/web-link';
 
 export function BskyConversations() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const theme = useTheme();
   const account = useAccountScope();
   return (
-    <InfiniteList
-      title={t('common.nav.messages')}
-      query={useBskyConvos()}
-      queryKey={keys.bskyConvos(account)}
-      keyExtractor={(c) => c.id}
-      renderItem={(c) => <ConvoRow convo={c} />}
-      emptyText={t('chat.empty')}
-    />
+    <>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              onPress={() => router.push('/messages/new-group')}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel={t('chat.group.newTitle')}>
+              <SymbolView
+                name={{ ios: 'person.2.badge.plus', android: 'group_add', web: 'group_add' }}
+                size={22}
+                tintColor={theme.primary}
+              />
+            </Pressable>
+          ),
+        }}
+      />
+      <InfiniteList
+        title={t('common.nav.messages')}
+        query={useBskyConvos()}
+        queryKey={keys.bskyConvos(account)}
+        keyExtractor={(c) => c.id}
+        renderItem={(c) => <ConvoRow convo={c} />}
+        emptyText={t('chat.empty')}
+      />
+    </>
   );
 }
 

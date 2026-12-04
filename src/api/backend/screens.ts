@@ -35,6 +35,8 @@ export const CAPABILITY_SCREENS = {
   'settings/moderation-lists': (c) => c.listPurposes,
   'starter-pack/[id]': (c) => c.starterPacks,
   'starter-pack/create': (c) => c.starterPacks,
+  'messages/new-group': (c) => c.chat,
+  'messages/group/[id]': (c) => c.chat,
 } satisfies Record<string, Requirement>;
 
 // Every other route file. A new screen has to be added here or to the table above.

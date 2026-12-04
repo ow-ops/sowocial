@@ -16,7 +16,29 @@
     "locked": "Cette conversation est verrouillée.",
     "recipientNotFound": "Cette personne ne peut pas recevoir de message.",
     "access": "Cette connexion ne peut pas utiliser les messages privés. Reconnectez-vous et, avec un mot de passe d’application, choisissez-en un qui autorise l’accès aux messages privés.",
-    "generic": "Les messages privés sont indisponibles pour le moment."
+    "generic": "Les messages privés sont indisponibles pour le moment.",
+    "forbidsGroups": "Cette personne n’accepte pas les discussions de groupe.",
+    "newAccount": "Les nouveaux comptes ne peuvent pas encore créer de groupe.",
+    "memberLimit": "Ce groupe est complet.",
+    "notOwner": "Seul le propriétaire du groupe peut faire cela.",
+    "ownerCannotLeave": "Le propriétaire ne peut pas quitter le groupe.",
+    "suspended": "Ce compte est suspendu."
   },
-  "sendFailed": "Impossible d’envoyer le message"
+  "sendFailed": "Impossible d’envoyer le message",
+  "group": {
+    "newTitle": "Nouveau groupe",
+    "info": "Infos du groupe",
+    "nameSection": "Nom",
+    "namePlaceholder": "Nom du groupe",
+    "members": "Membres",
+    "owner": "Propriétaire",
+    "addPeople": "Ajouter des personnes",
+    "searchPlaceholder": "Rechercher des personnes sur Bluesky",
+    "noMatch": "Aucune personne trouvée.",
+    "addA11y": "Ajouter @{{handle}}",
+    "removeA11y": "Retirer @{{handle}}",
+    "create": "Créer le groupe",
+    "leave": "Quitter le groupe",
+    "leaveConfirm": "Quitter {{name}} ?"
+  }
 }

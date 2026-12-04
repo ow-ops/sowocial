@@ -13,7 +13,7 @@ import { resolveServices, splitService } from '@/auth/bsky-services';
 import { getBskyAgent } from '@/auth/bsky-loader';
 import { useAccountScope } from '@/auth/session';
 import { useAppActive } from '@/hooks/use-app-active';
-import { toConvo, toMessage } from '@/model/adapters/bsky-chat';
+import { isCurrentMember, toConvo, toMember, toMessage } from '@/model/adapters/bsky-chat';
 import type { ChatConvo, ChatMessage } from '@/model/chat';
 import { pageOf, type Page } from '@/model/page';
 
@@ -29,6 +29,8 @@ const MESSAGE_PAGE = 50;
 const CONVO_POLL_MS = 20_000;
 const MESSAGE_POLL_MS = 6_000;
 const UNREAD_POLL_MS = 60_000;
+// Bluesky caps a group at 100 members, so one page holds all of them.
+const MEMBER_PAGE = 100;
 
 const proxied = new WeakMap<Agent, { service: string; agent: Agent }>();
 
@@ -158,5 +160,98 @@ export function useMarkBskyConvoRead(convoId: string) {
       queryClient.invalidateQueries({ queryKey: keys.bskyChatUnread(account) });
     },
     onError: (error) => console.warn('Marking the conversation read failed', error),
+  });
+}
+
+export function useBskyConvo(convoId: string) {
+  const enabled = useChatEnabled();
+  const account = useAccountScope();
+  return useQuery({
+    queryKey: keys.bskyConvo(account, convoId),
+    queryFn: async () => {
+      const { agent, did } = chatContext(account);
+      const { data } = await call(() => agent.chat.bsky.convo.getConvo({ convoId }));
+      return toConvo(data.convo, did);
+    },
+    enabled,
+  });
+}
+
+export function useBskyConvoMembers(convoId: string) {
+  const enabled = useChatEnabled();
+  const account = useAccountScope();
+  return useQuery({
+    queryKey: keys.bskyConvoMembers(account, convoId),
+    queryFn: async () => {
+      const { data } = await call(() =>
+        chatContext(account).agent.chat.bsky.convo.getConvoMembers({ convoId, limit: MEMBER_PAGE }),
+      );
+      return data.members.filter(isCurrentMember).map(toMember);
+    },
+    enabled,
+  });
+}
+
+function useGroupUpdated(convoId: string) {
+  const queryClient = useQueryClient();
+  const account = useAccountScope();
+  return (view: ChatBskyConvoDefs.ConvoView) => {
+    const convo = toConvo(view, chatContext(account).did);
+    queryClient.setQueryData(keys.bskyConvo(account, convoId), convo);
+    patchConvos(queryClient, account, (c) => (c.id === convoId ? convo : c));
+    queryClient.invalidateQueries({ queryKey: keys.bskyConvoMembers(account, convoId) });
+  };
+}
+
+export function useCreateBskyGroup() {
+  const queryClient = useQueryClient();
+  const account = useAccountScope();
+  return useMutation({
+    mutationFn: async (input: { name: string; members: string[] }) => {
+      const { agent, did } = chatContext(account);
+      const { data } = await call(() => agent.chat.bsky.group.createGroup(input));
+      return toConvo(data.convo, did);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.bskyConvos(account) }),
+  });
+}
+
+export function useRenameBskyGroup(convoId: string) {
+  const account = useAccountScope();
+  const updated = useGroupUpdated(convoId);
+  return useMutation({
+    mutationFn: async (name: string) =>
+      (await call(() => chatContext(account).agent.chat.bsky.group.editGroup({ convoId, name }))).data.convo,
+    onSuccess: updated,
+  });
+}
+
+export function useBskyGroupMembership(convoId: string) {
+  const account = useAccountScope();
+  const updated = useGroupUpdated(convoId);
+  return useMutation({
+    mutationFn: async ({ did, member }: { did: string; member: boolean }) => {
+      const { agent } = chatContext(account);
+      const input = { convoId, members: [did] };
+      const request = () =>
+        member ? agent.chat.bsky.group.addMembers(input) : agent.chat.bsky.group.removeMembers(input);
+      return (await call(request)).data.convo;
+    },
+    onSuccess: updated,
+  });
+}
+
+export function useLeaveBskyConvo(convoId: string) {
+  const queryClient = useQueryClient();
+  const account = useAccountScope();
+  return useMutation({
+    mutationFn: () => call(() => chatContext(account).agent.chat.bsky.convo.leaveConvo({ convoId })),
+    onSuccess: () => {
+      queryClient.setQueriesData<InfiniteData<Page<ChatConvo>>>({ queryKey: keys.bskyConvos(account) }, (data) => {
+        if (!data) return data;
+        return { ...data, pages: data.pages.map((page) => ({ ...page, items: page.items.filter((c) => c.id !== convoId) })) };
+      });
+      queryClient.removeQueries({ queryKey: keys.bskyConvo(account, convoId) });
+    },
   });
 }

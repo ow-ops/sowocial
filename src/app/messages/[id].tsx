@@ -1,12 +1,13 @@
 import { FlashList } from '@shopify/flash-list';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useBskyMessages, useMarkBskyConvoRead, useSendBskyMessage } from '@/api/bsky/chat';
+import { useBskyConvo, useBskyMessages, useMarkBskyConvoRead, useSendBskyMessage } from '@/api/bsky/chat';
 import { useAuthedSession } from '@/auth/session';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
@@ -26,7 +27,9 @@ export default function ConversationScreen() {
   const column = useColumn();
   const insets = useSafeAreaInsets();
   const { accountId } = useAuthedSession();
+  const router = useRouter();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
+  const { data: convo } = useBskyConvo(id);
   const query = useBskyMessages(id);
   const send = useSendBskyMessage(id);
   const { mutate: markRead } = useMarkBskyConvoRead(id);
@@ -50,7 +53,21 @@ export default function ConversationScreen() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.screen, column.listStyle]}>
-      <Stack.Screen options={{ title: title ?? t('common.nav.messages') }} />
+      <Stack.Screen
+        options={{
+          title: convo?.title ?? title ?? t('common.nav.messages'),
+          headerRight: convo?.group
+            ? () => (
+                <Button
+                  label={t('chat.group.info')}
+                  size="small"
+                  variant="outline"
+                  onPress={() => router.push({ pathname: '/messages/group/[id]', params: { id } })}
+                />
+              )
+            : undefined,
+        }}
+      />
       <FlashList
         inverted
         data={messages}

@@ -16,6 +16,18 @@ export function chatErrorMessage(error: unknown) {
       return t('chat.errors.locked');
     case 'RecipientNotFound':
       return t('chat.errors.recipientNotFound');
+    case 'UserForbidsGroups':
+      return t('chat.errors.forbidsGroups');
+    case 'NewAccountCannotCreateGroup':
+      return t('chat.errors.newAccount');
+    case 'MemberLimitReached':
+      return t('chat.errors.memberLimit');
+    case 'InsufficientRole':
+      return t('chat.errors.notOwner');
+    case 'OwnerCannotLeave':
+      return t('chat.errors.ownerCannotLeave');
+    case 'AccountSuspended':
+      return t('chat.errors.suspended');
   }
   if (status === 401 || status === 403 || /scope/i.test(message ?? '')) return t('chat.errors.access');
   return message || t('chat.errors.generic');

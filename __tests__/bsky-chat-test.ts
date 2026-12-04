@@ -1,7 +1,8 @@
 import type { ChatBskyConvoDefs } from '@atproto/api';
 
 import { chatErrorMessage } from '@/api/bsky/chat-error';
-import { toConvo, toMessage } from '@/model/adapters/bsky-chat';
+import { isCurrentMember, toConvo, toMember, toMessage } from '@/model/adapters/bsky-chat';
+import { groupNameValid } from '@/model/chat';
 
 const me = { did: 'did:plc:me', handle: 'me.test' };
 const them = { did: 'did:plc:them', handle: 'them.test', displayName: ' Them ', avatar: 'https://cdn/a.jpg' };
@@ -56,8 +57,9 @@ describe('toConvo', () => {
     const c = toConvo(convo(), me.did);
     expect(c.title).toBe('Them');
     expect(c.members).toEqual([
-      { did: them.did, handle: them.handle, name: 'Them', avatar: 'https://cdn/a.jpg', chatDisabled: false },
+      { did: them.did, handle: them.handle, name: 'Them', avatar: 'https://cdn/a.jpg', chatDisabled: false, owner: false },
     ]);
+    expect(c.group).toBeUndefined();
     expect(c.unread).toBe(2);
     expect(c.accepted).toBe(true);
     expect(c.lastMessage?.text).toBe('hello');
@@ -77,11 +79,34 @@ describe('toConvo', () => {
     expect(c.title).toBe('Book club');
   });
 
+  it('knows whether you own a group and whether it is locked', () => {
+    const group = (lockStatus: string, role: string) =>
+      toConvo(
+        convo({
+          members: [{ ...me, kind: { $type: 'chat.bsky.actor.defs#groupConvoMember', role } }, them],
+          kind: { $type: 'chat.bsky.convo.defs#groupConvo', name: 'Club', lockStatus } as ChatBskyConvoDefs.ConvoView['kind'],
+        }),
+        me.did,
+      ).group;
+    expect(group('unlocked', 'owner')).toEqual({ owned: true, locked: false });
+    expect(group('locked', 'standard')).toEqual({ owned: false, locked: true });
+  });
+
   it('marks requests and keeps a conversation without a last message', () => {
     const c = toConvo(convo({ status: 'request', lastMessage: undefined, muted: true }), me.did);
     expect(c.accepted).toBe(false);
     expect(c.lastMessage).toBeUndefined();
     expect(c.muted).toBe(true);
+  });
+});
+
+describe('group members', () => {
+  it('marks the owner and drops past members', () => {
+    const owner = { ...them, kind: { $type: 'chat.bsky.actor.defs#groupConvoMember', role: 'owner' } };
+    const past = { ...me, kind: { $type: 'chat.bsky.actor.defs#pastGroupConvoMember' } };
+    expect(toMember(owner).owner).toBe(true);
+    expect(toMember(me).owner).toBe(false);
+    expect([owner, past].filter(isCurrentMember)).toEqual([owner]);
   });
 });
 
@@ -95,11 +120,26 @@ describe('chatErrorMessage', () => {
     expect(chatErrorMessage({ error: 'BlockedActor' })).toMatch(/block/);
   });
 
+  it('explains group errors', () => {
+    expect(chatErrorMessage({ error: 'InsufficientRole' })).toMatch(/owner/);
+    expect(chatErrorMessage({ error: 'UserForbidsGroups' })).toMatch(/group chats/);
+    expect(chatErrorMessage({ error: 'MemberLimitReached' })).toMatch(/full/);
+  });
+
   it('explains a missing chat scope', () => {
     expect(chatErrorMessage({ status: 401, error: 'InvalidToken', message: 'Bad token scope' })).toMatch(/app password/);
   });
 
   it('falls back to the server message', () => {
     expect(chatErrorMessage({ status: 500, message: 'boom' })).toBe('boom');
+  });
+});
+
+describe('groupNameValid', () => {
+  it('needs a name of at most 50 graphemes', () => {
+    expect(groupNameValid('  ')).toBe(false);
+    expect(groupNameValid('a'.repeat(50))).toBe(true);
+    expect(groupNameValid('a'.repeat(51))).toBe(false);
+    expect(groupNameValid('👩‍👩‍👧'.repeat(50))).toBe(true);
   });
 });

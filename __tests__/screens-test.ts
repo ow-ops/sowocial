@@ -78,6 +78,8 @@ describe('app screens', () => {
       'settings/moderation-lists',
       'starter-pack/[id]',
       'starter-pack/create',
+      'messages/new-group',
+      'messages/group/[id]',
     ]);
   });
 });
