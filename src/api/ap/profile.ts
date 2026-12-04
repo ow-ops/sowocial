@@ -21,7 +21,7 @@ export const toEditableProfile = (profile: mastodon.v1.Profile, tabs: boolean): 
 });
 
 // masto's multipart serializer can't send React Native files; expo/fetch with a File can.
-// Mastodon 4.6 edits through the Profile API, which also takes tab choices from API version 10.
+// Mastodon 4.6 edits through the Profile API, which also takes tab choices.
 export async function updateApProfile({ instance, token }: ApSession, edit: ProfileEdit, profileApi: boolean) {
   const form = new FormData();
   form.append('display_name', edit.displayName);
