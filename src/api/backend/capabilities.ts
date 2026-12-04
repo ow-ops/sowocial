@@ -95,7 +95,7 @@ export const BSKY_CAPABILITIES: BackendCapabilities = {
   visibility: false,
   mentionRecipients: false,
   interactionControls: {
-    audiences: { reply: ['everyone', 'following', 'mentioned', 'nobody'] },
+    audiences: { reply: ['everyone', 'followers', 'following', 'mentioned', 'nobody'] },
     quotes: true,
     approval: false,
     rootOnly: true,

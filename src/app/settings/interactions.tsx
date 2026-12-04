@@ -13,9 +13,9 @@ import { ThemedText } from '@/components/themed-text';
 import { INTERACTIONS, POLICY_KEYS, type Interaction } from '@/model/post';
 
 // GoToSocial's own settings leave direct posts to their mentions.
-const VISIBILITIES = ['public', 'unlisted', 'private'] as const;
+const EDITED_VISIBILITIES = ['public', 'unlisted', 'private'] as const;
 
-type EditedVisibility = (typeof VISIBILITIES)[number];
+type EditedVisibility = (typeof EDITED_VISIBILITIES)[number];
 
 export default function InteractionsScreen() {
   const { t } = useTranslation();
@@ -37,7 +37,7 @@ function PolicySettings() {
         <ThemedText type="meta">{t('settings.interactions.hint')}</ThemedText>
         <SegmentedControl
           label={t('settings.interactions.newPosts')}
-          options={VISIBILITIES.map((value) => ({ value, label: t(`compose.options.visibilities.${value}`) }))}
+          options={EDITED_VISIBILITIES.map((value) => ({ value, label: t(`compose.options.visibilities.${value}`) }))}
           value={visibility}
           onChange={setVisibility}
         />
