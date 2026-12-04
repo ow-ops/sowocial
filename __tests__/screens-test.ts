@@ -55,6 +55,7 @@ describe('app screens', () => {
       'settings/blocked',
       'settings/blocked-domains',
       'settings/interactions',
+      'settings/migration',
       'lists/index',
       'lists/[id]',
       'lists/add/[accountId]',

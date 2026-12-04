@@ -4,6 +4,7 @@ import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { useInteractionPolicies } from '@/api/ap/interaction-policies';
 import { useCanModerate } from '@/api/ap/moderation';
+import { useServerFeatures } from '@/api/ap/server';
 import { capabilitiesFor } from '@/api/backend/capabilities';
 import { exportBackup, importBackup } from '@/backup/transfer';
 import { useSession } from '@/auth/session';
@@ -34,6 +35,7 @@ export default function SettingsScreenRoute() {
   const capabilities = session && capabilitiesFor(session.protocol);
   const moderator = useCanModerate();
   const interactionPolicies = useInteractionPolicies();
+  const migration = useServerFeatures((f) => f.migration).data;
 
   return (
     <SettingsScreen title={t('common.nav.settings')}>
@@ -83,6 +85,12 @@ export default function SettingsScreenRoute() {
       {capabilities?.services && (
         <Section title={t('settings.services.section')}>
           <Row title={t('settings.services.title')} chevron href="/settings/services" />
+        </Section>
+      )}
+
+      {migration && (
+        <Section title={t('settings.migration.section')}>
+          <Row title={t('settings.migration.title')} chevron href="/settings/migration" />
         </Section>
       )}
 

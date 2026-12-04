@@ -24,6 +24,7 @@ export const CAPABILITY_SCREENS = {
   'settings/blocked': (c) => c.moderationLists,
   'settings/blocked-domains': (c) => c.moderationLists,
   'settings/interactions': (c) => c.serverInfo,
+  'settings/migration': (c) => c.serverInfo,
   'lists/index': (c) => c.lists,
   'lists/[id]': (c) => c.lists,
   'lists/add/[accountId]': (c) => c.lists,

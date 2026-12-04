@@ -31,6 +31,27 @@
     "title": "Content",
     "filters": "Filters"
   },
+  "migration": {
+    "title": "Account migration",
+    "section": "Account",
+    "aliases": "Account aliases",
+    "aliasesHint": "Accounts you are moving here from. Add the old account before moving it.",
+    "noAliases": "No aliases.",
+    "removeLabel": "Remove alias {{uri}}",
+    "aliasLabel": "New alias",
+    "uriPlaceholder": "https://example.org/users/name",
+    "addAlias": "Add alias",
+    "aliasFailed": "Could not save the aliases",
+    "ownUri": "This account's URI",
+    "moveTitle": "Move to another account",
+    "moveHint": "Only your followers move. This cannot be undone, and this account can no longer post.",
+    "targetLabel": "Account to move to",
+    "passwordPlaceholder": "Current password",
+    "move": "Move account",
+    "moveConfirm": "Move this account to {{target}}? This cannot be undone.",
+    "moveStarted": "Move started",
+    "moveFailed": "Could not move the account"
+  },
   "serverSection": "Server",
   "tweaks": {
     "title": "Tweaks",

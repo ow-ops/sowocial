@@ -8,6 +8,7 @@ export type ServerFeatures = {
   interactionPolicies: boolean;
   outgoingFollowRequests: boolean;
   directory: boolean;
+  migration: boolean;
   reactions?: ReactionApi;
 };
 
@@ -34,7 +35,9 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
   const outgoingFollowRequests = software === 'gotosocial' && atLeast(instance.version, 0, 20);
   // GoToSocial 0.22 added the account directory, which lists only its own accounts. Mastodon has had it since 3.0.
   const directory = software === 'other' || atLeast(instance.version, 0, 22);
-  const features = { software, quotes, interactionPolicies, outgoingFollowRequests, directory } as const;
+  // GoToSocial 0.14 sets aliases and moves the account through its API; Mastodon does both only in its web settings.
+  const migration = software === 'gotosocial' && atLeast(instance.version, 0, 14);
+  const features = { software, quotes, interactionPolicies, outgoingFollowRequests, directory, migration } as const;
   if (instance.pleroma?.metadata?.features?.includes('pleroma_emoji_reactions')) return { ...features, reactions: 'pleroma' };
   if (instance.fedibirdCapabilities?.includes('emoji_reaction')) return { ...features, reactions: 'fedibird' };
   return features;

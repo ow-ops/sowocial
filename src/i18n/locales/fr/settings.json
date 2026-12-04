@@ -31,6 +31,27 @@
     "title": "Contenu",
     "filters": "Filtres"
   },
+  "migration": {
+    "title": "Migration du compte",
+    "section": "Compte",
+    "aliases": "Alias du compte",
+    "aliasesHint": "Comptes depuis lesquels vous déménagez ici. Ajoutez l’ancien compte avant de le déménager.",
+    "noAliases": "Aucun alias.",
+    "removeLabel": "Retirer l’alias {{uri}}",
+    "aliasLabel": "Nouvel alias",
+    "uriPlaceholder": "https://example.org/users/name",
+    "addAlias": "Ajouter un alias",
+    "aliasFailed": "Impossible d’enregistrer les alias",
+    "ownUri": "URI de ce compte",
+    "moveTitle": "Déménager vers un autre compte",
+    "moveHint": "Seuls vos abonnés suivent. C’est définitif, et ce compte ne pourra plus publier.",
+    "targetLabel": "Compte de destination",
+    "passwordPlaceholder": "Mot de passe actuel",
+    "move": "Déménager le compte",
+    "moveConfirm": "Déménager ce compte vers {{target}} ? C’est définitif.",
+    "moveStarted": "Déménagement lancé",
+    "moveFailed": "Impossible de déménager le compte"
+  },
   "serverSection": "Serveur",
   "tweaks": {
     "title": "Ajustements",
