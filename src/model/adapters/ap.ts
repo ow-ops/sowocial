@@ -8,6 +8,8 @@ import type {
   Author,
   Card,
   Emoji,
+  Interaction,
+  InteractionPolicy,
   InteractionRequest,
   Media,
   Notification,
@@ -17,8 +19,9 @@ import type {
   Post,
   PostFilter,
   PostingDefaults,
-  RequestedInteraction,
+  PolicyRules,
 } from '../post';
+import { INTERACTIONS, POLICY_KEYS } from '../post';
 
 const emoji = ({ shortcode, url }: mastodon.v1.CustomEmoji): Emoji => ({ shortcode, url });
 
@@ -119,22 +122,16 @@ function statusReactions(status: mastodon.v1.Status) {
   return toReactions(emojiReactions ?? pleroma?.emojiReactions);
 }
 
-type PolicyRules = { automaticApproval?: string[]; manualApproval?: string[] };
-
-const POLICY_RULES = { reply: 'canReply', reblog: 'canReblog', favourite: 'canFavourite' } as const;
-
-type PolicyAction = keyof typeof POLICY_RULES;
-
 // GoToSocial puts "me" in the rules that let the viewer act, automatically or once the author approves.
 // Mastodon sends no policy, and GoToSocial before 0.20 named its rules differently; both leave every action open.
 function policyViewer(status: mastodon.v1.Status) {
-  const policy = (status as { interactionPolicy?: Partial<Record<(typeof POLICY_RULES)[PolicyAction], PolicyRules>> }).interactionPolicy;
-  const permission = (action: PolicyAction) => {
-    const rules = policy?.[POLICY_RULES[action]];
+  const policy = (status as { interactionPolicy?: Partial<Record<keyof InteractionPolicy, Partial<PolicyRules>>> }).interactionPolicy;
+  const permission = (interaction: Interaction) => {
+    const rules = policy?.[POLICY_KEYS[interaction]];
     if (!rules?.automaticApproval || rules.automaticApproval.includes('me')) return 'automatic';
     return rules.manualApproval?.includes('me') ? 'manual' : 'forbidden';
   };
-  const approval = (Object.keys(POLICY_RULES) as PolicyAction[]).filter((action) => permission(action) === 'manual');
+  const approval = INTERACTIONS.filter((interaction) => permission(interaction) === 'manual');
   return {
     replyDisabled: permission('reply') === 'forbidden' || undefined,
     reblogDisabled: permission('reblog') === 'forbidden' || undefined,
@@ -248,7 +245,7 @@ const NOTIFICATION_TYPES: Record<string, NotificationType> = {
 };
 
 // GoToSocial asks for approval with these.
-const PENDING_INTERACTIONS: Record<string, RequestedInteraction> = {
+const PENDING_INTERACTIONS: Record<string, Interaction> = {
   'pending.favourite': 'favourite',
   'pending.reply': 'reply',
   'pending.reblog': 'reblog',
@@ -304,7 +301,7 @@ export function toNotification(n: mastodon.v1.Notification): Notification {
 // GoToSocial's interaction request; masto does not type it.
 export type ApInteractionRequest = {
   id: string;
-  type: RequestedInteraction;
+  type: Interaction;
   account: mastodon.v1.Account;
   status: mastodon.v1.Status;
   reply?: mastodon.v1.Status | null;

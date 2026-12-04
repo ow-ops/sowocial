@@ -131,7 +131,7 @@ type Viewer = {
   reblogDisabled?: boolean;
   likeDisabled?: boolean;
   // Held until the author approves them.
-  approval?: ('reply' | 'reblog' | 'favourite')[];
+  approval?: Interaction[];
   quotable?: boolean;
 };
 
@@ -225,12 +225,21 @@ export type NotificationType =
   | 'pending'
   | 'other';
 
-export type RequestedInteraction = 'favourite' | 'reply' | 'reblog';
+export const INTERACTIONS = ['reply', 'reblog', 'favourite'] as const;
+
+export type Interaction = (typeof INTERACTIONS)[number];
+
+// GoToSocial's rules for one interaction: who may act at once, and who may ask the author first.
+export type PolicyRules = { automaticApproval: string[]; manualApproval: string[] };
+
+export type InteractionPolicy = Record<'canReply' | 'canReblog' | 'canFavourite', PolicyRules>;
+
+export const POLICY_KEYS = { reply: 'canReply', reblog: 'canReblog', favourite: 'canFavourite' } as const satisfies Record<Interaction, keyof InteractionPolicy>;
 
 // An interaction on one of your posts that waits for your approval. `post` is the post it targets.
 export type InteractionRequest = {
   id: string;
-  interaction: RequestedInteraction;
+  interaction: Interaction;
   author: Author;
   post: Post;
   reply?: Post;
@@ -243,7 +252,7 @@ export type NotificationDetail =
   | { kind: 'warning'; id: string; action: string; text: string; appealed: boolean }
   | { kind: 'severed'; event: string; target: string; followers: number; following: number; purged: boolean }
   | { kind: 'report'; id: string; target: Author; comment: string }
-  | { kind: 'pending'; interaction: RequestedInteraction }
+  | { kind: 'pending'; interaction: Interaction }
   | { kind: 'fallback'; title: string; summary?: string };
 
 type NotificationFields = {

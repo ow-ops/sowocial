@@ -1,9 +1,8 @@
 import type { mastodon } from 'masto';
 
 import type { ApInteractionRequest } from '@/model/adapters/ap';
-import type { Visibility } from '@/model/post';
+import type { InteractionPolicy, Visibility } from '@/model/post';
 
-import type { InteractionPolicy } from '../backend/draft';
 import type { Masto } from '../clients';
 
 export type DefaultPolicies = Record<Visibility, InteractionPolicy>;

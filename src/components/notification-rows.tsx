@@ -19,7 +19,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Hairline, Pill, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { contentToText } from '@/model/content';
-import type { InteractionRequest, Notification, NotificationType, Post, RequestedInteraction } from '@/model/post';
+import type { InteractionRequest, Notification, NotificationType, Post, Interaction } from '@/model/post';
 import { tapHaptic } from '@/utils/haptics';
 import { shortRelativeTime } from '@/utils/relative-time';
 import { webLink } from '@/utils/web-link';
@@ -62,7 +62,7 @@ const LABELS: Partial<
   update: { text: 'update', icon: { ios: 'pencil', android: 'edit', web: 'edit' } },
 };
 
-export const PENDING_ICONS: Record<RequestedInteraction, SymbolViewProps['name']> = {
+export const PENDING_ICONS: Record<Interaction, SymbolViewProps['name']> = {
   favourite: { ios: 'star', android: 'star', web: 'star' },
   reblog: { ios: 'arrow.2.squarepath', android: 'repeat', web: 'repeat' },
   reply: { ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' },
@@ -336,7 +336,7 @@ function FollowRequestActions({ accountId }: { accountId: string }) {
   );
 }
 
-function PendingRequestActions({ notification, interaction }: { notification: Notification; interaction: RequestedInteraction }) {
+function PendingRequestActions({ notification, interaction }: { notification: Notification; interaction: Interaction }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { data: request, isLoading } = useNotificationRequest(notification, interaction);

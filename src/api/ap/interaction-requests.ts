@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanst
 
 import { useAccountScope } from '@/auth/session';
 import { toInteractionRequest } from '@/model/adapters/ap';
-import type { InteractionRequest, Notification, RequestedInteraction } from '@/model/post';
+import type { InteractionRequest, Notification, Interaction } from '@/model/post';
 
 import { getMasto } from '../clients';
 import { keys } from '../keys';
@@ -32,14 +32,14 @@ export const pendingCount = (pages: InteractionRequest[][] | undefined) =>
 export const useInteractionRequestCount = () => pendingCount(useInteractionRequests().data?.pages);
 
 // A pending reply notification carries the reply; the others carry the post they target.
-export const requestTarget = (n: Notification, interaction: RequestedInteraction) =>
+export const requestTarget = (n: Notification, interaction: Interaction) =>
   interaction === 'reply' ? n.post?.replyTo?.id : n.post?.id;
 
-export const isRequestOf = (n: Notification, interaction: RequestedInteraction) => (r: InteractionRequest) =>
+export const isRequestOf = (n: Notification, interaction: Interaction) => (r: InteractionRequest) =>
   r.interaction === interaction && r.author.id === n.author.id && (interaction !== 'reply' || r.reply?.id === n.post?.id);
 
 // A notification does not carry its request's id, so the request is looked up among those on the post. Null once answered.
-export function useNotificationRequest(n: Notification, interaction: RequestedInteraction) {
+export function useNotificationRequest(n: Notification, interaction: Interaction) {
   const account = useAccountScope();
   // The notification id stands for the notification and its interaction.
   // eslint-disable-next-line @tanstack/query/exhaustive-deps

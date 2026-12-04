@@ -95,7 +95,7 @@ export const BSKY_CAPABILITIES: BackendCapabilities = {
   visibility: false,
   mentionRecipients: false,
   interactionControls: {
-    audiences: { replies: ['everyone', 'following', 'mentioned', 'nobody'] },
+    audiences: { reply: ['everyone', 'following', 'mentioned', 'nobody'] },
     quotes: true,
     approval: false,
     rootOnly: true,
@@ -120,7 +120,7 @@ export const BSKY_CAPABILITIES: BackendCapabilities = {
 
 // GoToSocial always lets mentioned accounts reply, so "Nobody" would mean "Mentioned".
 export const GTS_INTERACTION_CONTROLS: InteractionControls = {
-  audiences: { replies: ['everyone', 'followers', 'following', 'mentioned'], reblogs: AUDIENCES, favourites: AUDIENCES },
+  audiences: { reply: ['everyone', 'followers', 'following', 'mentioned'], reblog: AUDIENCES, favourite: AUDIENCES },
   quotes: false,
   approval: true,
   rootOnly: false,

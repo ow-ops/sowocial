@@ -4,21 +4,13 @@ import { useTranslation } from 'react-i18next';
 import type { DefaultPolicies } from '@/api/ap/gts';
 import { useDefaultPolicies, useUpdateDefaultPolicies } from '@/api/ap/interaction-policies';
 import { GTS_INTERACTION_CONTROLS } from '@/api/backend/capabilities';
-import {
-  audiencesFor,
-  fromInteractionPolicy,
-  INTERACTIONS,
-  POLICY_KEYS,
-  shownAudience,
-  toInteractionPolicy,
-  type Interaction,
-  type PostInteractions,
-} from '@/api/backend/draft';
+import { AUDIENCE_FIELDS, audiencesFor, fromInteractionPolicy, shownAudience, toInteractionPolicy, type PostInteractions } from '@/api/backend/draft';
 import { QueryState } from '@/components/query-state';
 import { ServerFeatureGate } from '@/components/server-feature-gate';
 import { Row, Section, SettingsScreen, ToggleRow } from '@/components/settings';
 import { SegmentedControl } from '@/components/segmented-control';
 import { ThemedText } from '@/components/themed-text';
+import { INTERACTIONS, POLICY_KEYS, type Interaction } from '@/model/post';
 
 // GoToSocial's own settings leave direct posts to their mentions.
 const VISIBILITIES = ['public', 'unlisted', 'private'] as const;
@@ -72,7 +64,7 @@ function PolicySections({ policies, visibility }: { policies: DefaultPolicies; v
   return INTERACTIONS.map((key) => {
     const audiences = audiencesFor(GTS_INTERACTION_CONTROLS, key, visibility);
     if (!audiences.length) return null;
-    const current = shownAudience(interactions[key] ?? 'everyone', visibility);
+    const current = shownAudience(interactions[AUDIENCE_FIELDS[key]] ?? 'everyone', visibility);
     const asking = approval.includes(key);
     return (
       <Section key={key} title={t(`settings.interactions.${key}`)}>
@@ -82,7 +74,7 @@ function PolicySections({ policies, visibility }: { policies: DefaultPolicies; v
             title={t(`compose.options.audiences.${audience}`)}
             role="radio"
             selected={current === audience}
-            onPress={() => change(key, { [key]: audience })}
+            onPress={() => change(key, { [AUDIENCE_FIELDS[key]]: audience })}
           />
         ))}
         {current !== shownAudience('everyone', visibility) && (

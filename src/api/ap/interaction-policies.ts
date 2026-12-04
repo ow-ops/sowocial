@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAccountScope } from '@/auth/session';
 import type { ApSession } from '@/auth/types';
-import { VISIBILITIES, type Visibility } from '@/model/post';
+import { VISIBILITIES, type InteractionPolicy, type Visibility } from '@/model/post';
 
-import { fromInteractionPolicy, type InteractionPolicy, type PostInteractions } from '../backend/draft';
+import { fromInteractionPolicy, type PostInteractions } from '../backend/draft';
 import { getApSession, getMasto } from '../clients';
 import { keys } from '../keys';
 import { handlesError, toastFailure } from '../mutation-meta';

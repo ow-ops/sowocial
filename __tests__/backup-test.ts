@@ -108,7 +108,7 @@ describe('planRestore round trip', () => {
   it('keeps interaction choices, including ones saved before boosts and favourites could be limited', () => {
     const drafts = [
       draft('bs', 'Bluesky', { interactions: { replies: 'nobody', quotes: false } }),
-      draft('gts', 'GoToSocial', { interactions: { replies: 'followers', quotes: true, reblogs: 'nobody', favourites: 'everyone', approval: ['reblogs'] } }),
+      draft('gts', 'GoToSocial', { interactions: { replies: 'followers', quotes: true, reblogs: 'nobody', favourites: 'everyone', approval: ['reblog'] } }),
     ];
     const result = restore(buildBackup({ ...empty(), drafts: { [OWNER]: drafts } }));
     if (!('snapshot' in result)) throw new Error(result.error);

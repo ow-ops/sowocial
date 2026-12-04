@@ -10,8 +10,9 @@ import type { mastodon } from 'masto';
 
 import { updateDefaultPolicies } from '@/api/ap/interaction-policies';
 import { GTS_INTERACTION_CONTROLS } from '@/api/backend/capabilities';
-import { audiencesFor, fromInteractionPolicy, OPEN_INTERACTIONS, toInteractionPolicy, type InteractionPolicy } from '@/api/backend/draft';
+import { audiencesFor, fromInteractionPolicy, OPEN_INTERACTIONS, toInteractionPolicy } from '@/api/backend/draft';
 import { toPost, toVisitorPost } from '@/model/adapters/ap';
+import type { InteractionPolicy } from '@/model/post';
 
 import accountLocal from './fixtures/account-local.json';
 import statusFixture from './fixtures/status.json';
@@ -30,12 +31,12 @@ describe('toInteractionPolicy', () => {
   });
 
   it('asks for approval from everyone who can see the post', () => {
-    const policy = toInteractionPolicy({ ...OPEN_INTERACTIONS, reblogs: 'nobody', approval: ['reblogs'] }, 'unlisted');
+    const policy = toInteractionPolicy({ ...OPEN_INTERACTIONS, reblogs: 'nobody', approval: ['reblog'] }, 'unlisted');
     expect(policy?.canReblog).toEqual(rules(['author'], ['public']));
   });
 
   it('stays within a followers-only post and leaves direct posts to the server', () => {
-    const policy = toInteractionPolicy({ replies: 'everyone', quotes: true, reblogs: 'everyone', favourites: 'mentioned', approval: ['favourites'] }, 'private');
+    const policy = toInteractionPolicy({ replies: 'everyone', quotes: true, reblogs: 'everyone', favourites: 'mentioned', approval: ['favourite'] }, 'private');
     expect(policy).toEqual({
       canReply: rules(['followers']),
       canReblog: rules(['author']),
@@ -58,23 +59,23 @@ describe('fromInteractionPolicy', () => {
   });
 
   it('asks no approval when followers are everyone who can see the post', () => {
-    const choice = { ...OPEN_INTERACTIONS, favourites: 'followers' as const, approval: ['favourites' as const] };
+    const choice = { ...OPEN_INTERACTIONS, favourites: 'followers' as const, approval: ['favourite' as const] };
     expect(toInteractionPolicy(choice, 'private')?.canFavourite).toEqual(rules(['followers']));
     expect(fromInteractionPolicy(toInteractionPolicy(choice, 'private')!, 'private')).toMatchObject({ favourites: 'everyone', approval: [] });
   });
 
   it('round-trips a choice', () => {
-    const choice = { replies: 'following' as const, quotes: true, reblogs: 'nobody' as const, favourites: 'everyone' as const, approval: ['reblogs' as const] };
+    const choice = { replies: 'following' as const, quotes: true, reblogs: 'nobody' as const, favourites: 'everyone' as const, approval: ['reblog' as const] };
     expect(fromInteractionPolicy(toInteractionPolicy(choice, 'public')!, 'public')).toEqual(choice);
   });
 });
 
 describe('audiencesFor', () => {
   it('offers only what the visibility allows', () => {
-    expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'replies', 'public')).toEqual(['everyone', 'followers', 'following', 'mentioned']);
-    expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'favourites', 'private')).toEqual(['followers', 'following', 'mentioned', 'nobody']);
-    expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'reblogs', 'private')).toEqual([]);
-    expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'replies', 'direct')).toEqual([]);
+    expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'reply', 'public')).toEqual(['everyone', 'followers', 'following', 'mentioned']);
+    expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'favourite', 'private')).toEqual(['followers', 'following', 'mentioned', 'nobody']);
+    expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'reblog', 'private')).toEqual([]);
+    expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'reply', 'direct')).toEqual([]);
   });
 });
 

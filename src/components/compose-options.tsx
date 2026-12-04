@@ -8,7 +8,7 @@ import { useInstance } from '@/api/ap/server';
 import { newPoll } from '@/api/ap/poll';
 import { useCapabilities } from '@/api/backend';
 import { downloadGif, gifsAvailable, type Gif } from '@/api/gifs';
-import { audiencesFor, INTERACTIONS, SELF_LABELS, shownAudience, type Interaction } from '@/api/backend/draft';
+import { AUDIENCE_FIELDS, audiencesFor, SELF_LABELS, shownAudience } from '@/api/backend/draft';
 import { useInteractionControls } from '@/api/statuses';
 import { changedSettings } from '@/components/compose-extras';
 import { MAX_MEDIA, useCompose } from '@/components/compose-state';
@@ -18,7 +18,7 @@ import { NativeMenu } from '@/components/native-menu';
 import { ThemedText } from '@/components/themed-text';
 import { Hairline, Pill, Press, Spacing, TouchTarget, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { VISIBILITIES } from '@/model/post';
+import { INTERACTIONS, VISIBILITIES, type Interaction } from '@/model/post';
 import { showError } from '@/utils/toast';
 
 const VISIBILITY_ICONS: Record<mastodon.v1.StatusVisibility, SymbolViewProps['name']> = {
@@ -36,9 +36,9 @@ const VISIBILITY_COLORS: Record<mastodon.v1.StatusVisibility, ThemeColor> = {
 };
 
 const INTERACTION_CHIPS = {
-  replies: { label: 'compose.options.whoCanReplyValue', icon: { ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' } },
-  reblogs: { label: 'compose.options.whoCanBoostValue', icon: { ios: 'arrow.2.squarepath', android: 'repeat', web: 'repeat' } },
-  favourites: { label: 'compose.options.whoCanFavouriteValue', icon: { ios: 'star', android: 'star', web: 'star' } },
+  reply: { label: 'compose.options.whoCanReplyValue', icon: { ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' } },
+  reblog: { label: 'compose.options.whoCanBoostValue', icon: { ios: 'arrow.2.squarepath', android: 'repeat', web: 'repeat' } },
+  favourite: { label: 'compose.options.whoCanFavouriteValue', icon: { ios: 'star', android: 'star', web: 'star' } },
 } as const satisfies Record<Interaction, { label: string; icon: SymbolViewProps['name'] }>;
 
 function ToolButton({
@@ -251,9 +251,9 @@ export function ComposeOptions({
 
   const interactionChips = gates
     ? INTERACTIONS.map((key) => {
-        const audiences = key === 'replies' && isReply && gates.rootOnly ? [] : audiencesFor(gates, key, visibility);
+        const audiences = key === 'reply' && isReply && gates.rootOnly ? [] : audiencesFor(gates, key, visibility);
         if (!audiences.length) return null;
-        const current = shownAudience(interactions[key] ?? 'everyone', visibility);
+        const current = shownAudience(interactions[AUDIENCE_FIELDS[key]] ?? 'everyone', visibility);
         const widest = current === shownAudience('everyone', visibility);
         const approval = interactions.approval ?? [];
         const asking = !widest && approval.includes(key);
@@ -271,7 +271,7 @@ export function ComposeOptions({
                   key: a,
                   title: t(`compose.options.audiences.${a}`),
                   icon: current === a ? 'checkmark' : 'circle',
-                  onPress: () => setInteractions({ [key]: a }),
+                  onPress: () => setInteractions({ [AUDIENCE_FIELDS[key]]: a }),
                 })),
               },
               ...(gates.approval && !widest

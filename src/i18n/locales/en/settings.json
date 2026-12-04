@@ -22,9 +22,9 @@
     "title": "Who can interact",
     "newPosts": "New posts",
     "hint": "Used for new posts. You can still change them on each post.",
-    "replies": "Who can reply",
-    "reblogs": "Who can boost",
-    "favourites": "Who can favourite",
+    "reply": "Who can reply",
+    "reblog": "Who can boost",
+    "favourite": "Who can favourite",
     "saveFailed": "Couldn't save who can interact"
   },
   "moderationLists": {
