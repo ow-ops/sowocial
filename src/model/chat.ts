@@ -1,9 +1,9 @@
-import { countGraphemes } from 'unicode-segmenter/grapheme';
+import { graphemesLeft } from '@/utils/graphemes';
 
 // chat.bsky.group.createGroup and editGroup allow up to 50 graphemes.
 export const GROUP_NAME_MAX = 50;
 
-export const groupNameValid = (name: string) => !!name.trim() && countGraphemes(name.trim()) <= GROUP_NAME_MAX;
+export const groupNameValid = (name: string) => !!name.trim() && graphemesLeft(name, GROUP_NAME_MAX) >= 0;
 
 export type ChatMember = {
   did: string;

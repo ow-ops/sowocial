@@ -3,28 +3,14 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TextInput } from 'react-native';
 
-import { graphemesLeft, nearLimit, STARTER_PACK_MAX, useCreateStarterPack } from '@/api/bsky/starter-packs';
+import { STARTER_PACK_MAX, useCreateStarterPack } from '@/api/bsky/starter-packs';
 import { Button } from '@/components/button';
+import { LengthCounter } from '@/components/length-counter';
 import { Section, SettingsScreen } from '@/components/settings';
 import { TextField } from '@/components/text-field';
-import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
+import { graphemesLeft } from '@/utils/graphemes';
 import { showError } from '@/utils/toast';
-
-function Counter({ left, max }: { left: number; max: number }) {
-  const { t } = useTranslation();
-  if (!nearLimit(left, max)) return null;
-  return (
-    <ThemedText
-      type="meta"
-      themeColor={left < 0 ? 'danger' : 'muted'}
-      accessibilityLabel={t('compose.options.charactersLeft', { count: left })}
-      accessibilityLiveRegion="polite"
-      style={styles.counter}>
-      {left}
-    </ThemedText>
-  );
-}
 
 export default function CreateStarterPackScreen() {
   const { t } = useTranslation();
@@ -58,7 +44,7 @@ export default function CreateStarterPackScreen() {
           returnKeyType="next"
           onSubmitEditing={() => descriptionRef.current?.focus()}
         />
-        <Counter left={nameLeft} max={STARTER_PACK_MAX.name} />
+        <LengthCounter left={nameLeft} max={STARTER_PACK_MAX.name} />
       </Section>
       <Section title={t('profile.starterPacks.descriptionSection')}>
         <TextField
@@ -70,7 +56,7 @@ export default function CreateStarterPackScreen() {
           multiline
           style={styles.description}
         />
-        <Counter left={descriptionLeft} max={STARTER_PACK_MAX.description} />
+        <LengthCounter left={descriptionLeft} max={STARTER_PACK_MAX.description} />
       </Section>
       <Button label={t('profile.starterPacks.create')} loading={create.isPending} disabled={!valid} onPress={submit} />
     </SettingsScreen>
@@ -84,9 +70,5 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     paddingVertical: Spacing.two,
     textAlignVertical: 'top',
-  },
-  counter: {
-    alignSelf: 'flex-end',
-    paddingHorizontal: Spacing.three,
   },
 });

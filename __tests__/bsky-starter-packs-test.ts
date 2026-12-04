@@ -1,6 +1,6 @@
 import type { Agent } from '@atproto/api';
 
-import { bskyCreateStarterPack, bskyFollowMembers, graphemesLeft, nearLimit, STARTER_PACK_MAX } from '@/api/bsky/starter-packs';
+import { bskyCreateStarterPack, bskyFollowMembers, STARTER_PACK_MAX } from '@/api/bsky/starter-packs';
 
 jest.mock('@/auth/session', () => ({ useAccountScope: jest.fn() }));
 jest.mock('@/api/clients', () => ({ getAgent: jest.fn() }));
@@ -55,17 +55,5 @@ describe('following every member of a starter pack', () => {
 describe('starter pack length limits', () => {
   it('matches the lexicon limits', () => {
     expect(STARTER_PACK_MAX).toEqual({ name: 50, description: 300 });
-  });
-
-  it('counts graphemes, not code units, and ignores surrounding whitespace', () => {
-    expect(graphemesLeft('  abc  ', 50)).toBe(47);
-    expect(graphemesLeft('👨‍👩‍👧‍👦'.repeat(3), 50)).toBe(47);
-    expect(graphemesLeft('a'.repeat(51), 50)).toBe(-1);
-  });
-
-  it('shows the counter once a fifth of the limit remains', () => {
-    expect(nearLimit(11, 50)).toBe(false);
-    expect(nearLimit(10, 50)).toBe(true);
-    expect(nearLimit(-3, 50)).toBe(true);
   });
 });

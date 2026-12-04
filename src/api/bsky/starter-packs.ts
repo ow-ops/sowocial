@@ -7,7 +7,6 @@ import { chunked } from '@/utils/chunked';
 import { getAgent } from '../clients';
 import { keys } from '../keys';
 import { handlesError } from '../mutation-meta';
-import { graphemeCount } from './compose';
 import { listId, listItems, recordUri } from './lists';
 
 const STARTER_PACK_COLLECTION = 'app.bsky.graph.starterpack';
@@ -15,11 +14,6 @@ const REFERENCE_LIST = 'app.bsky.graph.defs#referencelist';
 
 // maxGraphemes of app.bsky.graph.starterpack name and description.
 export const STARTER_PACK_MAX = { name: 50, description: 300 } as const;
-
-export const graphemesLeft = (value: string, max: number) => max - graphemeCount(value.trim());
-
-// The counter appears once a fifth of the limit remains.
-export const nearLimit = (left: number, max: number) => left <= max / 5;
 
 const starterPackUri = (id: string) => recordUri(id, STARTER_PACK_COLLECTION);
 

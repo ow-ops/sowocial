@@ -1,24 +1,21 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native';
 
-import { graphemesLeft, nearLimit } from '@/api/bsky/starter-packs';
 import { useListCandidates } from '@/api/lists';
 import { useAuthedSession } from '@/auth/session';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
+import { LengthCounter } from '@/components/length-counter';
 import { QueryState } from '@/components/query-state';
 import { Row, Section } from '@/components/settings';
 import { TextField } from '@/components/text-field';
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { GROUP_NAME_MAX } from '@/model/chat';
+import { graphemesLeft } from '@/utils/graphemes';
 
 export type Person = { did: string; handle: string; name: string; avatar?: string };
 
 export function GroupNameField({ value, onChangeText, onDone }: { value: string; onChangeText: (name: string) => void; onDone?: () => void }) {
   const { t } = useTranslation();
-  const left = graphemesLeft(value, GROUP_NAME_MAX);
   return (
     <>
       <TextField
@@ -30,16 +27,7 @@ export function GroupNameField({ value, onChangeText, onDone }: { value: string;
         accessibilityLabel={t('chat.group.namePlaceholder')}
         returnKeyType="done"
       />
-      {nearLimit(left, GROUP_NAME_MAX) && (
-        <ThemedText
-          type="meta"
-          themeColor={left < 0 ? 'danger' : 'muted'}
-          accessibilityLabel={t('compose.options.charactersLeft', { count: left })}
-          accessibilityLiveRegion="polite"
-          style={styles.counter}>
-          {left}
-        </ThemedText>
-      )}
+      <LengthCounter left={graphemesLeft(value, GROUP_NAME_MAX)} max={GROUP_NAME_MAX} />
     </>
   );
 }
@@ -116,10 +104,3 @@ export function PeopleSearch({ isMember, onToggle }: { isMember: (did: string) =
     </Section>
   );
 }
-
-const styles = StyleSheet.create({
-  counter: {
-    alignSelf: 'flex-end',
-    paddingHorizontal: Spacing.three,
-  },
-});
