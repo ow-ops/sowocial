@@ -122,6 +122,13 @@ describe('profileModeration', () => {
     expect(profileModeration(adult, opts()).blurAvatar).toBe(true);
   });
 
+  it('marks a self-labelled bot without listing the label again', () => {
+    const bot = profile([label('bot', AUTHOR)]);
+    expect(bot.bot).toBe(true);
+    expect(profileModeration(bot, opts()).labels).toEqual([]);
+    expect(profile([label('bot')]).bot).toBe(false);
+  });
+
   it('is empty without options', () => {
     expect(profileModeration(profile([]), undefined)).toEqual({ labels: [], blurAvatar: false });
   });

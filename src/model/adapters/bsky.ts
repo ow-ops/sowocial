@@ -108,6 +108,8 @@ export function toAuthor(profile: AnyProfile): Author {
     avatar: profile.avatar ?? '',
     header: detailed.banner,
     pronouns: profile.pronouns?.trim() || undefined,
+    // Bluesky marks automated accounts with a `bot` self-label.
+    bot: !!profile.labels?.some((label) => label.val === 'bot' && label.src === profile.did),
     createdAt: profile.createdAt,
     note: 'description' in profile && profile.description ? bio(profile.description) : undefined,
     fields: profileFields(detailed),
