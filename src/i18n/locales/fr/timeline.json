@@ -114,7 +114,7 @@
     "unfollowLabel": "Ne plus suivre #{{name}}",
     "followError": "Impossible de suivre le hashtag",
     "unfollowError": "Impossible de ne plus suivre le hashtag",
-    "empty": "Aucune publication avec #{{name}} pour le moment."
+    "empty": "Aucune publication avec {{tag}} pour le moment."
   },
   "saved": {
     "bookmarks": {

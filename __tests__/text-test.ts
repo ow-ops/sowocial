@@ -2,7 +2,7 @@ import i18n from '@/i18n';
 import { emojifyHtml } from '@/utils/emoji';
 import { isWebUrl, looksLikeFediverseUrl } from '@/utils/links';
 import { shortRelativeTime } from '@/utils/relative-time';
-import { countCharacters, shortCount } from '@/utils/text';
+import { countCharacters, shortCount, tagLabel } from '@/utils/text';
 
 describe('countCharacters', () => {
   it('counts links as a fixed length', () => {
@@ -73,5 +73,12 @@ describe('shortCount', () => {
     await i18n.changeLanguage('fr');
     expect(shortCount(1234)).toBe('1,2\u202fk');
     await i18n.changeLanguage('en');
+  });
+});
+
+describe('tagLabel', () => {
+  it('prefixes hashtags and leaves cashtags as they are', () => {
+    expect(tagLabel('atproto')).toBe('#atproto');
+    expect(tagLabel('$TSLA')).toBe('$TSLA');
   });
 });

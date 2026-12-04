@@ -91,6 +91,14 @@ describe('toSegments', () => {
     );
   });
 
+  it('keeps the $ of a cashtag in the tag name', () => {
+    const facets = [{ index: { byteStart: 4, byteEnd: 9 }, features: [{ $type: 'app.bsky.richtext.facet#tag', tag: '$TSLA' }] }];
+    expect(toSegments('buy $TSLA', facets)).toEqual([
+      { type: 'text', text: 'buy ' },
+      { type: 'tag', text: '$TSLA', name: '$TSLA' },
+    ]);
+  });
+
   it('handles text without facets', () => {
     expect(toSegments('a\n\nb')).toEqual([
       { type: 'text', text: 'a' },

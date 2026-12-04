@@ -26,6 +26,12 @@ describe('bskyTimelinePage for a tag', () => {
     expect(page.items).toHaveLength(2);
     expect(page.next).toBe('next');
   });
+
+  it('searches a cashtag the way Bluesky does, as #$TICKER', async () => {
+    const searchPosts = jest.fn(async () => ({ data: { posts: [], cursor: undefined } }));
+    await bskyTimelinePage(agentWith(searchPosts), { tag: '$TSLA' });
+    expect(searchPosts).toHaveBeenCalledWith(expect.objectContaining({ q: '#$TSLA' }));
+  });
 });
 
 describe('bskySearch hashtags', () => {

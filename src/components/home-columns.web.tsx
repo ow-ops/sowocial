@@ -52,6 +52,7 @@ import {
   type ColumnKind,
   type KeyedKind,
 } from '@/utils/columns';
+import { tagLabel } from '@/utils/text';
 
 const ADD_WIDTH = 220;
 // The active column's header rule is thicker, so the cue survives without the colour change.
@@ -263,7 +264,7 @@ const PARTS: Record<ColumnKind, Part> = {
   },
   list: { useTitle: useListTitle, Body: ({ id }) => <ListPosts id={id} /> },
   feed: { useTitle: useFeedTitle, Body: ({ id }) => <FeedPosts uri={id} /> },
-  tag: { useTitle: (id) => `#${id}`, Body: ({ id }) => <TagPosts name={id} /> },
+  tag: { useTitle: tagLabel, Body: ({ id }) => <TagPosts name={id} /> },
 };
 
 function HeaderButton({

@@ -26,6 +26,7 @@ import { bareDomain } from '@/utils/acct';
 import { looksLikeFediverseUrl } from '@/utils/links';
 import { activeFilterCount } from '@/utils/search-filters';
 import { rememberSearch, useRecentSearches } from '@/utils/recent-searches';
+import { tagLabel } from '@/utils/text';
 
 export default function SearchScreen() {
   const { t } = useTranslation();
@@ -187,7 +188,7 @@ export default function SearchScreen() {
                   {results.hashtags.map((tag) => (
                     <Row
                       key={tag.name}
-                      title={`#${tag.name}`}
+                      title={tagLabel(tag.name)}
                       detail={tag.following ? t('timeline.search.following') : undefined}
                       chevron
                       href={`/tag/${encodeURIComponent(tag.name)}`}

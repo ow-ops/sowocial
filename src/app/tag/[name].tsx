@@ -5,6 +5,7 @@ import { useSetTagFollowing, useTag } from '@/api/ap/tags';
 import { Button } from '@/components/button';
 import { TagPosts } from '@/components/tag-posts';
 import { tapHaptic } from '@/utils/haptics';
+import { tagLabel } from '@/utils/text';
 import { showError } from '@/utils/toast';
 
 export default function TagTimeline() {
@@ -16,7 +17,7 @@ export default function TagTimeline() {
     <>
       <Stack.Screen
         options={{
-          title: `#${name}`,
+          title: tagLabel(name),
           headerRight: tag
             ? () => (
                 <Button

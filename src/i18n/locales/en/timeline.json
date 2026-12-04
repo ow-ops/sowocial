@@ -114,7 +114,7 @@
     "unfollowLabel": "Unfollow #{{name}}",
     "followError": "Could not follow the hashtag",
     "unfollowError": "Could not unfollow the hashtag",
-    "empty": "No posts with #{{name}} yet."
+    "empty": "No posts with {{tag}} yet."
   },
   "saved": {
     "bookmarks": {

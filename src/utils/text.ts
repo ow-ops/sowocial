@@ -2,6 +2,9 @@ import { intlLocale, t } from '@/i18n';
 
 const URL_PATTERN = /https?:\/\/\S+/g;
 
+// Bluesky cashtags keep their `$` in the tag name.
+export const tagLabel = (name: string) => (name.startsWith('$') ? name : `#${name}`);
+
 // Servers count every link as a fixed number of characters.
 export function countCharacters(text: string, perUrl: number) {
   return Array.from(text.replace(URL_PATTERN, 'x'.repeat(perUrl))).length;
