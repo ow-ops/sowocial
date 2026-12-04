@@ -6,7 +6,10 @@ jest.mock('@/utils/toast', () => ({}));
 
 import type { mastodon } from 'masto';
 
-import { isRequestOf, pendingCount, requestTarget } from '@/api/ap/interaction-requests';
+import { QueryClient, type InfiniteData } from '@tanstack/react-query';
+
+import { isRequestOf, markAnswered, pendingCount, requestTarget } from '@/api/ap/interaction-requests';
+import { editPages } from '@/api/paged-list';
 import { PAGE_SIZE } from '@/api/pagination';
 import { toInteractionRequest, toNotification, type ApInteractionRequest } from '@/model/adapters/ap';
 import type { InteractionRequest } from '@/model/post';
@@ -67,6 +70,16 @@ describe('pendingCount', () => {
     expect(pendingCount([page(3), page(0)])).toBe(3);
     expect(pendingCount([page(PAGE_SIZE), page(2)])).toBe(PAGE_SIZE + 2);
     expect(pendingCount([page(PAGE_SIZE)])).toBeUndefined();
+  });
+
+  it('still waits for the end after a request on a full page is answered', async () => {
+    const client = new QueryClient();
+    const full = Array.from({ length: PAGE_SIZE }, (_, i) => ({ id: String(i) }) as InteractionRequest);
+    client.setQueryData<InfiniteData<InteractionRequest[]>>(['requests'], { pages: [full], pageParams: [0] });
+    await editPages(client, ['requests'], markAnswered('3', true));
+    const { pages } = client.getQueryData<InfiniteData<InteractionRequest[]>>(['requests'])!;
+    expect(pages[0][3].outcome).toBe('accepted');
+    expect(pendingCount(pages)).toBeUndefined();
   });
 
   it('leaves answered requests out without taking a full page for the end', () => {

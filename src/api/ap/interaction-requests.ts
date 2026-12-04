@@ -70,6 +70,11 @@ export function useNotificationRequest(n: Notification, interaction: Interaction
   });
 }
 
+export const markAnswered =
+  (id: string, accept: boolean) =>
+  (page: InteractionRequest[]): InteractionRequest[] =>
+    page.map((r) => (r.id === id ? { ...r, outcome: accept ? 'accepted' : 'rejected' } : r));
+
 export function useAnswerRequest(request: InteractionRequest) {
   const account = useAccountScope();
   const queryClient = useQueryClient();
@@ -80,10 +85,7 @@ export function useAnswerRequest(request: InteractionRequest) {
       const selected = requestsOf(account).$select(request.id);
       return accept ? selected.authorize() : selected.reject();
     },
-    onMutate: (accept) => {
-      const outcome = accept ? 'accepted' : 'rejected';
-      return editPages<InteractionRequest>(queryClient, list, (page) => page.map((r) => (r.id === request.id ? { ...r, outcome } : r)));
-    },
+    onMutate: (accept) => editPages(queryClient, list, markAnswered(request.id, accept)),
     onError: (error, accept, context) => {
       if (context?.previous) queryClient.setQueryData(list, context.previous);
       toastFailure(accept ? 'common.request.acceptFailed' : 'common.request.rejectFailed', error);
