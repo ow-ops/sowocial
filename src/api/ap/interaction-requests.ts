@@ -1,8 +1,9 @@
-import { useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 
 import { useAccountScope } from '@/auth/session';
 import { toInteractionRequest } from '@/model/adapters/ap';
 import type { InteractionRequest, Notification, Interaction } from '@/model/post';
+import { runChunked } from '@/utils/chunked';
 
 import { getMasto } from '../clients';
 import { keys } from '../keys';
@@ -77,26 +78,55 @@ export const markAnswered =
   (page: InteractionRequest[]): InteractionRequest[] =>
     page.map((r) => (r.id === id ? { ...r, outcome: accept ? 'accepted' : 'rejected' } : r));
 
+const answer = (account: string, id: string, accept: boolean) => {
+  const selected = requestsOf(account).$select(id);
+  return accept ? selected.authorize() : selected.reject();
+};
+
+// The notification row's lookup and the post's reply/boost state follow an answer.
+function afterAnswer(queryClient: QueryClient, account: string, request: InteractionRequest, answered: Awaited<ReturnType<typeof answer>>) {
+  const updated = toInteractionRequest(answered);
+  queryClient.setQueriesData<InteractionRequest | null>({ queryKey: lookupsKey(account) }, (old) => (old?.id === updated.id ? updated : old));
+  queryClient.invalidateQueries({ queryKey: keys.status(account, request.post.id) });
+  queryClient.invalidateQueries({ queryKey: keys.thread(account, request.post.id) });
+}
+
 export function useAnswerRequest(request: InteractionRequest) {
   const account = useAccountScope();
   const queryClient = useQueryClient();
   const list = listKey(account);
   return useMutation({
     meta: handlesError,
-    mutationFn: (accept: boolean) => {
-      const selected = requestsOf(account).$select(request.id);
-      return accept ? selected.authorize() : selected.reject();
-    },
+    mutationFn: (accept: boolean) => answer(account, request.id, accept),
     onMutate: (accept) => editPages(queryClient, list, markAnswered(request.id, accept)),
     onError: (error, accept, context) => {
       if (context?.previous) queryClient.setQueryData(list, context.previous);
       toastFailure(accept ? 'common.request.acceptFailed' : 'common.request.rejectFailed', error);
     },
-    onSuccess: (answered) => {
-      const updated = toInteractionRequest(answered);
-      queryClient.setQueriesData<InteractionRequest | null>({ queryKey: lookupsKey(account) }, (old) => (old?.id === updated.id ? updated : old));
-      queryClient.invalidateQueries({ queryKey: keys.status(account, request.post.id) });
-      queryClient.invalidateQueries({ queryKey: keys.thread(account, request.post.id) });
-    },
+    onSuccess: (answered) => afterAnswer(queryClient, account, request, answered),
+  });
+}
+
+type AnswerAll = { requests: InteractionRequest[]; accept: boolean; onProgress: (done: number, total: number) => void };
+
+// GoToSocial answers one request at a time. Each is marked as it is answered, so a run that stops halfway keeps those.
+export function useAnswerAll() {
+  const account = useAccountScope();
+  const queryClient = useQueryClient();
+  const list = listKey(account);
+  return useMutation({
+    meta: handlesError,
+    mutationFn: ({ requests, accept, onProgress }: AnswerAll) =>
+      runChunked(
+        requests,
+        async (request) => {
+          afterAnswer(queryClient, account, request, await answer(account, request.id, accept));
+          // A next page fetched meanwhile would bring the request back unanswered, so it is cancelled first.
+          await editPages(queryClient, list, markAnswered(request.id, accept));
+        },
+        onProgress,
+      ),
+    onError: (error, { accept }) => toastFailure(accept ? 'notifications.pending.acceptAllFailed' : 'notifications.pending.rejectAllFailed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: list }),
   });
 }
