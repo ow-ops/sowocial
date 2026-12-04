@@ -38,6 +38,7 @@ import {
   bskyUpdateRelationship,
 } from './read';
 import { createBskyReport } from './report';
+import { bskyActorStarterPacks, bskyCreateStarterPack, bskyDeleteStarterPack, bskyFollowMembers, bskyStarterPack } from './starter-packs';
 import { bskySuggestedFollows } from './suggestions';
 import { checkVideoLimits } from './video';
 
@@ -109,6 +110,27 @@ export function createBskyBackend(session: BskySession, agent: Agent): Backend {
     deleteList: (id) => bskyDeleteList(agent, id),
     setListMember: (id, accountId, member) => bskySetListMember(agent, id, accountId, member),
     listCandidates: (q) => bskyListCandidates(agent, q),
+    starterPack: (id) => bskyStarterPack(agent, id),
+    actorStarterPacks: (actor) => bskyActorStarterPacks(agent, actor),
+    createStarterPack: (input) => bskyCreateStarterPack(agent, input),
+    deleteStarterPack: (pack) => bskyDeleteStarterPack(agent, pack),
+    followStarterPack: async (pack, onProgress) => {
+      if (!pack.list) throw unavailable();
+      return bskyFollowMembers(agent, pack.list, onProgress);
+    },
+    // Bluesky packs keep their people in a list, edited on the list screens, and nobody can leave one.
+    updateStarterPack: async () => {
+      throw unavailable();
+    },
+    setStarterPackMember: async () => {
+      throw unavailable();
+    },
+    revokeStarterPack: async () => {
+      throw unavailable();
+    },
+    featuringStarterPacks: async () => {
+      throw unavailable();
+    },
     report: async ({ accountId, statusIds, comment, category, post }) => {
       const { moderation } = resolveServices(session);
       const [statusId] = statusIds ?? [];

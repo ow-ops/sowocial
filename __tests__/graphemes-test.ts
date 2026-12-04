@@ -1,10 +1,18 @@
-import { graphemesLeft, nearLimit } from '@/utils/graphemes';
+import { charactersLeft, graphemesLeft, nearLimit } from '@/utils/graphemes';
 
 describe('graphemesLeft', () => {
   it('counts graphemes, not code units, and ignores surrounding whitespace', () => {
     expect(graphemesLeft('  abc  ', 50)).toBe(47);
     expect(graphemesLeft('👨‍👩‍👧‍👦'.repeat(3), 50)).toBe(47);
     expect(graphemesLeft('a'.repeat(51), 50)).toBe(-1);
+  });
+});
+
+describe('charactersLeft', () => {
+  it('counts code points, as Mastodon does', () => {
+    expect(charactersLeft('  abc  ', 40)).toBe(37);
+    expect(charactersLeft('👍'.repeat(3), 40)).toBe(37);
+    expect(charactersLeft('👨‍👩‍👧', 40)).toBe(35);
   });
 });
 

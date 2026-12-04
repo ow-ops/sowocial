@@ -230,6 +230,8 @@ const MASTODON_NOTIFICATION_TYPES = {
   'admin.report': 'report',
   severed_relationships: 'severed',
   moderation_warning: 'moderation_warning',
+  added_to_collection: 'added_to_starter_pack',
+  collection_update: 'starter_pack_update',
 } satisfies Partial<Record<mastodon.v1.NotificationType, NotificationType>>;
 
 const NOTIFICATION_TYPES: Record<string, NotificationType> = {
@@ -275,6 +277,12 @@ function notificationDetail(n: mastodon.v1.Notification): NotificationDetail | u
     }
     case 'admin.report':
       return { kind: 'report', id: n.report.id, target: toAuthor(n.report.targetAccount), comment: n.report.comment };
+    // A deleted collection leaves its notifications without one.
+    case 'added_to_collection':
+    case 'collection_update': {
+      const { collection } = n as { collection: mastodon.v1.Collection | null };
+      return collection ? { kind: 'starterPack', id: collection.id, name: collection.name } : undefined;
+    }
   }
   const interaction = PENDING_INTERACTIONS[n.type];
   if (interaction) return { kind: 'pending', interaction };

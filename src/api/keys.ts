@@ -99,8 +99,9 @@ export const keys = {
   bskyFeed: (account: string, uri: string) => of(account, 'bsky-feeds', 'generator', uri),
   bskySuggestedFeeds: (account: string) => of(account, 'bsky-feeds', 'suggested'),
   bskyFeedSearch: (account: string, q: string) => of(account, 'bsky-feeds', 'search', q),
-  bskyStarterPacks: (account: string) => of(account, 'bsky-starter-packs'),
-  bskyStarterPack: (account: string, id: string) => of(account, 'bsky-starter-packs', id),
-  bskyActorStarterPacks: (account: string, actor: string) => of(account, 'bsky-starter-packs', 'actor', actor),
+  starterPacks: (account: string) => of(account, 'starter-packs'),
+  starterPack: (account: string, id: string) => of(account, 'starter-packs', id),
+  actorStarterPacks: (account: string, actor: string) => of(account, 'starter-packs', 'actor', actor),
+  featuringStarterPacks: (account: string, actor: string) => of(account, 'starter-packs', 'featuring', actor),
   feedTimeline: (account: string, uri: string) => of(account, 'timeline', 'feed', uri),
 };

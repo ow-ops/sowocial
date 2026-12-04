@@ -352,11 +352,24 @@
     "feature": "Feature on my profile",
     "unfeature": "Remove from my featured accounts"
   },
+  "packs": {
+    "people": "People",
+    "nameSection": "Name",
+    "namePlaceholder": "Name",
+    "descriptionSection": "Description",
+    "create": "Create",
+    "followAll": {
+      "action": "Follow all",
+      "progress": "Followed {{done}} of {{total}}...",
+      "done_one": "Followed {{count}} account",
+      "done_other": "Followed {{count}} accounts",
+      "failed": "Could not follow everyone"
+    }
+  },
   "starterPacks": {
     "title": "Starter pack",
     "by": "Starter pack by @{{handle}}",
     "aboutTitle": "About",
-    "people": "People",
     "noPeople": "No accounts in this starter pack yet.",
     "feeds": "Feeds",
     "manageTitle": "Manage",
@@ -365,25 +378,46 @@
     "deleteConfirm": "Delete \"{{name}}\"? Its list is deleted too.",
     "deleteFailed": "Could not delete the starter pack",
     "followAll": {
-      "action": "Follow all",
       "confirm": "Follow every account in this starter pack that you do not follow yet?",
-      "progress": "Followed {{done}} of {{total}}...",
-      "done_one": "Followed {{count}} account",
-      "done_other": "Followed {{count}} accounts",
-      "none": "You already follow everyone in this starter pack.",
-      "failed": "Could not follow everyone"
+      "none": "You already follow everyone in this starter pack."
     },
     "profileTitle": "Starter packs",
     "open": "Open starter pack {{name}}",
     "lists": "Starter packs",
     "listsIntro": "No starter packs yet.",
     "new": "New starter pack",
-    "newTitle": "New starter pack",
-    "nameSection": "Name",
-    "namePlaceholder": "Name",
-    "descriptionSection": "Description",
     "descriptionPlaceholder": "What is this pack for?",
-    "create": "Create",
     "createFailed": "Could not create the starter pack"
+  },
+  "collections": {
+    "title": "Collection",
+    "by": "Collection by @{{handle}}",
+    "noPeople": "No accounts in this collection yet.",
+    "delete": "Delete collection",
+    "deleteConfirm": "Delete \"{{name}}\"?",
+    "deleteFailed": "Could not delete the collection",
+    "followAll": {
+      "confirm": "Follow every account in this collection that you do not follow yet?",
+      "none": "You already follow everyone in this collection."
+    },
+    "profileTitle": "Collections",
+    "open": "Open collection {{name}}",
+    "lists": "Collections",
+    "listsIntro": "No collections yet.",
+    "new": "New collection",
+    "descriptionPlaceholder": "What is this collection for?",
+    "topicSection": "Topic",
+    "tagPlaceholder": "Hashtag",
+    "createFailed": "Could not create the collection",
+    "edit": "Edit collection",
+    "updateFailed": "Could not update the collection",
+    "pendingDetail": "@{{acct}} · Pending",
+    "addA11y": "Add @{{acct}} to collection",
+    "removeA11y": "Remove @{{acct}} from collection",
+    "revoke": "Remove me from this collection",
+    "revokeConfirm": "Remove yourself from \"{{name}}\"?",
+    "revokeAction": "Remove",
+    "revokeFailed": "Could not remove you from the collection",
+    "featuring": "Collections you are in"
   }
 }

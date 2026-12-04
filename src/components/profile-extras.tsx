@@ -9,8 +9,8 @@ import {
   useFeaturedTags,
   useFollowRequestCount,
 } from '@/api/ap/profile-extras';
-import { listId } from '@/api/bsky/lists';
-import { starterPackName, useActorStarterPacks } from '@/api/bsky/starter-packs';
+import { useCapabilities } from '@/api/backend';
+import { useActorStarterPacks } from '@/api/starter-packs';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { EmojiText } from '@/components/status-content';
@@ -103,25 +103,23 @@ export function FeaturedTags({ id }: { id: string }) {
 
 export function ActorStarterPacks({ id }: { id: string }) {
   const { t } = useTranslation();
+  const { strings } = useCapabilities().starterPacks;
   const packs = useActorStarterPacks(id).data;
   if (!packs?.length) return null;
   return (
     <View style={styles.block}>
       <ThemedText type="meta" accessibilityRole="header">
-        {t('profile.starterPacks.profileTitle')}
+        {t(`profile.${strings}.profileTitle`)}
       </ThemedText>
       <View style={styles.chips}>
-        {packs.map((pack) => {
-          const name = starterPackName(pack);
-          return (
-            <Chip
-              key={pack.uri}
-              label={name}
-              accessibilityLabel={t('profile.starterPacks.open', { name })}
-              href={`/starter-pack/${encodeURIComponent(listId(pack.uri))}`}
-            />
-          );
-        })}
+        {packs.map(({ id: pack, name }) => (
+          <Chip
+            key={pack}
+            label={name}
+            accessibilityLabel={t(`profile.${strings}.open`, { name })}
+            href={`/starter-pack/${encodeURIComponent(pack)}`}
+          />
+        ))}
       </View>
     </View>
   );

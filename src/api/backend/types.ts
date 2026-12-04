@@ -1,5 +1,6 @@
 import type { Page } from '@/model/page';
 import type { Author, Notification, Post, Protocol, Relationship, StrongRef } from '@/model/post';
+import type { StarterPack, StarterPackSummary } from '@/model/starter-pack';
 
 import type { NotificationFilter, Timeline } from '../keys';
 import type { InteractionControls, PostDraft, VideoDraft } from './draft';
@@ -58,9 +59,23 @@ export type BackendCapabilities = {
   profileFields: boolean;
   suggestedFollows: boolean;
   favourites: boolean;
-  starterPacks: boolean;
+  starterPacks: StarterPackCapabilities;
   activitySubscriptions: boolean;
+  privacySettings: boolean;
   serverDrafts: boolean;
+};
+
+export type StarterPackCapabilities = {
+  // The strings that name them: Bluesky starter packs, Mastodon collections.
+  strings: 'starterPacks' | 'collections';
+  // Graphemes where graphemeLimit says so, characters otherwise.
+  limits: { name: number; description: number };
+  // A hashtag and a language describe the pack.
+  topic: boolean;
+  // Accounts can take themselves out of someone else's pack.
+  revocable: boolean;
+  // The pack's own screen edits its people, rather than a list's.
+  editInPlace: boolean;
 };
 
 export type PostOutcome =
@@ -153,6 +168,8 @@ export type UserList = {
 
 export type ListSettings = Pick<UserList, 'title' | 'repliesPolicy' | 'exclusive' | 'purpose'>;
 
+export type StarterPackInput = { name: string; description?: string; tag?: string; language?: string };
+
 export type ResolvedUrl = { type: 'status' | 'account' | 'list' | 'starterPack'; id: string };
 
 type Thread = { ancestors: Post[]; descendants: Post[] };
@@ -195,4 +212,16 @@ export type Backend = {
   deleteList(id: string): Promise<void>;
   setListMember(id: string, accountId: string, member: boolean): Promise<void>;
   listCandidates(q: string): Promise<Author[]>;
+  starterPack(id: string): Promise<StarterPack>;
+  actorStarterPacks(actor: string): Promise<StarterPackSummary[]>;
+  createStarterPack(input: StarterPackInput): Promise<string>;
+  deleteStarterPack(pack: StarterPack): Promise<void>;
+  // Follows everyone in the pack you do not follow yet, and answers how many that was.
+  followStarterPack(pack: StarterPack, onProgress: (done: number, total: number) => void): Promise<number>;
+  updateStarterPack(id: string, input: StarterPackInput): Promise<void>;
+  setStarterPackMember(pack: StarterPack, accountId: string, member: boolean): Promise<void>;
+  // Takes you out of someone else's pack.
+  revokeStarterPack(pack: StarterPack): Promise<void>;
+  // The packs an account is in.
+  featuringStarterPacks(actor: string): Promise<StarterPackSummary[]>;
 };

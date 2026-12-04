@@ -259,18 +259,31 @@ describe('toNotification', () => {
   });
 
   it('reads the fallback text of a type the app does not render', () => {
-    const fallback = { title: '<p>Bob added you to <b>Friends</b></p>', summary: null, details: null };
-    expect(toNotification(notification('n3', 'added_to_collection', bob, { fallback })).detail).toEqual({
+    const fallback = { title: '<p>Your <b>2025</b> in review</p>', summary: null, details: null };
+    expect(toNotification(notification('n3', 'annual_report', bob, { fallback })).detail).toEqual({
       kind: 'fallback',
-      title: 'Bob added you to Friends',
+      title: 'Your 2025 in review',
       summary: undefined,
     });
   });
 
   it('claims only the types it renders', () => {
     expect(RENDERED_NOTIFICATION_TYPES).toContain('admin.report');
-    expect(RENDERED_NOTIFICATION_TYPES).not.toContain('added_to_collection');
+    expect(RENDERED_NOTIFICATION_TYPES).toEqual(expect.arrayContaining(['added_to_collection', 'collection_update']));
+    expect(RENDERED_NOTIFICATION_TYPES).not.toContain('annual_report');
     expect(RENDERED_NOTIFICATION_TYPES).toEqual(expect.arrayContaining(['emoji_reaction', 'pleroma:emoji_reaction', 'pending.reply']));
+  });
+});
+
+describe('collection notifications', () => {
+  it('point at the collection', () => {
+    const collection = { id: 'c1', name: 'Rust folks' };
+    expect(toNotification(notification('n4', 'added_to_collection', bob, { collection }))).toMatchObject({
+      type: 'added_to_starter_pack',
+      detail: { kind: 'starterPack', id: 'c1', name: 'Rust folks' },
+    });
+    expect(toNotification(notification('n5', 'collection_update', bob, { collection })).type).toBe('starter_pack_update');
+    expect(toNotification(notification('n6', 'added_to_collection', bob, { collection: null })).detail).toBeUndefined();
   });
 });
 

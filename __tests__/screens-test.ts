@@ -63,6 +63,7 @@ describe('app screens', () => {
       'saved/[kind]',
       'profile/edit',
       'trending',
+      'starter-pack/edit/[id]',
     ]);
   });
 
@@ -81,8 +82,6 @@ describe('app screens', () => {
       'settings/services',
       'settings/muted-words',
       'settings/moderation-lists',
-      'starter-pack/[id]',
-      'starter-pack/create',
       'notified-accounts',
       'settings/privacy',
       'messages/new-group',

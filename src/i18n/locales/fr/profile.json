@@ -352,11 +352,24 @@
     "feature": "Mettre en avant sur mon profil",
     "unfeature": "Retirer de mes comptes mis en avant"
   },
+  "packs": {
+    "people": "Personnes",
+    "nameSection": "Nom",
+    "namePlaceholder": "Nom",
+    "descriptionSection": "Description",
+    "create": "Créer",
+    "followAll": {
+      "action": "Tout suivre",
+      "progress": "{{done}} sur {{total}} suivis...",
+      "done_one": "{{count}} compte suivi",
+      "done_other": "{{count}} comptes suivis",
+      "failed": "Impossible de tout suivre"
+    }
+  },
   "starterPacks": {
     "title": "Pack de démarrage",
     "by": "Pack de démarrage de @{{handle}}",
     "aboutTitle": "À propos",
-    "people": "Personnes",
     "noPeople": "Aucun compte dans ce pack pour le moment.",
     "feeds": "Fils d'actualité",
     "manageTitle": "Gérer",
@@ -365,25 +378,46 @@
     "deleteConfirm": "Supprimer « {{name}} » ? Sa liste sera aussi supprimée.",
     "deleteFailed": "Impossible de supprimer le pack de démarrage",
     "followAll": {
-      "action": "Tout suivre",
       "confirm": "Suivre tous les comptes de ce pack que vous ne suivez pas encore ?",
-      "progress": "{{done}} sur {{total}} suivis...",
-      "done_one": "{{count}} compte suivi",
-      "done_other": "{{count}} comptes suivis",
-      "none": "Vous suivez déjà tout le monde dans ce pack.",
-      "failed": "Impossible de tout suivre"
+      "none": "Vous suivez déjà tout le monde dans ce pack."
     },
     "profileTitle": "Packs de démarrage",
     "open": "Ouvrir le pack de démarrage {{name}}",
     "lists": "Packs de démarrage",
     "listsIntro": "Aucun pack de démarrage pour le moment.",
     "new": "Nouveau pack de démarrage",
-    "newTitle": "Nouveau pack de démarrage",
-    "nameSection": "Nom",
-    "namePlaceholder": "Nom",
-    "descriptionSection": "Description",
     "descriptionPlaceholder": "À quoi sert ce pack ?",
-    "create": "Créer",
     "createFailed": "Impossible de créer le pack de démarrage"
+  },
+  "collections": {
+    "title": "Collection",
+    "by": "Collection de @{{handle}}",
+    "noPeople": "Aucun compte dans cette collection pour le moment.",
+    "delete": "Supprimer la collection",
+    "deleteConfirm": "Supprimer « {{name}} » ?",
+    "deleteFailed": "Impossible de supprimer la collection",
+    "followAll": {
+      "confirm": "Suivre tous les comptes de cette collection que vous ne suivez pas encore ?",
+      "none": "Vous suivez déjà tout le monde dans cette collection."
+    },
+    "profileTitle": "Collections",
+    "open": "Ouvrir la collection {{name}}",
+    "lists": "Collections",
+    "listsIntro": "Aucune collection pour le moment.",
+    "new": "Nouvelle collection",
+    "descriptionPlaceholder": "À quoi sert cette collection ?",
+    "topicSection": "Sujet",
+    "tagPlaceholder": "Hashtag",
+    "createFailed": "Impossible de créer la collection",
+    "edit": "Modifier la collection",
+    "updateFailed": "Impossible de modifier la collection",
+    "pendingDetail": "@{{acct}} · En attente",
+    "addA11y": "Ajouter @{{acct}} à la collection",
+    "removeA11y": "Retirer @{{acct}} de la collection",
+    "revoke": "Me retirer de cette collection",
+    "revokeConfirm": "Vous retirer de « {{name}} » ?",
+    "revokeAction": "Retirer",
+    "revokeFailed": "Impossible de vous retirer de la collection",
+    "featuring": "Collections où vous figurez"
   }
 }

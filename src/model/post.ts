@@ -241,6 +241,8 @@ export type NotificationType =
   | 'sign_up'
   | 'report'
   | 'pending'
+  | 'added_to_starter_pack'
+  | 'starter_pack_update'
   | 'other';
 
 export const INTERACTIONS = ['reply', 'reblog', 'favourite'] as const;
@@ -271,6 +273,7 @@ export type NotificationDetail =
   | { kind: 'severed'; event: string; target: string; followers: number; following: number; purged: boolean }
   | { kind: 'report'; id: string; target: Author; comment: string }
   | { kind: 'pending'; interaction: Interaction }
+  | { kind: 'starterPack'; id: string; name: string }
   | { kind: 'fallback'; title: string; summary?: string };
 
 type NotificationFields = {

@@ -37,11 +37,16 @@ export function useListTimeline(id: string) {
   });
 }
 
-export function useListMembers(id: string) {
+// Without an id, as for a Mastodon collection, nothing is fetched.
+export function useListMembers(id?: string) {
   const { lists } = useCapabilities();
   const backend = useBackend();
   const account = useAccountScope();
-  return useQuery({ queryKey: keys.listMembers(account, id), queryFn: () => backend.listMembers(id), enabled: lists });
+  return useQuery({
+    queryKey: keys.listMembers(account, id ?? ''),
+    queryFn: () => backend.listMembers(id!),
+    enabled: lists && !!id,
+  });
 }
 
 export function useCreateList() {

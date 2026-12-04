@@ -181,7 +181,7 @@ function ProfileHeader({ id }: { id: string }) {
           </>
         )}
 
-        {capabilities?.starterPacks && <ActorStarterPacks id={id} />}
+        <ActorStarterPacks id={id} />
 
         <View style={styles.counts}>
           <Count value={counts.posts} label={t('profile.counts.posts', { count: counts.posts })} />

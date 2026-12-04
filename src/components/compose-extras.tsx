@@ -44,6 +44,37 @@ export function changedSettings(state: Settings, t: TFunction) {
   return parts;
 }
 
+export function LanguagePicker({ value, onChange }: { value: string; onChange: (code: string) => void }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const languages = useMemo(() => (LANGUAGES.includes(value) ? LANGUAGES : [value, ...LANGUAGES]), [value]);
+  return (
+    <>
+      <Row title={t('compose.extras.language', { name: languageName(value) })} chevron selected={open} onPress={() => setOpen((v) => !v)} />
+      {open && (
+        <ScrollView nestedScrollEnabled style={styles.languages}>
+          <View style={styles.wrap} accessibilityRole="radiogroup">
+            {languages.map((code) => (
+              <Button
+                key={code}
+                label={languageName(code)}
+                size="small"
+                variant="outline"
+                role="radio"
+                selected={value === code}
+                onPress={() => {
+                  onChange(code);
+                  setOpen(false);
+                }}
+              />
+            ))}
+          </View>
+        </ScrollView>
+      )}
+    </>
+  );
+}
+
 export function ComposeMoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const state = useCompose();
@@ -51,11 +82,6 @@ export function ComposeMoreSheet({ open, onClose }: { open: boolean; onClose: ()
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const [languageOpen, setLanguageOpen] = useState(false);
-  const languages = useMemo(
-    () => (LANGUAGES.includes(state.language) ? LANGUAGES : [state.language, ...LANGUAGES]),
-    [state.language],
-  );
   const capabilities = useCapabilities();
 
   const goTo = (path: '/drafts' | '/scheduled') => {
@@ -69,32 +95,7 @@ export function ComposeMoreSheet({ open, onClose }: { open: boolean; onClose: ()
         style={{ maxHeight: windowHeight - insets.top - SHEET_CHROME }}
         contentContainerStyle={styles.body}
         nestedScrollEnabled>
-        <Row
-          title={t('compose.extras.language', { name: languageName(state.language) })}
-          chevron
-          selected={languageOpen}
-          onPress={() => setLanguageOpen((v) => !v)}
-        />
-        {languageOpen && (
-          <ScrollView nestedScrollEnabled style={styles.languages}>
-            <View style={styles.wrap} accessibilityRole="radiogroup">
-              {languages.map((code) => (
-                <Button
-                  key={code}
-                  label={languageName(code)}
-                  size="small"
-                  variant="outline"
-                  role="radio"
-                  selected={state.language === code}
-                  onPress={() => {
-                    state.setLanguage(code);
-                    setLanguageOpen(false);
-                  }}
-                />
-              ))}
-            </View>
-          </ScrollView>
-        )}
+        <LanguagePicker value={state.language} onChange={state.setLanguage} />
 
         {capabilities.visibility && (
           <>

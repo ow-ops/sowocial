@@ -31,6 +31,7 @@
     "opensPost": "Opens the post",
     "opensProfile": "Opens the profile",
     "opensStarterPack": "Opens the starter pack",
+    "opensCollection": "Opens the collection",
     "openAccount": "Open {{acct}}",
     "hidesAccounts": "Hides the accounts",
     "showsAccounts": "Shows the accounts"
@@ -83,6 +84,12 @@
     "verified": "verified you",
     "unverified": "removed your verification",
     "other": "sent you a notification"
+  },
+  "collection": {
+    "added": "added you to {{name}}",
+    "updated": "updated {{name}}, where you are featured",
+    "addedDeleted": "added you to a collection that was deleted",
+    "updatedDeleted": "updated a collection that was deleted"
   },
   "followBack": "Follow back",
   "messagesUnread": "Messages, unread",

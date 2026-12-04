@@ -31,6 +31,7 @@
     "opensPost": "Ouvre la publication",
     "opensProfile": "Ouvre le profil",
     "opensStarterPack": "Ouvre le pack de démarrage",
+    "opensCollection": "Ouvre la collection",
     "openAccount": "Ouvrir {{acct}}",
     "hidesAccounts": "Masque les comptes",
     "showsAccounts": "Affiche les comptes"
@@ -83,6 +84,12 @@
     "verified": "a vérifié votre compte",
     "unverified": "a retiré votre vérification",
     "other": "vous a envoyé une notification"
+  },
+  "collection": {
+    "added": "vous a ajouté à {{name}}",
+    "updated": "a modifié {{name}}, où vous figurez",
+    "addedDeleted": "vous a ajouté à une collection qui a été supprimée",
+    "updatedDeleted": "a modifié une collection qui a été supprimée"
   },
   "followBack": "Suivre en retour",
   "messagesUnread": "Messages, non lus",

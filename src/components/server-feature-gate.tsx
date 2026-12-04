@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useServerFeatures } from '@/api/ap/server';
 import type { ServerFeatures } from '@/api/ap/server-detect';
+import { useCapabilities } from '@/api/backend';
 import { QueryState } from '@/components/query-state';
 import { SettingsScreen } from '@/components/settings';
 
@@ -17,5 +18,14 @@ export function ServerFeatureGate({ title, feature, children }: { title: string;
     <SettingsScreen title={title}>
       <QueryState pending={isPending} error={error} emptyText={t('common.unavailable')} onRetry={() => void refetch()} />
     </SettingsScreen>
+  );
+}
+
+export function StarterPackGate({ title, children }: { title: string; children: ReactNode }) {
+  if (useCapabilities().protocol === 'bsky') return children;
+  return (
+    <ServerFeatureGate title={title} feature="collections">
+      {children}
+    </ServerFeatureGate>
   );
 }

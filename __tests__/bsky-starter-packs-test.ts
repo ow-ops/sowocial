@@ -1,10 +1,7 @@
-import type { Agent } from '@atproto/api';
+import type { Agent, AppBskyGraphDefs } from '@atproto/api';
 
-import { bskyCreateStarterPack, bskyFollowMembers, STARTER_PACK_MAX } from '@/api/bsky/starter-packs';
-
-jest.mock('@/auth/session', () => ({ useAccountScope: jest.fn() }));
-jest.mock('@/api/clients', () => ({ getAgent: jest.fn() }));
-jest.mock('@/utils/toast', () => ({ showError: jest.fn() }));
+import { BSKY_CAPABILITIES } from '@/api/backend/capabilities';
+import { bskyCreateStarterPack, bskyFollowMembers, toStarterPack } from '@/api/bsky/starter-packs';
 
 const ME = 'did:plc:me';
 const ALICE = 'did:plc:alice';
@@ -54,6 +51,28 @@ describe('following every member of a starter pack', () => {
 
 describe('starter pack length limits', () => {
   it('matches the lexicon limits', () => {
-    expect(STARTER_PACK_MAX).toEqual({ name: 50, description: 300 });
+    expect(BSKY_CAPABILITIES.starterPacks.limits).toEqual({ name: 50, description: 300 });
+  });
+});
+
+describe('toStarterPack', () => {
+  it('reads the record, the creator and the list of people', () => {
+    const feed = { uri: 'at://did:plc:feeds/app.bsky.feed.generator/rust' };
+    const view = {
+      uri: `at://${ME}/app.bsky.graph.starterpack/3kpack`,
+      record: { $type: 'app.bsky.graph.starterpack', name: 'Rust folks', description: 'People who write Rust', list: `at://${ME}/app.bsky.graph.list/3klist`, createdAt: '2025-01-01T00:00:00.000Z' },
+      creator: { did: ME, handle: 'me.test' },
+      list: { uri: `at://${ME}/app.bsky.graph.list/3klist` },
+      feeds: [feed],
+    } as unknown as AppBskyGraphDefs.StarterPackView;
+
+    expect(toStarterPack(view)).toEqual({
+      id: `${ME}@3kpack`,
+      name: 'Rust folks',
+      description: 'People who write Rust',
+      creator: { id: ME, handle: 'me.test' },
+      list: `${ME}@3klist`,
+      feeds: [feed],
+    });
   });
 });

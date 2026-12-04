@@ -14,6 +14,7 @@ export type ServerFeatures = {
   migration: boolean;
   profileApi: boolean;
   profileTabs: boolean;
+  collections: boolean;
   excludeDirect: boolean;
   notificationFallback: boolean;
   imageDescriptions: boolean;
@@ -65,6 +66,7 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
     migration: gts(14),
     profileApi,
     profileTabs: mastodon46,
+    collections: mastodon46,
     excludeDirect: mastodon46,
     // Mastodon 4.6 sends a fallback text for notification types the app does not list as supported.
     notificationFallback: mastodon46,

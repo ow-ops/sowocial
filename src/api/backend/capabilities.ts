@@ -54,8 +54,10 @@ export const AP_CAPABILITIES: BackendCapabilities = {
   profileFields: true,
   suggestedFollows: false,
   favourites: true,
-  starterPacks: false,
+  // Mastodon's local limits, in characters.
+  starterPacks: { strings: 'collections', limits: { name: 40, description: 100 }, topic: true, revocable: true, editInPlace: true },
   activitySubscriptions: false,
+  privacySettings: false,
   serverDrafts: false,
 };
 
@@ -115,8 +117,10 @@ export const BSKY_CAPABILITIES: BackendCapabilities = {
   profileFields: false,
   suggestedFollows: true,
   favourites: false,
-  starterPacks: true,
+  // maxGraphemes of app.bsky.graph.starterpack name and description.
+  starterPacks: { strings: 'starterPacks', limits: { name: 50, description: 300 }, topic: false, revocable: false, editInPlace: false },
   activitySubscriptions: true,
+  privacySettings: true,
   serverDrafts: true,
 };
 

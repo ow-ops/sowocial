@@ -14,6 +14,16 @@ import type { Backend, UserList } from '../backend/types';
 import type { Masto } from '../clients';
 import type { NotificationFilter, Timeline } from '../keys';
 import { PAGE_SIZE } from '../pagination';
+import {
+  apActorStarterPacks,
+  apCreateStarterPack,
+  apFeaturingStarterPacks,
+  apFollowStarterPack,
+  apRevokeStarterPack,
+  apSetStarterPackMember,
+  apStarterPack,
+  apUpdateStarterPack,
+} from './collections';
 import { toPollParams } from './poll';
 import { toEditableProfile, toProfileSettings, updateApProfile } from './profile';
 import { isScheduled } from './scheduled';
@@ -238,5 +248,16 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
       await (member ? accounts.create({ accountIds: [accountId] }) : accounts.remove({ accountIds: [accountId] }));
     },
     listCandidates: async (q) => (await masto.v1.accounts.search.list({ q, following: true, limit: 10 })).map(toAuthor),
+    starterPack: (id) => apStarterPack(masto, id),
+    actorStarterPacks: (actor) => apActorStarterPacks(masto, actor),
+    createStarterPack: (input) => apCreateStarterPack(masto, input),
+    deleteStarterPack: async ({ id }) => {
+      await masto.v1.collections.$select(id).remove();
+    },
+    followStarterPack: (pack, onProgress) => apFollowStarterPack(masto, session.accountId, pack, onProgress),
+    updateStarterPack: (id, input) => apUpdateStarterPack(masto, id, input),
+    setStarterPackMember: (pack, accountId, member) => apSetStarterPackMember(masto, pack, accountId, member),
+    revokeStarterPack: (pack) => apRevokeStarterPack(masto, session.accountId, pack),
+    featuringStarterPacks: (actor) => apFeaturingStarterPacks(masto, actor),
   };
 }

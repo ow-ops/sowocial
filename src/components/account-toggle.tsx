@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { useListCandidates } from '@/api/lists';
+import { useSearch } from '@/api/search';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
@@ -57,6 +58,7 @@ export function AccountToggleRow({
 export function AccountSearch({
   placeholder,
   noMatch,
+  anyone,
   exclude,
   isMember,
   pendingId,
@@ -65,6 +67,8 @@ export function AccountSearch({
 }: {
   placeholder: string;
   noMatch: string;
+  // Searches every account instead of the ones the backend offers for lists.
+  anyone?: boolean;
   exclude?: string;
   isMember: (id: string) => boolean;
   pendingId?: string;
@@ -73,8 +77,10 @@ export function AccountSearch({
 }) {
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
-  const search = useListCandidates(query);
-  const results = search.data?.filter((a) => a.id !== exclude);
+  const candidates = useListCandidates(anyone ? '' : query);
+  const everyone = useSearch(anyone ? query : '');
+  const search = anyone ? everyone : candidates;
+  const results = (anyone ? everyone.data?.accounts : candidates.data)?.filter((a) => a.id !== exclude);
 
   return (
     <>

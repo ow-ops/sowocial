@@ -25,7 +25,7 @@ export const recordUri = (id: string, collection: string) => {
 
 export const listUri = (id: string) => recordUri(id, LIST_COLLECTION);
 
-const rkeyOf = (id: string) => id.slice(id.indexOf('@') + 1);
+export const rkeyOf = (id: string) => id.slice(id.indexOf('@') + 1);
 
 const purposeOf = (purpose: string) => (purpose === MOD_LIST ? 'mod' : 'curate');
 

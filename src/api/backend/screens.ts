@@ -38,10 +38,9 @@ export const CAPABILITY_SCREENS = {
   'settings/services': (c) => c.services,
   'settings/muted-words': (c) => c.mutedWords,
   'settings/moderation-lists': (c) => c.listPurposes,
-  'starter-pack/[id]': (c) => c.starterPacks,
-  'starter-pack/create': (c) => c.starterPacks,
+  'starter-pack/edit/[id]': (c) => c.starterPacks.editInPlace,
   'notified-accounts': (c) => c.activitySubscriptions,
-  'settings/privacy': (c) => c.activitySubscriptions,
+  'settings/privacy': (c) => c.privacySettings,
   'messages/new-group': (c) => c.chat,
   'messages/group/[id]': (c) => c.chat,
 } satisfies Record<string, Requirement>;
@@ -78,6 +77,8 @@ export const ALWAYS_AVAILABLE = [
   'settings/theme/[id]',
   'drafts',
   'find-follows',
+  'starter-pack/[id]',
+  'starter-pack/create',
 ] as const;
 
 export type CapabilityScreen = keyof typeof CAPABILITY_SCREENS;

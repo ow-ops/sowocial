@@ -8,6 +8,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useFollowRequest, useRelationship, useToggleFollow } from '@/api/accounts';
 import { useAnswerRequest, useNotificationRequest } from '@/api/ap/interaction-requests';
+import { capabilitiesFor } from '@/api/backend/capabilities';
 import type { NotificationGroup } from '@/api/notification-groups';
 import { listId } from '@/api/bsky/lists';
 import { Avatar } from '@/components/avatar';
@@ -39,6 +40,10 @@ function actionText(t: TFunction, n: Notification, label: { text: LabelKey } | u
   if (n.protocol === 'bsky' && n.type === 'other') return t(`notifications.bsky.${BSKY_LABELS[n.nativeType] ?? 'other'}`);
   if (n.protocol === 'bsky' && n.nativeType === 'reply') return t('notifications.bsky.replied');
   if (n.detail?.kind === 'pending') return t(`notifications.pending.${n.detail.interaction}`);
+  if (n.type === 'added_to_starter_pack' || n.type === 'starter_pack_update') {
+    const key = n.type === 'starter_pack_update' ? 'updated' : 'added';
+    return n.detail?.kind === 'starterPack' ? t(`notifications.collection.${key}`, { name: n.detail.name }) : t(`notifications.collection.${key}Deleted`);
+  }
   return label ? t(`notifications.types.${bskyKey(n) ?? label.text}`, { count }) : n.nativeType;
 }
 
@@ -67,6 +72,13 @@ export const PENDING_ICONS: Record<Interaction, SymbolViewProps['name']> = {
   reblog: { ios: 'arrow.2.squarepath', android: 'repeat', web: 'repeat' },
   reply: { ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' },
 };
+
+const STARTER_PACK_ICON: SymbolViewProps['name'] = { ios: 'person.3', android: 'group', web: 'group' };
+
+const OPENS_STARTER_PACK = {
+  starterPacks: 'notifications.row.opensStarterPack',
+  collections: 'notifications.row.opensCollection',
+} as const;
 
 const AVATAR_HIT_SLOP = 6;
 
@@ -178,7 +190,8 @@ export function NotificationRow({
 
   const label = LABELS[n.type];
   const action = actionText(t, n, label, 1);
-  const starterPack = n.protocol === 'bsky' && n.nativeType === 'starterpack-joined' ? n.raw?.bsky.reasonSubject : undefined;
+  const bskyPack = n.protocol === 'bsky' && n.nativeType === 'starterpack-joined' ? n.raw?.bsky.reasonSubject : undefined;
+  const starterPack = n.detail?.kind === 'starterPack' ? n.detail.id : bskyPack && listId(bskyPack);
   const summary = summarize(t, {
     text: t('notifications.row.sentence', { who: n.author.displayName, action }),
     unread,
@@ -187,21 +200,28 @@ export function NotificationRow({
   });
 
   const profile = `/account/${n.author.id}` as const;
-  const target = starterPack ? `/starter-pack/${listId(starterPack)}` : n.post ? `/post/${n.post.id}` : profile;
+  const target = starterPack ? `/starter-pack/${starterPack}` : n.post ? `/post/${n.post.id}` : profile;
 
   return (
     <RowShell
       summary={summary}
-      hint={starterPack ? t('notifications.row.opensStarterPack') : n.post ? t('notifications.row.opensPost') : t('notifications.row.opensProfile')}
+      hint={starterPack ? t(OPENS_STARTER_PACK[capabilitiesFor(n.protocol).starterPacks.strings]) : n.post ? t('notifications.row.opensPost') : t('notifications.row.opensProfile')}
       onPress={() =>
         starterPack
-          ? router.push({ pathname: '/starter-pack/[id]', params: { id: listId(starterPack) } })
+          ? router.push({ pathname: '/starter-pack/[id]', params: { id: starterPack } })
           : n.post
             ? router.push(`/post/${n.post.id}`)
             : router.push(profile)
       }
       href={target}
-      icon={label?.icon ?? (n.detail?.kind === 'pending' ? PENDING_ICONS[n.detail.interaction] : { ios: 'bell', android: 'notifications', web: 'notifications' })}>
+      icon={
+        label?.icon ??
+        (n.detail?.kind === 'pending'
+          ? PENDING_ICONS[n.detail.interaction]
+          : n.detail?.kind === 'starterPack'
+            ? STARTER_PACK_ICON
+            : { ios: 'bell', android: 'notifications', web: 'notifications' })
+      }>
       <RowAuthor author={n.author} action={action} />
       {n.type === 'follow_request' && <FollowRequestActions accountId={n.author.id} />}
       {n.detail?.kind === 'pending' && <PendingRequestActions notification={n} interaction={n.detail.interaction} />}

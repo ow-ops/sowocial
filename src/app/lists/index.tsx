@@ -2,9 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { listId } from '@/api/bsky/lists';
-import { starterPackName, useActorStarterPacks } from '@/api/bsky/starter-packs';
 import { useCreateList, useLists } from '@/api/lists';
+import { useActorStarterPacks, useFeaturingStarterPacks, useHasStarterPacks } from '@/api/starter-packs';
 import { useCapabilities } from '@/api/backend';
 import type { ListPurpose } from '@/api/backend/types';
 import { useAuthedSession } from '@/auth/session';
@@ -19,24 +18,40 @@ const KINDS = ['curate', 'mod'] as const;
 function StarterPacksSection() {
   const { t } = useTranslation();
   const { accountId } = useAuthedSession();
+  const { strings } = useCapabilities().starterPacks;
   const { data: packs, isPending, error, refetch } = useActorStarterPacks(accountId);
   return (
-    <Section title={t('profile.starterPacks.lists')}>
+    <Section title={t(`profile.${strings}.lists`)}>
       <QueryState
         pending={isPending}
         error={error}
         onRetry={() => refetch()}
-        emptyText={packs?.length === 0 ? t('profile.starterPacks.listsIntro') : undefined}
+        emptyText={packs?.length === 0 ? t(`profile.${strings}.listsIntro`) : undefined}
       />
       {packs?.map((pack) => (
         <Row
-          key={pack.uri}
-          title={starterPackName(pack)}
+          key={pack.id}
+          title={pack.name}
           chevron
-          href={`/starter-pack/${encodeURIComponent(listId(pack.uri))}`}
+          href={`/starter-pack/${encodeURIComponent(pack.id)}`}
         />
       ))}
-      <Row title={t('profile.starterPacks.new')} chevron href="/starter-pack/create" />
+      <Row title={t(`profile.${strings}.new`)} chevron href="/starter-pack/create" />
+    </Section>
+  );
+}
+
+// Collections someone else put you in, which you can leave from their page.
+function FeaturingSection() {
+  const { t } = useTranslation();
+  const { accountId } = useAuthedSession();
+  const { data: packs } = useFeaturingStarterPacks(accountId);
+  if (!packs?.length) return null;
+  return (
+    <Section title={t('profile.collections.featuring')}>
+      {packs.map((pack) => (
+        <Row key={pack.id} title={pack.name} chevron href={`/starter-pack/${encodeURIComponent(pack.id)}`} />
+      ))}
     </Section>
   );
 }
@@ -45,6 +60,7 @@ export default function Lists() {
   const { t } = useTranslation();
   const { data: lists, isPending, error } = useLists();
   const { listSettings, listPurposes, starterPacks } = useCapabilities();
+  const hasStarterPacks = useHasStarterPacks();
   const create = useCreateList();
   const [title, setTitle] = useState('');
   const [purpose, setPurpose] = useState<ListPurpose>('curate');
@@ -79,7 +95,8 @@ export default function Lists() {
         ))}
       </Section>
 
-      {starterPacks && <StarterPacksSection />}
+      {hasStarterPacks && <StarterPacksSection />}
+      {starterPacks.revocable && <FeaturingSection />}
 
       {listPurposes && (
         <Section title={t('profile.lists.kindSection')}>

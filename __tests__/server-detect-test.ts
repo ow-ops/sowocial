@@ -17,17 +17,22 @@ const client = (v2: jest.Mock, v1 = jest.fn()) => ({ v2: { instance: { fetch: v2
 
 describe('detectServer from the Mastodon API version', () => {
   it('uses the Profile API from version 9 and the 4.6 features from version 10', () => {
-    expect(detectServer({ version: '4.5.0', apiVersions: { mastodon: '9' } })).toMatchObject({ profileApi: true, profileTabs: false, excludeDirect: false });
+    expect(detectServer({ version: '4.5.0', apiVersions: { mastodon: '9' } })).toMatchObject({ profileApi: true, profileTabs: false, excludeDirect: false, collections: false });
     expect(detectServer({ version: '4.6.0', apiVersions: { mastodon: '10' } })).toMatchObject({
       profileApi: true,
       profileTabs: true,
       excludeDirect: true,
       notificationFallback: true,
+      collections: true,
     });
   });
 
   it('treats a missing version as none', () => {
     expect(detectServer({ version: '4.2.0' })).toMatchObject({ profileApi: false, excludeDirect: false, notificationFallback: false });
+  });
+
+  it('leaves collections out on GoToSocial', () => {
+    expect(detectServer({ version: '0.22.3+git' }).collections).toBe(false);
   });
 });
 
