@@ -181,10 +181,10 @@
     "addPeopleIntro": "Only people you follow can be added.",
     "searchPlaceholder": "Search people you follow",
     "noMatch": "No one you follow matches.",
-    "removeA11y": "Remove @{{acct}} from list",
-    "addA11y": "Add @{{acct}} to list",
     "addAnyoneIntro": "Search for anyone on Bluesky to add them.",
     "addAnyoneToIntro": "Pick the lists this person belongs to.",
+    "removeA11y": "Remove @{{acct}} from list",
+    "addA11y": "Add @{{acct}} to list",
     "searchAnyone": "Search people",
     "noMatchAnyone": "No one matches."
   },

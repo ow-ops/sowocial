@@ -1,3 +1,4 @@
+import type { Author } from '@/model/post';
 import { graphemesLeft } from '@/utils/graphemes';
 
 // chat.bsky.group.createGroup and editGroup allow up to 50 graphemes.
@@ -5,11 +6,7 @@ export const GROUP_NAME_MAX = 50;
 
 export const groupNameValid = (name: string) => !!name.trim() && graphemesLeft(name, GROUP_NAME_MAX) >= 0;
 
-export type ChatMember = {
-  did: string;
-  handle: string;
-  name: string;
-  avatar?: string;
+export type ChatMember = Pick<Author, 'id' | 'handle' | 'displayName' | 'avatar'> & {
   chatDisabled: boolean;
   owner: boolean;
 };

@@ -41,10 +41,6 @@
     "members": "Membres",
     "owner": "Propriétaire",
     "addPeople": "Ajouter des personnes",
-    "searchPlaceholder": "Rechercher des personnes sur Bluesky",
-    "noMatch": "Aucune personne trouvée.",
-    "addA11y": "Ajouter @{{handle}}",
-    "removeA11y": "Retirer @{{handle}}",
     "create": "Créer le groupe",
     "leave": "Quitter le groupe",
     "leaveConfirm": "Quitter {{name}} ?"

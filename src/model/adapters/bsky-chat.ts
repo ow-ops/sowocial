@@ -15,10 +15,10 @@ export const isCurrentMember = (profile: ChatBskyActorDefs.ProfileViewBasic) =>
   (profile.kind as { $type?: string } | undefined)?.$type !== 'chat.bsky.actor.defs#pastGroupConvoMember';
 
 export const toMember = (profile: ChatBskyActorDefs.ProfileViewBasic): ChatMember => ({
-  did: profile.did,
+  id: profile.did,
   handle: profile.handle,
-  name: profile.displayName?.trim() || profile.handle,
-  avatar: profile.avatar,
+  displayName: profile.displayName?.trim() || profile.handle,
+  avatar: profile.avatar ?? '',
   chatDisabled: !!profile.chatDisabled,
   owner: isOwner(profile),
 });
@@ -56,7 +56,7 @@ export function toConvo(view: ChatBskyConvoDefs.ConvoView, myDid: string): ChatC
   const me = view.members.find((m) => m.did === myDid);
   return {
     id: view.id,
-    title: groupName || members.map((m) => m.name).join(', '),
+    title: groupName || members.map((m) => m.displayName).join(', '),
     members,
     lastMessage: toMessage(view.lastMessage),
     unread: view.unreadCount,

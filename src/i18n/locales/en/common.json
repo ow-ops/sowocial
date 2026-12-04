@@ -11,6 +11,8 @@
   "unavailable": "Not available on this server",
   "remove": "Remove",
   "add": "Add",
+  "addAccountA11y": "Add @{{acct}}",
+  "removeAccountA11y": "Remove @{{acct}}",
   "edit": "Edit",
   "share": "Share",
   "copy": "Copy",

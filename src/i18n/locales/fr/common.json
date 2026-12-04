@@ -11,6 +11,8 @@
   "unavailable": "Indisponible sur ce serveur",
   "remove": "Retirer",
   "add": "Ajouter",
+  "addAccountA11y": "Ajouter @{{acct}}",
+  "removeAccountA11y": "Retirer @{{acct}}",
   "edit": "Modifier",
   "share": "Partager",
   "copy": "Copier",

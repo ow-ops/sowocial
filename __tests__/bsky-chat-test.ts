@@ -70,7 +70,7 @@ describe('toConvo', () => {
     const c = toConvo(convo(), me.did);
     expect(c.title).toBe('Them');
     expect(c.members).toEqual([
-      { did: them.did, handle: them.handle, name: 'Them', avatar: 'https://cdn/a.jpg', chatDisabled: false, owner: false },
+      { id: them.did, handle: them.handle, displayName: 'Them', avatar: 'https://cdn/a.jpg', chatDisabled: false, owner: false },
     ]);
     expect(c.group).toBeUndefined();
     expect(c.unread).toBe(2);

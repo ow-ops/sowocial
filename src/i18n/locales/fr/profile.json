@@ -181,10 +181,10 @@
     "addPeopleIntro": "Seuls les comptes que vous suivez peuvent être ajoutés.",
     "searchPlaceholder": "Rechercher parmi vos abonnements",
     "noMatch": "Aucun de vos abonnements ne correspond.",
-    "removeA11y": "Retirer @{{acct}} de la liste",
-    "addA11y": "Ajouter @{{acct}} à la liste",
     "addAnyoneIntro": "Recherchez n’importe qui sur Bluesky pour l’ajouter.",
     "addAnyoneToIntro": "Choisissez les listes auxquelles cette personne appartient.",
+    "removeA11y": "Retirer @{{acct}} de la liste",
+    "addA11y": "Ajouter @{{acct}} à la liste",
     "searchAnyone": "Rechercher des personnes",
     "noMatchAnyone": "Personne ne correspond."
   },

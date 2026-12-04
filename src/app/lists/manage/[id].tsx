@@ -1,11 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Switch } from 'react-native';
 
 import {
   useDeleteList,
-  useListCandidates,
   useList,
   useListMembers,
   useListMembership,
@@ -13,15 +12,13 @@ import {
 } from '@/api/lists';
 import { useCapabilities } from '@/api/backend';
 import type { ListSettings, UserList } from '@/api/backend/types';
-import { Avatar } from '@/components/avatar';
+import { AccountSearch, AccountToggleRow } from '@/components/account-toggle';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
 import { Row, Section, SettingsScreen } from '@/components/settings';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { Author } from '@/model/post';
 import { confirmAction } from '@/utils/dialog';
 import { showError } from '@/utils/toast';
 
@@ -128,11 +125,9 @@ function Members({ listId }: { listId: string }) {
   const { t } = useTranslation();
   const { data: members, isPending, error } = useListMembers(listId);
   const membership = useListMembership(listId);
-  const [input, setInput] = useState('');
-  const [query, setQuery] = useState('');
   const { listSettings } = useCapabilities();
-  const search = useListCandidates(query);
   const memberIds = new Set(members?.map((m) => m.id));
+  const listA11y = (member: boolean, acct: string) => t(member ? 'profile.lists.removeA11y' : 'profile.lists.addA11y', { acct });
   const toggle = (accountId: string, member: boolean) =>
     membership.mutate({ accountId, member }, { onError: (e) => showError(t('profile.lists.updateFailed'), e.message) });
 
@@ -141,74 +136,20 @@ function Members({ listId }: { listId: string }) {
       <Section title={t('profile.lists.members')}>
         <QueryState pending={isPending} error={error} emptyText={members?.length === 0 ? t('profile.lists.noMembers') : undefined} />
         {members?.map((a) => (
-          <AccountToggleRow key={a.id} account={a} member onToggle={() => toggle(a.id, false)} />
+          <AccountToggleRow key={a.id} account={a} member a11yLabel={listA11y} onToggle={() => toggle(a.id, false)} />
         ))}
       </Section>
 
       <Section title={t('profile.lists.addPeople')}>
         <ThemedText type="meta">{t(listSettings ? 'profile.lists.addPeopleIntro' : 'profile.lists.addAnyoneIntro')}</ThemedText>
-        <TextField
-          value={input}
-          onChangeText={(text) => {
-            setInput(text);
-            if (!text.trim()) setQuery('');
-          }}
-          onSubmitEditing={() => setQuery(input.trim())}
+        <AccountSearch
           placeholder={t(listSettings ? 'profile.lists.searchPlaceholder' : 'profile.lists.searchAnyone')}
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-          clearButtonMode="while-editing"
-          accessibilityLabel={t(listSettings ? 'profile.lists.searchPlaceholder' : 'profile.lists.searchAnyone')}
+          noMatch={t(listSettings ? 'profile.lists.noMatch' : 'profile.lists.noMatchAnyone')}
+          isMember={(accountId) => memberIds.has(accountId)}
+          a11yLabel={listA11y}
+          onToggle={(a) => toggle(a.id, !memberIds.has(a.id))}
         />
-        <QueryState
-          pending={search.isFetching}
-          error={search.error}
-          emptyText={search.data?.length === 0 ? t(listSettings ? 'profile.lists.noMatch' : 'profile.lists.noMatchAnyone') : undefined}
-        />
-        {search.data?.map((a) => (
-          <AccountToggleRow
-            key={a.id}
-            account={a}
-            member={memberIds.has(a.id)}
-            onToggle={() => toggle(a.id, !memberIds.has(a.id))}
-          />
-        ))}
       </Section>
     </>
   );
 }
-
-function AccountToggleRow({
-  account,
-  member,
-  onToggle,
-}: {
-  account: Author;
-  member: boolean;
-  onToggle: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <Row
-      title={account.displayName}
-      detail={`@${account.handle}`}
-      leading={<Avatar uri={account.avatar} />}
-      trailing={
-        <View style={styles.action}>
-          <Button
-            label={member ? t('common.remove') : t('common.add')}
-            accessibilityLabel={member ? t('profile.lists.removeA11y', { acct: account.handle }) : t('profile.lists.addA11y', { acct: account.handle })}
-            size="small"
-            variant="outline"
-            onPress={onToggle}
-          />
-        </View>
-      }
-    />
-  );
-}
-
-const styles = StyleSheet.create({
-  action: { marginLeft: Spacing.two },
-});

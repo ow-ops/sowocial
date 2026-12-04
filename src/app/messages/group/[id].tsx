@@ -9,8 +9,10 @@ import {
   useLeaveBskyConvo,
   useRenameBskyGroup,
 } from '@/api/bsky/chat';
+import { useAuthedSession } from '@/auth/session';
+import { AccountSearch, AccountToggleRow } from '@/components/account-toggle';
 import { Button } from '@/components/button';
-import { GroupNameField, PeopleSearch, PersonRow } from '@/components/chat-people';
+import { GroupNameField } from '@/components/chat-people';
 import { QueryState } from '@/components/query-state';
 import { Section, SettingsScreen } from '@/components/settings';
 import { groupNameValid, type ChatConvo } from '@/model/chat';
@@ -30,14 +32,16 @@ export default function GroupRoute() {
 
 function Group({ convo, group }: { convo: ChatConvo; group: NonNullable<ChatConvo['group']> }) {
   const { t } = useTranslation();
+  const { accountId } = useAuthedSession();
   const members = useBskyConvoMembers(convo.id);
   const membership = useBskyGroupMembership(convo.id);
   const rename = useRenameBskyGroup(convo.id);
   const leave = useLeaveBskyConvo(convo.id);
   const [name, setName] = useState(convo.title);
   const editable = group.owned && !group.locked;
-  const memberDids = new Set(members.data?.map((m) => m.did));
+  const memberIds = new Set(members.data?.map((m) => m.id));
   const toggle = (did: string, member: boolean) => membership.mutate({ did, member });
+  const pendingId = membership.isPending ? membership.variables.did : undefined;
 
   const save = () => {
     const trimmed = name.trim();
@@ -55,18 +59,29 @@ function Group({ convo, group }: { convo: ChatConvo; group: NonNullable<ChatConv
       <Section title={t('chat.group.members')}>
         <QueryState pending={members.isPending} error={members.error} onRetry={() => void members.refetch()} />
         {members.data?.map((m) => (
-          <PersonRow
-            key={m.did}
-            person={m}
+          <AccountToggleRow
+            key={m.id}
+            account={m}
             detail={m.owner ? `@${m.handle} · ${t('chat.group.owner')}` : undefined}
             member
-            loading={membership.isPending && membership.variables?.did === m.did}
-            onToggle={group.owned && !m.owner ? () => toggle(m.did, false) : undefined}
+            loading={pendingId === m.id}
+            onToggle={group.owned && !m.owner ? () => toggle(m.id, false) : undefined}
           />
         ))}
       </Section>
 
-      {editable && <PeopleSearch isMember={(did) => memberDids.has(did)} onToggle={(p) => toggle(p.did, !memberDids.has(p.did))} />}
+      {editable && members.data && (
+        <Section title={t('chat.group.addPeople')}>
+          <AccountSearch
+            placeholder={t('profile.lists.searchAnyone')}
+            noMatch={t('profile.lists.noMatchAnyone')}
+            exclude={accountId}
+            isMember={(id) => memberIds.has(id)}
+            pendingId={pendingId}
+            onToggle={(a) => toggle(a.id, !memberIds.has(a.id))}
+          />
+        </Section>
+      )}
 
       {(!group.owned || group.locked) && (
         <Button
