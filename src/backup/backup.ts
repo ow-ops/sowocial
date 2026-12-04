@@ -29,8 +29,8 @@ export type Restore = { error: BackupError } | { snapshot: Snapshot };
 
 type BackupSegment = Pick<DraftSegment, 'text' | 'poll'>;
 
-// The part of a draft that goes into a backup: no media, no thread position.
-type BackupDraft = Omit<SavedDraft, 'segments' | 'chain'> & { segments: BackupSegment[] };
+// The part of a draft that goes into a backup: no media, no thread position, no link to a Bluesky draft.
+type BackupDraft = Omit<SavedDraft, 'segments' | 'chain' | 'serverId'> & { segments: BackupSegment[] };
 
 type Incoming = Omit<Snapshot, 'drafts'> & { drafts: Record<string, BackupDraft[]> };
 

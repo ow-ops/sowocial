@@ -184,7 +184,9 @@
     "discardConfirm": "Discard this draft?",
     "copyFailed": "Couldn’t keep an attachment with the draft.",
     "link": "Drafts",
-    "deleteFailed": "Couldn’t delete the draft"
+    "deleteFailed": "Couldn’t delete the draft",
+    "keptHere": "Draft kept on this device",
+    "cannotOpen": "Can’t be opened here"
   },
   "submitFailed": "Couldn’t post",
   "replyAs": {

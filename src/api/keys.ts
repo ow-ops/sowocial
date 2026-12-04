@@ -66,6 +66,7 @@ export const keys = {
     of(account, 'account-extras', kind, id),
   accountList: (account: string, ...parts: string[]) => of(account, 'account-list', ...parts),
   server: (account: string) => of(account, 'server'),
+  serverDrafts: (account: string) => of(account, 'server-drafts'),
   // Unauthenticated, so shared by every account.
   instanceTimeline: (domain: string) => ['instance-timeline', domain] as const,
   publicPost: (domain: string, id: string) => ['public-post', domain, id] as const,

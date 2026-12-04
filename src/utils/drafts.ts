@@ -24,6 +24,8 @@ export type SavedDraft = {
   chain?: Chain;
   selfLabel?: SelfLabel;
   interactions?: PostInteractions;
+  // The Bluesky draft this copy was opened from or last moved to.
+  serverId?: string;
 };
 
 // All of an account's drafts share the key the single draft used before.
@@ -46,14 +48,27 @@ export function loadDrafts(owner: string): SavedDraft[] {
 
 export const getDraft = (owner: string, id: string) => loadDrafts(owner).find((d) => d.id === id) ?? null;
 
-export const replaceDrafts = (owner: string, drafts: SavedDraft[]) =>
-  drafts.length ? writeItem(key(owner), JSON.stringify({ v: 2, drafts })) : removeItem(key(owner));
+const listeners = new Set<() => void>();
+
+// The drafts list stays open while a composer below it moves its draft to the server.
+export function onDraftsChange(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+export function replaceDrafts(owner: string, drafts: SavedDraft[]) {
+  if (drafts.length) writeItem(key(owner), JSON.stringify({ v: 2, drafts }));
+  else removeItem(key(owner));
+  listeners.forEach((listener) => listener());
+}
 
 const draftFiles = (draft: SavedDraft) =>
   draft.segments.flatMap((s) => [...s.media.map((m) => m.uri), ...(s.video ? [s.video.uri] : [])]);
 
-// A draft that only holds the text it was opened with is not worth keeping.
-const isDraftEmpty = (draft: SavedDraft, baseline = '') =>
+// A draft that only holds the text it was opened with is not worth keeping. A quote alone is a post, unless the
+// draft is the one quoting that post opens.
+export const isDraftEmpty = (draft: SavedDraft, baseline = '') =>
+  (!draft.quote || draft.id === `quote:${draft.quote}`) &&
   draft.segments.length === 1 &&
   draft.segments[0].text.trim() === baseline.trim() &&
   draft.segments[0].media.length === 0 &&

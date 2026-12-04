@@ -1,14 +1,23 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { OPEN_INTERACTIONS } from '@/api/backend/draft';
+import { deleteBskyDraft, saveBskyDraft, toBskyDraft } from '@/api/bsky/drafts';
 import { useComposeDraft } from '@/hooks/use-compose-draft';
 import { deleteDraft, saveDraft, type SavedDraft } from '@/utils/drafts';
+import { showError } from '@/utils/toast';
 
 jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual('react');
   return { useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };
 });
-jest.mock('@/utils/drafts', () => ({ saveDraft: jest.fn(), deleteDraft: jest.fn() }));
+jest.mock('@/utils/drafts', () => ({ saveDraft: jest.fn(), deleteDraft: jest.fn(), isDraftEmpty: () => false }));
+jest.mock('@/api/bsky/drafts', () => ({ saveBskyDraft: jest.fn(), deleteBskyDraft: jest.fn(), toBskyDraft: jest.fn() }));
+jest.mock('@/utils/toast', () => ({ showError: jest.fn() }));
+let mockServerDrafts = false;
+jest.mock('@/api/backend', () => ({ useCapabilities: () => ({ serverDrafts: mockServerDrafts }) }));
 
 const draft = (text: string): SavedDraft => ({
   id: 'auto',
@@ -31,8 +40,14 @@ beforeEach(() => {
 
 afterEach(() => jest.useRealTimers());
 
+const queryClient = new QueryClient();
+const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+
 const render = (initial: SavedDraft | null) =>
-  renderHook((props: { draft: SavedDraft | null }) => useComposeDraft('me', props.draft, 'base'), { initialProps: { draft: initial } });
+  renderHook((props: { draft: SavedDraft | null }) => useComposeDraft('me', props.draft, 'base', { interactions: OPEN_INTERACTIONS }), {
+    initialProps: { draft: initial },
+    wrapper,
+  });
 
 describe('useComposeDraft', () => {
   it('saves once typing pauses, with the newest text', async () => {
@@ -83,5 +98,55 @@ describe('useComposeDraft', () => {
     await jest.advanceTimersByTimeAsync(600);
     await unmount();
     expect(saveDraft).not.toHaveBeenCalled();
+  });
+});
+
+describe('useComposeDraft on an account with server drafts', () => {
+  const body = { posts: [{ text: 'a' }] };
+  beforeEach(() => {
+    mockServerDrafts = true;
+    jest.mocked(toBskyDraft).mockReturnValue(body);
+    jest.mocked(saveBskyDraft).mockResolvedValue('tid1');
+  });
+  afterEach(() => {
+    mockServerDrafts = false;
+  });
+
+  it('moves the draft to the server when the composer is left, then updates that one', async () => {
+    const { unmount } = await render(draft('a'));
+    appStateChange('background');
+    await jest.runAllTimersAsync();
+    expect(saveBskyDraft).toHaveBeenCalledWith(expect.anything(), 'me', body, undefined);
+    expect(deleteDraft).toHaveBeenCalledWith('me', 'auto');
+    await unmount();
+    await jest.runAllTimersAsync();
+    expect(saveBskyDraft).toHaveBeenLastCalledWith(expect.anything(), 'me', body, 'tid1');
+  });
+
+  it('keeps on this device a draft the server cannot hold', async () => {
+    jest.mocked(toBskyDraft).mockReturnValue(null);
+    const { unmount } = await render(draft('a'));
+    await unmount();
+    await jest.runAllTimersAsync();
+    expect(saveDraft).toHaveBeenCalledTimes(1);
+    expect(saveBskyDraft).not.toHaveBeenCalled();
+    expect(deleteDraft).not.toHaveBeenCalled();
+  });
+
+  it('keeps the draft on this device and says so when the server refuses it', async () => {
+    jest.mocked(saveBskyDraft).mockRejectedValue(new Error('DraftLimitReached'));
+    const { unmount } = await render(draft('a'));
+    await unmount();
+    await jest.runAllTimersAsync();
+    expect(deleteDraft).not.toHaveBeenCalled();
+    expect(showError).toHaveBeenCalledWith(expect.any(String), 'DraftLimitReached');
+  });
+
+  it('deletes the server draft on discard, after a save still under way', async () => {
+    const { result } = await render(draft('a'));
+    appStateChange('background');
+    result.current();
+    await jest.runAllTimersAsync();
+    expect(deleteBskyDraft).toHaveBeenCalledWith(expect.anything(), 'me', 'tid1');
   });
 });

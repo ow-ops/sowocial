@@ -184,7 +184,9 @@
     "discardConfirm": "Supprimer ce brouillon ?",
     "copyFailed": "Impossible de conserver une pièce jointe avec le brouillon.",
     "link": "Brouillons",
-    "deleteFailed": "Impossible de supprimer le brouillon"
+    "deleteFailed": "Impossible de supprimer le brouillon",
+    "keptHere": "Brouillon gardé sur cet appareil",
+    "cannotOpen": "Ne peut pas être ouvert ici"
   },
   "submitFailed": "Impossible de publier",
   "replyAs": {

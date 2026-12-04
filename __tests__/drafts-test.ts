@@ -16,7 +16,7 @@ jest.mock('@/utils/draft-files', () => ({
   pruneFiles: (referenced: Set<string>) => void mockPruned.push(...referenced),
 }));
 
-import { deleteDraft, getDraft, loadDrafts, saveDraft, sweepDraftFiles, type SavedDraft } from '@/utils/drafts';
+import { deleteDraft, getDraft, loadDrafts, onDraftsChange, saveDraft, sweepDraftFiles, type SavedDraft } from '@/utils/drafts';
 import { writeItem } from '@/utils/kv';
 
 const draft = (id: string, text: string, extra: Partial<SavedDraft> = {}): SavedDraft => ({
@@ -55,6 +55,13 @@ describe('drafts', () => {
     expect(loadDrafts('a')).toHaveLength(1);
   });
 
+  it('keeps a draft that holds only a quote, unless it is the one opened to quote that post', () => {
+    saveDraft('a', draft('quote:1', '', { quote: '1' }));
+    expect(loadDrafts('a')).toEqual([]);
+    saveDraft('a', draft('tid1', '', { quote: '1', serverId: 'tid1' }));
+    expect(getDraft('a', 'tid1')?.quote).toBe('1');
+  });
+
   it('copies attachments and deletes the copies with the draft', () => {
     saveDraft('a', draft('auto', 'pic', { segments: [{ text: 'pic', media: [{ uri: 'file:///cache/x.jpg', description: 'alt' }] }] }));
     expect(loadDrafts('a')[0].segments[0].media[0]).toEqual({ uri: 'stored:file:///cache/x.jpg', description: 'alt' });
@@ -90,5 +97,17 @@ describe('drafts', () => {
     saveDraft('a', draft('t2', 'second', { chain: { replyRef: { root: ref, parent: ref } } }));
     expect(getDraft('a', 't1')?.chain).toEqual({ inReplyToId: '42' });
     expect(getDraft('a', 't2')?.chain).toEqual({ replyRef: { root: ref, parent: ref } });
+  });
+
+  it('tells a listener when drafts change, until it unsubscribes', () => {
+    const listener = jest.fn();
+    const stop = onDraftsChange(listener);
+    saveDraft('a', draft('l1', 'hello'));
+    deleteDraft('a', 'l1');
+    expect(listener).toHaveBeenCalledTimes(2);
+    stop();
+    saveDraft('a', draft('l2', 'again'));
+    expect(listener).toHaveBeenCalledTimes(2);
+    deleteDraft('a', 'l2');
   });
 });

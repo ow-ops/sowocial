@@ -60,6 +60,7 @@ export type BackendCapabilities = {
   favourites: boolean;
   starterPacks: boolean;
   activitySubscriptions: boolean;
+  serverDrafts: boolean;
 };
 
 export type PostOutcome =

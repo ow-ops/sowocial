@@ -270,10 +270,12 @@ function ComposerForm({
           chain,
           selfLabel: selfLabel ?? undefined,
           interactions: interactionsChoice ?? undefined,
+          serverId: saved?.serverId,
         }
       : null,
     // A re-draft's text exists nowhere else once its post is deleted, so it is kept even unchanged.
     initialKept ? '' : initialText,
+    { quoted, interactions },
   );
 
   const beforeCaret = text.slice(0, selection.start);
