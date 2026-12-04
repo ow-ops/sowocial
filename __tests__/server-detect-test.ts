@@ -10,7 +10,7 @@ jest.mock('masto', () => ({
 
 import { MastoHttpError } from 'masto';
 
-import { detectServer, loadServer, serverFeatures } from '@/api/ap/server-detect';
+import { detectServer, imageUploads, loadServer, serverFeatures, type ServerInfo } from '@/api/ap/server-detect';
 import type { Masto } from '@/api/clients';
 
 const client = (v2: jest.Mock, v1 = jest.fn()) => ({ v2: { instance: { fetch: v2 } }, v1: { instance: { fetch: v1 } } }) as unknown as Masto;
@@ -78,5 +78,18 @@ describe('loadServer', () => {
     expect((await serverFeatures(masto))?.reactions).toBe('pleroma');
     expect(v2).toHaveBeenCalledTimes(1);
     expect(v1).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('imageUploads', () => {
+  it('reads the media limits of the instance', () => {
+    const mediaAttachments = { supportedMimeTypes: ['image/jpeg', 'image/webp'], imageMatrixLimit: 16_777_216, imageSizeLimit: 41_943_040 };
+    const server = { instance: { configuration: { mediaAttachments } } } as unknown as ServerInfo;
+    expect(imageUploads(server)).toEqual({ webp: true, maxPixels: 16_777_216, maxBytes: 41_943_040 });
+  });
+
+  it('assumes no WebP and no limits from a server that predates the configuration', () => {
+    const server = { legacy: { version: '3.3.0' } } as unknown as ServerInfo;
+    expect(imageUploads(server)).toEqual({ webp: false, maxPixels: Infinity, maxBytes: Infinity });
   });
 });

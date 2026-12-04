@@ -1,7 +1,6 @@
 import { type Agent, XRPCError } from '@atproto/api';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
-import { t } from '@/i18n';
 import type { BskyPost } from '@/model/post';
 
 import { buildEmbed, buildLabels, postgateRules, replyRefs, strongRef, threadgateAllow, type PostImage } from './compose';
@@ -16,24 +15,14 @@ import {
   type VideoDraft,
   type VideoProgress,
 } from '../backend/draft';
-import { fileBytes, fileSize, uploadBinary } from '../local-file';
+import { fitImage } from '../image-encode';
+import { fileBytes, uploadBinary } from '../local-file';
 
 const MAX_BYTES = 950_000;
 const MAX_WIDTH = 2000;
-const MIN_WIDTH = 400;
-const QUALITIES = [0.9, 0.75, 0.6, 0.45];
 
-export async function compress(uri: string) {
-  let source = await ImageManipulator.manipulate(uri, { maxWidth: MAX_WIDTH }).renderAsync();
-  for (;;) {
-    for (const compress of QUALITIES) {
-      const result = await source.saveAsync({ compress, format: SaveFormat.JPEG });
-      if ((await fileSize(result.uri)) <= MAX_BYTES) return result;
-    }
-    if (source.width <= MIN_WIDTH) throw new Error(t('compose.upload.tooLarge'));
-    source = await ImageManipulator.manipulate(source).resize({ width: Math.round(source.width * 0.75) }).renderAsync();
-  }
-}
+export const compress = async (uri: string) =>
+  fitImage(await ImageManipulator.manipulate(uri, { maxWidth: MAX_WIDTH }).renderAsync(), SaveFormat.JPEG, MAX_BYTES);
 
 async function uploadImage(agent: Agent, { uri, description }: MediaDraft, signal: AbortSignal): Promise<PostImage> {
   const { uri: file, width, height } = await compress(uri);

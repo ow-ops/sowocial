@@ -94,6 +94,16 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
 
 export const featuresOf = (server: ServerInfo) => detectServer(server.instance ?? server.legacy);
 
+// What an image upload may be. Servers that predate the instance configuration say nothing.
+export function imageUploads(server: ServerInfo) {
+  const media = (server.instance ?? server.legacy).configuration?.mediaAttachments;
+  return {
+    webp: !!media?.supportedMimeTypes?.includes('image/webp'),
+    maxPixels: media?.imageMatrixLimit ?? Infinity,
+    maxBytes: media?.imageSizeLimit ?? Infinity,
+  };
+}
+
 const servers = new WeakMap<Masto, Promise<ServerInfo>>();
 
 // One lookup per client, shared by the hooks and the backend. A failed lookup is tried again next time.

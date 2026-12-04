@@ -326,6 +326,8 @@
     "alwaysExpandWarnings": "Toujours déplier les avertissements de contenu",
     "compactLinkPreviews": "Aperçus de liens compacts",
     "compactLinkPreviewsDetail": "Affiche une petite vignette à côté du titre au lieu d'une grande image.",
+    "compressImages": "Compresser les images avant l’envoi",
+    "compressImagesDetail": "Publications Fediverse uniquement. Bluesky compresse toujours les images.",
     "highlightDirect": "Mettre en avant les mentions privées",
     "highlightDirectDetail": "Teinte les publications visibles uniquement par les personnes mentionnées.",
     "links": "Ouvrir les liens dans",

@@ -53,6 +53,8 @@ export type BackendCapabilities = {
   graphemeLimit: boolean;
   quotes: 'always' | 'server';
   mediaFocus: boolean;
+  // Bluesky always compresses images; on the fediverse it is a setting.
+  optionalImageCompression: boolean;
   contentWarning: boolean;
   labels: boolean;
   feeds: boolean;

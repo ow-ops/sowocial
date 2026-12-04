@@ -20,6 +20,7 @@ export type Prefs = {
   links: (typeof PREF_OPTIONS.links)[number];
   haptics: boolean;
   altReminder: boolean;
+  compressImages: boolean;
   columns: boolean;
   mixedTimeline: boolean;
   highlightDirect: boolean;
@@ -39,6 +40,7 @@ export const PREF_DEFAULTS: Prefs = {
   links: 'inApp',
   haptics: true,
   altReminder: true,
+  compressImages: false,
   columns: false,
   mixedTimeline: true,
   highlightDirect: true,

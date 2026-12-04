@@ -4,6 +4,7 @@ import { Platform, View } from 'react-native';
 
 import type { HomeFilterPref } from '@/api/ap/home-filters';
 import { useServerFeature } from '@/api/ap/server';
+import { capabilitiesFor } from '@/api/backend/capabilities';
 import { setHomeFilter } from '@/api/home-sources';
 import { useSession } from '@/auth/session';
 import { Section, SettingsScreen, ToggleRow } from '@/components/settings';
@@ -14,7 +15,7 @@ import { Outlined, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { PREF_OPTIONS, setPref, usePref } from '@/prefs/store';
 
-type Toggle = 'alwaysShowSensitive' | 'alwaysExpandWarnings' | 'haptics' | 'altReminder' | 'columns' | 'mixedTimeline' | 'highlightDirect' | 'compactLinkPreviews';
+type Toggle = 'alwaysShowSensitive' | 'alwaysExpandWarnings' | 'haptics' | 'altReminder' | 'compressImages' | 'columns' | 'mixedTimeline' | 'highlightDirect' | 'compactLinkPreviews';
 
 function PrefToggleRow({ pref, title, detail }: { pref: Toggle; title: string; detail?: string }) {
   const value = usePref(pref);
@@ -36,6 +37,8 @@ export default function ReadingScreen() {
   const density = usePref('density');
   const links = usePref('links');
   const bothNetworks = useBothNetworks();
+  const { sessions } = useSession();
+  const compressChoice = sessions.some((s) => capabilitiesFor(s.protocol).optionalImageCompression);
   const homeFilters = useServerFeature('homeFilters');
   const autoplayOptions = PREF_OPTIONS.mediaAutoplay.filter((value) => value !== 'wifi' || Platform.OS !== 'web');
 
@@ -105,6 +108,13 @@ export default function ReadingScreen() {
           title={t('settings.reading.compactLinkPreviews')}
           detail={t('settings.reading.compactLinkPreviewsDetail')}
         />
+        {compressChoice && (
+          <PrefToggleRow
+            pref="compressImages"
+            title={t('settings.reading.compressImages')}
+            detail={bothNetworks ? t('settings.reading.compressImagesDetail') : undefined}
+          />
+        )}
       </Section>
 
       {Platform.OS !== 'web' && (
