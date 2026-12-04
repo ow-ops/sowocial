@@ -8,14 +8,16 @@ import { useAppActive } from '@/hooks/use-app-active';
 import { toPost } from '@/model/adapters/ap';
 import type { Page } from '@/model/page';
 import type { Post } from '@/model/post';
+import { prefsStore } from '@/prefs/store';
 
 import { applyEdits, patchStatus, removeStatus } from '../cache';
 import { keys, timelineId, type Timeline } from '../keys';
 import { getMasto } from '../clients';
-import { useInstance } from './server';
+import { useInstance, useServerFeature } from './server';
 import { isNewer } from './markers';
 import { getPending, markOverflowed, setPending } from '../pending';
 import { fetchTimelinePage } from './backend';
+import { hiddenFromHome } from './home-filters';
 import { reachesTop } from '../gaps';
 import { invalidateInfinite } from '../pagination';
 import { useCacheRestoring } from '../persist';
@@ -118,6 +120,7 @@ export function useTimelineStream(timeline: Timeline) {
   const token = session?.token;
   const account = useAccountScope();
   const { data: instance } = useInstance();
+  const homeFilters = useServerFeature('homeFilters') && timeline === 'home';
   const queryClient = useQueryClient();
   const restoring = useCacheRestoring();
   const appActive = useAppActive();
@@ -138,7 +141,7 @@ export function useTimelineStream(timeline: Timeline) {
       const top = queryClient.getQueryData<InfiniteData<Page<Post>>>(queryKey)?.pages[0]?.items[0]?.cursor;
       if (!top) return;
       try {
-        const missed = await fetchTimelinePage(getMasto(account).v1.timelines, timeline, {});
+        const missed = await fetchTimelinePage(getMasto(account), timeline, {});
         if (stopped) return;
         const data = queryClient.getQueryData<InfiniteData<Page<Post>>>(queryKey);
         const cachedPosts = data?.pages.flatMap((page) => page.items) ?? [];
@@ -185,6 +188,7 @@ export function useTimelineStream(timeline: Timeline) {
       (event) => {
         switch (event.event) {
           case 'update': {
+            if (homeFilters && hiddenFromHome(event.payload, prefsStore.getState())) break;
             const waiting = getPending(queryKey);
             if (!waiting.some((s) => s.cursor === event.payload.id)) setPending(queryKey, [toPost(event.payload), ...waiting]);
             break;
@@ -213,5 +217,5 @@ export function useTimelineStream(timeline: Timeline) {
     };
     // `timeline` is identified by `id`; a new object for the same tag must not reconnect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [streamingApiUrl, instance, token, active, restoring, id, account, queryClient]);
+  }, [streamingApiUrl, instance, homeFilters, token, active, restoring, id, account, queryClient]);
 }

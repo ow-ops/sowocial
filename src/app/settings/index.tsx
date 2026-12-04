@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, Switch, View } from 'react-native';
@@ -30,7 +31,8 @@ export default function SettingsScreenRoute() {
   const { t } = useTranslation();
   const state = useThemeState();
   const theme = useTheme();
-  const { session } = useSession();
+  const { session, sessions } = useSession();
+  const queryClient = useQueryClient();
   const capabilities = session && capabilitiesFor(session.protocol);
   const moderator = useCanModerate();
   const interactionPolicies = useServerFeature('interactionPolicies');
@@ -147,7 +149,7 @@ export default function SettingsScreenRoute() {
         <ThemedText type="meta">{t('settings.backup.hint')}</ThemedText>
         <View style={styles.actions}>
           <Button label={t('settings.backup.export')} variant="outline" onPress={exportBackup} />
-          <Button label={t('settings.backup.import')} variant="outline" onPress={importBackup} />
+          <Button label={t('settings.backup.import')} variant="outline" onPress={() => importBackup(queryClient, sessions)} />
         </View>
       </Section>
 

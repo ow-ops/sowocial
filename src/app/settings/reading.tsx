@@ -1,6 +1,11 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
 
+import type { HomeFilterPref } from '@/api/ap/home-filters';
+import { useServerFeature } from '@/api/ap/server';
+import { setHomeFilter } from '@/api/home-sources';
+import { useSession } from '@/auth/session';
 import { Section, SettingsScreen, ToggleRow } from '@/components/settings';
 import { useBothNetworks } from '@/components/source-badge';
 import { SegmentedControl } from '@/components/segmented-control';
@@ -16,6 +21,13 @@ function PrefToggleRow({ pref, title, detail }: { pref: Toggle; title: string; d
   return <ToggleRow title={title} detail={detail} value={value} onChange={(next) => setPref(pref, next)} />;
 }
 
+function HomeFilterRow({ pref, title }: { pref: HomeFilterPref; title: string }) {
+  const value = usePref(pref);
+  const queryClient = useQueryClient();
+  const { sessions } = useSession();
+  return <ToggleRow title={title} value={value} onChange={(next) => setHomeFilter(queryClient, sessions, pref, next)} />;
+}
+
 export default function ReadingScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -24,6 +36,7 @@ export default function ReadingScreen() {
   const density = usePref('density');
   const links = usePref('links');
   const bothNetworks = useBothNetworks();
+  const homeFilters = useServerFeature('homeFilters');
   const autoplayOptions = PREF_OPTIONS.mediaAutoplay.filter((value) => value !== 'wifi' || Platform.OS !== 'web');
 
   return (
@@ -55,13 +68,23 @@ export default function ReadingScreen() {
         />
       </Section>
 
-      {bothNetworks && (
+      {(bothNetworks || homeFilters) && (
         <Section title={t('settings.reading.home')}>
-          <PrefToggleRow
-            pref="mixedTimeline"
-            title={t('settings.reading.mixedTimeline')}
-            detail={t('settings.reading.mixedTimelineDetail')}
-          />
+          {homeFilters && (
+            <>
+              <HomeFilterRow pref="homeBoosts" title={t('settings.reading.homeBoosts')} />
+              <HomeFilterRow pref="homeReplies" title={t('settings.reading.homeReplies')} />
+              <HomeFilterRow pref="homeQuotes" title={t('settings.reading.homeQuotes')} />
+              <HomeFilterRow pref="homeDirect" title={t('settings.reading.homeDirect')} />
+            </>
+          )}
+          {bothNetworks && (
+            <PrefToggleRow
+              pref="mixedTimeline"
+              title={t('settings.reading.mixedTimeline')}
+              detail={t('settings.reading.mixedTimelineDetail')}
+            />
+          )}
         </Section>
       )}
 

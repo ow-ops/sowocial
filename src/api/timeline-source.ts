@@ -54,7 +54,7 @@ export function gapSource(queryKey: QueryKey, page: MinIdPage | null): TimelineS
 export const timelineSource = (account: string, timeline: Timeline, cursorPaged: boolean): LiveSource => ({
   ...gapSource(
     keys.timeline(account, timeline),
-    cursorPaged ? null : (params) => fetchTimelinePage(getMasto(account).v1.timelines, timeline, params),
+    cursorPaged ? null : (params) => fetchTimelinePage(getMasto(account), timeline, params),
   ),
   latest: async () => (await getBackend(account).timelinePage(timeline)).items,
   mergesWaiting: true,

@@ -1,7 +1,16 @@
+const mockSaved = new Map<string, string>();
+jest.mock('@/utils/kv', () => ({
+  storage: {
+    getItem: async (key: string) => mockSaved.get(key) ?? null,
+    setItem: async (key: string, value: string) => void mockSaved.set(key, value),
+    removeItem: async (key: string) => void mockSaved.delete(key),
+  },
+}));
+
 import { QueryClient, type InfiniteData } from '@tanstack/react-query';
 
 import { keys } from '@/api/keys';
-import { deleteAccountCache, dehydrateOptions } from '@/api/persist';
+import { deleteAccountCache, deleteFromOtherCaches, dehydrateOptions, setInitialAccount } from '@/api/persist';
 
 describe('persisted timelines', () => {
   const post = (id: string) => ({ id, raw: { bsky: { big: 'payload' } }, author: { id: 'a', raw: { bsky: {} } }, quote: { id: 'q', raw: {} } });
@@ -44,5 +53,19 @@ describe('deleteAccountCache', () => {
     await deleteAccountCache(client, 'ap');
     expect(client.getQueryData(keys.mixedTimeline('ap', 'other'))).toBeUndefined();
     client.clear();
+  });
+});
+
+describe('deleteFromOtherCaches', () => {
+  const cache = (...queryKeys: unknown[][]) => JSON.stringify({ clientState: { queries: queryKeys.map((queryKey) => ({ queryKey })), mutations: [] } });
+
+  it('drops the matching queries from the other accounts’ saved caches and keeps the rest', async () => {
+    mockSaved.set('query-cache.me', cache(['home'], ['local']));
+    mockSaved.set('query-cache.other', cache(['home'], ['local']));
+    setInitialAccount('me');
+    await deleteFromOtherCaches(['me', 'other', 'never-saved'], (queryKey) => queryKey[0] === 'home');
+    expect(mockSaved.get('query-cache.me')).toBe(cache(['home'], ['local']));
+    expect(mockSaved.get('query-cache.other')).toBe(cache(['local']));
+    expect(mockSaved.has('query-cache.never-saved')).toBe(false);
   });
 });

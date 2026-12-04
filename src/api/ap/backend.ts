@@ -5,6 +5,7 @@ import { t } from '@/i18n';
 import { RENDERED_NOTIFICATION_TYPES, toAuthor, toNotification, toPost } from '@/model/adapters/ap';
 import { pageOf } from '@/model/page';
 import type { Post } from '@/model/post';
+import { prefsStore } from '@/prefs/store';
 import { fullHandle } from '@/utils/acct';
 import { looksLikeFediverseUrl, sameUrl } from '@/utils/links';
 
@@ -29,6 +30,7 @@ import { toEditableProfile, toProfileSettings, updateApProfile } from './profile
 import { isScheduled } from './scheduled';
 import { fediverseSearchQuery, hasPostFilters } from './search-query';
 import { gts } from './gts';
+import { homeParams } from './home-filters';
 import { featuresOf, loadServer, serverFeatures } from './server-detect';
 import { uploadMedia } from './upload';
 
@@ -57,14 +59,12 @@ async function* mapPages<T, R>(pages: AsyncIterable<T[]>, convert: (item: T) => 
   for await (const page of pages) yield page.map(convert);
 }
 
-export async function fetchTimelinePage(
-  timelines: Masto['v1']['timelines'],
-  timeline: Timeline,
-  params: { maxId?: string; minId?: string },
-) {
+export async function fetchTimelinePage(masto: Masto, timeline: Timeline, params: { maxId?: string; minId?: string }) {
+  const { timelines } = masto.v1;
   const page = { limit: PAGE_SIZE, ...params };
+  const filters = timeline === 'home' && (await serverFeatures(masto))?.homeFilters ? homeParams(prefsStore.getState()) : undefined;
   const statuses = await (timeline === 'home'
-    ? timelines.home.list(page)
+    ? timelines.home.list({ ...page, ...filters })
     : timeline === 'local'
       ? timelines.public.list({ ...page, local: true })
       : timeline === 'public'
@@ -88,7 +88,7 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
   return {
     protocol: 'ap',
     capabilities: AP_CAPABILITIES,
-    timelinePage: async (timeline, cursor) => postPage(await fetchTimelinePage(masto.v1.timelines, timeline, { maxId: cursor })),
+    timelinePage: async (timeline, cursor) => postPage(await fetchTimelinePage(masto, timeline, { maxId: cursor })),
     getPost: async (id) => toPost(await masto.v1.statuses.$select(id).fetch()),
     getThread: async (id) => {
       const { ancestors, descendants } = await masto.v1.statuses.$select(id).context.fetch();

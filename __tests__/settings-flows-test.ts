@@ -5,11 +5,16 @@ jest.mock('@/theme/share', () => ({ pickThemeFile: jest.fn() }));
 jest.mock('@/theme/store', () => ({ installThemeFile: jest.fn(), newThemeId: jest.fn() }));
 jest.mock('@/utils/dialog', () => ({ confirmAction: jest.fn() }));
 jest.mock('@/utils/toast', () => ({ showError: jest.fn(), showToast: jest.fn() }));
+jest.mock('@/api/home-sources', () => ({ resetHome: jest.fn() }));
 
+import type { QueryClient } from '@tanstack/react-query';
+
+import { resetHome } from '@/api/home-sources';
 import { buildBackup, planRestore } from '@/backup/backup';
 import { pickBackupFile, shareBackupFile } from '@/backup/share';
 import { applySnapshot } from '@/backup/state';
 import { exportBackup, importBackup } from '@/backup/transfer';
+import { prefsStore } from '@/prefs/store';
 import { importThemeFile } from '@/theme/import-file';
 import { pickThemeFile } from '@/theme/share';
 import { installThemeFile } from '@/theme/store';
@@ -34,35 +39,49 @@ describe('exportBackup', () => {
 });
 
 describe('importBackup', () => {
+  const queryClient = {} as QueryClient;
+  const confirm = () => jest.mocked(confirmAction).mock.calls[0][2]();
+
   it('does nothing when the user cancels the picker', async () => {
     jest.mocked(pickBackupFile).mockResolvedValue(null);
-    await importBackup();
+    await importBackup(queryClient, []);
     expect(planRestore).not.toHaveBeenCalled();
     expect(showError).not.toHaveBeenCalled();
   });
 
   it('reports a picker failure', async () => {
     jest.mocked(pickBackupFile).mockRejectedValue(new Error('denied'));
-    await importBackup();
+    await importBackup(queryClient, []);
     expect(showError).toHaveBeenCalledWith(expect.any(String), 'denied');
   });
 
   it('reports a file that is not a backup without asking to restore', async () => {
     jest.mocked(pickBackupFile).mockResolvedValue('junk');
     jest.mocked(planRestore).mockReturnValue({ error: 'format' } as never);
-    await importBackup();
+    await importBackup(queryClient, []);
     expect(showError).toHaveBeenCalled();
     expect(confirmAction).not.toHaveBeenCalled();
   });
 
   it('applies the snapshot only after the user confirms', async () => {
     jest.mocked(pickBackupFile).mockResolvedValue('{}');
-    jest.mocked(planRestore).mockReturnValue({ snapshot: { marker: 'restored' } } as never);
-    await importBackup();
+    const snapshot = { prefs: prefsStore.getState() };
+    jest.mocked(planRestore).mockReturnValue({ snapshot } as never);
+    await importBackup(queryClient, []);
     expect(applySnapshot).not.toHaveBeenCalled();
-    jest.mocked(confirmAction).mock.calls[0][2]();
-    expect(applySnapshot).toHaveBeenCalledWith({ marker: 'restored' });
+    confirm();
+    expect(applySnapshot).toHaveBeenCalledWith(snapshot);
     expect(showToast).toHaveBeenCalled();
+    expect(resetHome).not.toHaveBeenCalled();
+  });
+
+  it('starts home over when the restored prefs filter it differently', async () => {
+    jest.mocked(pickBackupFile).mockResolvedValue('{}');
+    const prefs = { ...prefsStore.getState(), homeReplies: !prefsStore.getState().homeReplies };
+    jest.mocked(planRestore).mockReturnValue({ snapshot: { prefs } } as never);
+    await importBackup(queryClient, []);
+    confirm();
+    expect(resetHome).toHaveBeenCalledWith(queryClient, []);
   });
 });
 

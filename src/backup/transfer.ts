@@ -1,4 +1,10 @@
+import type { QueryClient } from '@tanstack/react-query';
+
+import { homeFiltersDiffer } from '@/api/ap/home-filters';
+import { resetHome } from '@/api/home-sources';
+import type { Session } from '@/auth/types';
 import { t } from '@/i18n';
+import { prefsStore } from '@/prefs/store';
 import { newThemeId } from '@/theme/store';
 import { confirmAction } from '@/utils/dialog';
 import { showError, showToast } from '@/utils/toast';
@@ -17,7 +23,7 @@ export async function exportBackup() {
   }
 }
 
-export async function importBackup() {
+export async function importBackup(queryClient: QueryClient, sessions: Session[]) {
   let text: string | null;
   try {
     text = await pickBackupFile();
@@ -31,7 +37,9 @@ export async function importBackup() {
     t('settings.backup.importConfirm'),
     t('settings.backup.import'),
     () => {
+      const homeChanged = homeFiltersDiffer(prefsStore.getState(), plan.snapshot.prefs);
       applySnapshot(plan.snapshot);
+      if (homeChanged) resetHome(queryClient, sessions);
       showToast(t('settings.backup.imported'));
     },
     { destructive: false },

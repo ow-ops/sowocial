@@ -24,6 +24,13 @@ export const markOverflowed = (queryKey: QueryKey) =>
 export const setPending = (queryKey: QueryKey, posts: Post[]) =>
   pendingStore.setState((s) => ({ pending: { ...s.pending, [hashKey(queryKey)]: posts.slice(0, PENDING_LIMIT) } }));
 
+export const dropPending = (queryKey: QueryKey) =>
+  pendingStore.setState((s) => {
+    const id = hashKey(queryKey);
+    const { [id]: _dropped, ...pending } = s.pending;
+    return { pending, overflowed: new Set([...s.overflowed].filter((o) => o !== id)) };
+  });
+
 export const usePending = (queryKey: QueryKey) => useStore(pendingStore, (s) => s.pending[hashKey(queryKey)] ?? EMPTY);
 
 export const usePendingOverflow = (queryKey: QueryKey) => useStore(pendingStore, (s) => s.overflowed.has(hashKey(queryKey)));

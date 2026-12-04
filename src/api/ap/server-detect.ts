@@ -16,6 +16,7 @@ export type ServerFeatures = {
   profileTabs: boolean;
   collections: boolean;
   excludeDirect: boolean;
+  homeFilters: boolean;
   notificationFallback: boolean;
   imageDescriptions: boolean;
   removableImages: boolean;
@@ -41,8 +42,9 @@ const atLeast = (version: string, major: number, minor: number) => {
 // GoToSocial and Mastodon before 4.3 report no API version.
 const apiVersion = (instance: LooseInstance) => Number(instance.apiVersions?.mastodon ?? 0);
 
-// Mastodon 4.6 is API version 10.
+// Mastodon 4.6 is API version 10, 5.0 is 12.
 const MASTODON_4_6 = 10;
+const MASTODON_5_0 = 12;
 // API version 9 added the Profile API, with image descriptions.
 const PROFILE_API = 9;
 
@@ -52,6 +54,7 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
   const gts = (minor: number) => gotosocial && atLeast(instance.version, 0, minor);
   const profileApi = apiVersion(instance) >= PROFILE_API;
   const mastodon46 = apiVersion(instance) >= MASTODON_4_6;
+  const mastodon50 = apiVersion(instance) >= MASTODON_5_0;
   const features: ServerFeatures = {
     software: gotosocial ? 'gotosocial' : 'other',
     // Mastodon 4.5 added quote posts.
@@ -68,6 +71,7 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
     profileTabs: mastodon46,
     collections: mastodon46,
     excludeDirect: mastodon46,
+    homeFilters: mastodon50,
     // Mastodon 4.6 sends a fallback text for notification types the app does not list as supported.
     notificationFallback: mastodon46,
     // GoToSocial 0.20 added avatar and header descriptions to update_credentials.

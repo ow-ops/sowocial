@@ -1,6 +1,6 @@
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import { useIsRestoring, type InfiniteData, type Query, type QueryClient } from '@tanstack/react-query';
-import { persistQueryClientRestore, type Persister } from '@tanstack/react-query-persist-client';
+import { useIsRestoring, type InfiniteData, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { persistQueryClientRestore, type PersistedClient, type Persister } from '@tanstack/react-query-persist-client';
 import Constants from 'expo-constants';
 import { createStore, useStore } from 'zustand';
 
@@ -118,6 +118,21 @@ export async function switchAccountCache(queryClient: QueryClient, account: stri
     current = next;
     switching.setState({ active: false });
   }
+}
+
+// Drops the matching queries other accounts saved, so a list saved under old settings is not restored when switching to them.
+export async function deleteFromOtherCaches(accounts: string[], drop: (queryKey: QueryKey) => boolean) {
+  const others = accounts.filter((a) => a !== persistedAccount && !deleted.has(a));
+  await Promise.allSettled(
+    others.map(async (account) => {
+      const key = `query-cache.${account}`;
+      const saved = await storage.getItem(key);
+      if (!saved) return;
+      const client = JSON.parse(saved) as PersistedClient;
+      client.clientState.queries = client.clientState.queries.filter((query) => !drop(query.queryKey));
+      await storage.setItem(key, JSON.stringify(client));
+    }),
+  );
 }
 
 // A mixed timeline holds its Bluesky account's posts but is filed under the fediverse one.

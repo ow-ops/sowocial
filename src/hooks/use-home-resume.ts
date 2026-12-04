@@ -42,6 +42,19 @@ export function useHomeResume(query: Query, listRef: RefObject<FlashListRef<Post
   });
 
   const [tried, setTried] = useState(false);
+  // A list that starts over, after its home filters change, resumes again from the saved position.
+  const [loaded, setLoaded] = useState(false);
+  const [restarted, setRestarted] = useState(false);
+  if (!!query.data !== loaded) {
+    setLoaded(!!query.data);
+    if (loaded) {
+      setStart(undefined);
+      setTried(false);
+      setReachedKey(null);
+      setRestarted(true);
+    }
+  }
+
   if (behind && !tried) {
     setTried(true);
     setResuming(true);
@@ -75,17 +88,18 @@ export function useHomeResume(query: Query, listRef: RefObject<FlashListRef<Post
   useEffect(() => {
     if (target === null || count <= target) return;
     const frame = requestAnimationFrame(() => {
-      // Someone who already scrolled is reading; the list stays where they took it.
-      if ((listRef.current?.getAbsoluteLastScrollOffset() ?? 0) <= 1) {
+      // Someone who already scrolled is reading; the list stays where they took it, unless it started over.
+      if (restarted || (listRef.current?.getAbsoluteLastScrollOffset() ?? 0) <= 1) {
         // On web the tabs float over the list, so the last post read lands below them.
         void listRef.current?.scrollToIndex({ index: target, animated: false, viewPosition: 0, viewOffset: -tabBarInset });
         setReachedKey(latest.current.items?.[target]?.key ?? null);
       }
       setTarget(null);
       setResuming(false);
+      setRestarted(false);
     });
     return () => cancelAnimationFrame(frame);
-  }, [target, count, listRef, tabBarInset]);
+  }, [target, count, listRef, tabBarInset, restarted]);
 
   const saveTop = useCallback(() => {
     const { items, marker, resuming } = latest.current;

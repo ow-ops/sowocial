@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient, type InfiniteData, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
 import { createStore, useStore } from 'zustand';
@@ -7,20 +7,22 @@ import { accountKey, findSession, onActiveAccount, useSession } from '@/auth/ses
 import type { Session } from '@/auth/types';
 import { useAppActive } from '@/hooks/use-app-active';
 import { isHomeSource, type HomeSource, type Protocol } from '@/model/post';
-import { usePref } from '@/prefs/store';
+import { setPref, usePref } from '@/prefs/store';
 import { readItem, writeItem } from '@/utils/kv';
 import { arrangeTimeline } from '@/utils/timeline';
 import { HOME_ACCOUNTS_KEY, HOME_SOURCE_KEY } from '@/utils/kv-keys';
 
 import { fetchTimelinePage } from './ap/backend';
+import type { HomeFilterPref } from './ap/home-filters';
 import { getBackend } from './backend';
 import { capabilitiesFor } from './backend/capabilities';
 import { getMasto, stampAccount } from './clients';
 import { mergeMixedNewest } from './gaps';
-import { keys } from './keys';
+import { accountOf, keys } from './keys';
 import { loadMixedPage, selectMixed, type MixedPage, type MixedParam } from './mixed';
 import { byPage, MAX_PAGES } from './pagination';
-import { useCacheRestoring } from './persist';
+import { dropPending } from './pending';
+import { deleteFromOtherCaches, useCacheRestoring } from './persist';
 import { useSourcePolling } from './polling';
 import { catchUp, gapSource, refreshOrThrow, type LiveSource, type MinIdPage, type TimelineSource } from './timeline-source';
 
@@ -88,7 +90,7 @@ async function fetchHome(key: string, cursor: string | undefined) {
 
 export const accountHomeSource = (session: Session): TimelineSource => {
   const key = accountKey(session);
-  const page: MinIdPage = async (params) => stampAccount(await fetchTimelinePage(getMasto(key).v1.timelines, 'home', params), key);
+  const page: MinIdPage = async (params) => stampAccount(await fetchTimelinePage(getMasto(key), 'home', params), key);
   return gapSource(keys.accountHome(key), session.protocol === 'ap' ? page : null);
 };
 
@@ -141,7 +143,7 @@ export function useMixedTimeline(ap: Session, bsky: Session) {
 // so when its page does not reach the cached top the first page is replaced.
 function mixedSource(apKey: string, bskyKey: string): LiveSource {
   const queryKey = keys.mixedTimeline(apKey, bskyKey);
-  const page: MinIdPage = async (params) => stampAccount(await fetchTimelinePage(getMasto(apKey).v1.timelines, 'home', params), apKey);
+  const page: MinIdPage = async (params) => stampAccount(await fetchTimelinePage(getMasto(apKey), 'home', params), apKey);
   return {
     queryKey,
     since: page,
@@ -171,4 +173,24 @@ export function useMixedSource(apKey: string, bskyKey: string) {
   const source = mixedSource(apKey, bskyKey);
   useSourcePolling(source, useIsFocused());
   return source;
+}
+
+// The filters are a fediverse setting. A mixed timeline is filed under its fediverse account, so it matches too.
+const fediverseHome = (sessions: Session[]) => (queryKey: QueryKey) =>
+  queryKey[1] === 'timeline' &&
+  ['home', 'home-of', 'mixed'].includes(queryKey[2] as string) &&
+  sessions.some((s) => s.protocol === 'ap' && accountKey(s) === accountOf(queryKey));
+
+// The server leaves filtered posts out of every page, so home lists loaded under the old filters start over.
+export function resetHome(queryClient: QueryClient, sessions: Session[]) {
+  const isHome = fediverseHome(sessions);
+  const predicate = ({ queryKey }: Query) => isHome(queryKey);
+  queryClient.getQueryCache().findAll({ predicate }).forEach((query) => dropPending(query.queryKey));
+  void queryClient.resetQueries({ predicate });
+  void deleteFromOtherCaches(sessions.map(accountKey), isHome);
+}
+
+export function setHomeFilter(queryClient: QueryClient, sessions: Session[], pref: HomeFilterPref, value: boolean) {
+  setPref(pref, value);
+  resetHome(queryClient, sessions);
 }
