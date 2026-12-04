@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useCapabilities } from '@/api/backend';
 import { useHomeSources } from '@/api/home-sources';
+import { useWrapstodonYear } from '@/api/ap/annual-report';
 import { useInteractionRequestCount } from '@/api/ap/interaction-requests';
 import { useFollowRequestCount } from '@/api/ap/profile-extras';
 import { useServerFeature } from '@/api/ap/server';
@@ -51,6 +52,7 @@ function FediverseMore() {
   const interactionRequests = useInteractionRequestCount();
   const sentRequests = useServerFeature('sentFollowRequests');
   const directory = useServerFeature('directory');
+  const wrapstodon = useWrapstodonYear();
   const { accounts } = useHomeSources();
   return (
     <SettingsScreen title={t('common.nav.more')}>
@@ -59,6 +61,7 @@ function FediverseMore() {
         {trends === true && <Row title={t('common.nav.trending')} chevron href="/trending" />}
         {trends === false && <Row title={t('common.nav.trending')} detail={t('common.unavailable')} />}
         {directory && <Row title={t('timeline.directory.title')} chevron href="/directory" />}
+        {wrapstodon && <Row title={t('timeline.wrapstodon.title', { year: wrapstodon })} chevron href="/wrapstodon" />}
       </Section>
       <Section title={t('timeline.search.saved')}>
         <Row

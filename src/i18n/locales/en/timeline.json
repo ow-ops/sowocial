@@ -248,5 +248,41 @@
     "followDone_other": "{{count}} accounts followed",
     "failedSome_one": "Couldn't follow {{count}} account",
     "failedSome_other": "Couldn't follow {{count}} accounts"
+  },
+  "wrapstodon": {
+    "title": "Wrapstodon {{year}}",
+    "build": "Build my Wrapstodon",
+    "building": "Building your Wrapstodon",
+    "ineligible": "There is no Wrapstodon for your account this year.",
+    "archetypes": {
+      "lurker": {
+        "name": "The Stoic",
+        "description": "We know you were out there, somewhere, enjoying Mastodon in your own quiet way."
+      },
+      "booster": {
+        "name": "The Archer",
+        "description": "You stayed on the hunt for posts to boost, amplifying other creators with perfect aim."
+      },
+      "pollster": {
+        "name": "The Wonderer",
+        "description": "You created more polls than other post types, cultivating curiosity on Mastodon."
+      },
+      "replier": {
+        "name": "The Butterfly",
+        "description": "You frequently replied to other people’s posts, pollinating Mastodon with new discussions."
+      },
+      "oracle": {
+        "name": "The Oracle",
+        "description": "You created new posts more than replies, keeping Mastodon fresh and future-facing."
+      }
+    },
+    "posts_one": "new post",
+    "posts_other": "new posts",
+    "followers_one": "new follower",
+    "followers_other": "new followers",
+    "hashtag": "Most used hashtag",
+    "hashtagCount_one": "Used in one post",
+    "hashtagCount_other": "Used in {{count}} posts",
+    "post": "Most popular post"
   }
 }

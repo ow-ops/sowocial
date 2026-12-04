@@ -14,6 +14,7 @@ export const CAPABILITY_SCREENS = {
   scheduled: (c) => c.scheduled,
   'instance/[domain]': (c) => c.localTimeline,
   'moderation/index': (c) => c.serverInfo,
+  wrapstodon: (c) => c.serverInfo,
   'moderation/[id]': (c) => c.serverInfo,
   'status-history/[id]': (c) => c.edit,
   'settings/filters/index': (c) => c.filters,

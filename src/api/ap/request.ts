@@ -18,5 +18,7 @@ export async function requestJson<T>(url: string, { method = 'GET', token, body 
     const reason = reply && typeof reply === 'object' && 'error' in reply && typeof reply.error === 'string' ? reply.error : '';
     throw new MastoHttpError({ statusCode: res.status, message: reason || t('common.requestFailed', { status: res.status }) });
   }
+  // A reply that only accepts the request has no body.
+  if (res.status === 202 || res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }

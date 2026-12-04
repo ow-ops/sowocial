@@ -23,6 +23,7 @@ export type ServerFeatures = {
   notificationFallback: boolean;
   imageDescriptions: boolean;
   removableImages: boolean;
+  annualReports: boolean;
   reactions?: ReactionApi;
 };
 
@@ -34,6 +35,7 @@ type LooseInstance = {
   apiVersions?: { mastodon?: string };
   pleroma?: { metadata?: { features?: string[] } };
   fedibirdCapabilities?: string[];
+  wrapstodon?: string | number | null;
 };
 
 const atLeast = (version: string, major: number, minor: number) => {
@@ -86,10 +88,18 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
     // GoToSocial 0.16 and Mastodon 4.2 can delete the avatar and header. Forks report Mastodon-like versions,
     // so Mastodon counts once it reports an API version (4.3), which leaves out 4.2.
     removableImages: gotosocial ? gts(16) : apiVersion(instance) > 0,
+    // Mastodon 4.6 generates annual reports (Wrapstodon) on request.
+    annualReports: mastodon46,
   };
   if (instance.pleroma?.metadata?.features?.includes('pleroma_emoji_reactions')) return { ...features, reactions: 'pleroma' };
   if (instance.fedibirdCapabilities?.includes('emoji_reaction')) return { ...features, reactions: 'fedibird' };
   return features;
+}
+
+// The year of the annual report the server offers, while that year is this one. Mastodon sends the year as a number
+// though its API documents a string.
+export function wrapstodonYear(instance: Pick<LooseInstance, 'wrapstodon'>, now = new Date()) {
+  return Number(instance.wrapstodon) === now.getFullYear() ? now.getFullYear() : undefined;
 }
 
 export const featuresOf = (server: ServerInfo) => detectServer(server.instance ?? server.legacy);
@@ -104,22 +114,33 @@ export function imageUploads(server: ServerInfo) {
   };
 }
 
+const fetchServer = (masto: Masto) =>
+  masto.v2.instance.fetch().then(
+    (instance): ServerInfo => ({ instance }),
+    async (error: unknown): Promise<ServerInfo> => {
+      if (!isUnsupported(error)) throw error;
+      return { legacy: await masto.v1.instance.fetch() };
+    },
+  );
+
 const servers = new WeakMap<Masto, Promise<ServerInfo>>();
 
-// One lookup per client, shared by the hooks and the backend. A failed lookup is tried again next time.
+// One lookup per client for calls made outside React; refreshServer replaces it when the hooks look again. A failed
+// lookup is tried again next time.
 export function loadServer(masto: Masto) {
   let server = servers.get(masto);
   if (!server) {
-    server = masto.v2.instance.fetch().then(
-      (instance): ServerInfo => ({ instance }),
-      async (error: unknown): Promise<ServerInfo> => {
-        if (!isUnsupported(error)) throw error;
-        return { legacy: await masto.v1.instance.fetch() };
-      },
-    );
+    server = fetchServer(masto);
     server.catch(() => servers.delete(masto));
     servers.set(masto, server);
   }
+  return server;
+}
+
+// Looks the server up again, for when it may have upgraded. A failed lookup keeps what was known.
+export async function refreshServer(masto: Masto) {
+  const server = await fetchServer(masto);
+  servers.set(masto, Promise.resolve(server));
   return server;
 }
 

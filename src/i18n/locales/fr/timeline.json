@@ -248,5 +248,41 @@
     "followDone_other": "{{count}} comptes suivis",
     "failedSome_one": "Impossible de suivre {{count}} compte",
     "failedSome_other": "Impossible de suivre {{count}} comptes"
+  },
+  "wrapstodon": {
+    "title": "Wrapstodon {{year}}",
+    "build": "Générer mon Wrapstodon",
+    "building": "Génération de votre Wrapstodon",
+    "ineligible": "Pas de Wrapstodon pour votre compte cette année.",
+    "archetypes": {
+      "lurker": {
+        "name": "Stoïque",
+        "description": "Nous savons que vous avez été là, quelque part, profitant discrètement de Mastodon à votre manière."
+      },
+      "booster": {
+        "name": "Archer, archère",
+        "description": "Vous avez été à l’affût des messages à partager, ciblant avec perfection les créatrices et créateurs à amplifier."
+      },
+      "pollster": {
+        "name": "Curieux, curieuse",
+        "description": "Vous avez publié plus de sondages que n’importe quel autre type de message, cultivant la curiosité sur Mastodon."
+      },
+      "replier": {
+        "name": "Papillon",
+        "description": "Vous avez fréquemment répliqué aux messages des autres, pollinisant Mastodon de nouvelles discussions."
+      },
+      "oracle": {
+        "name": "Oracle",
+        "description": "Vous avez publié plus de nouveaux messages que de réponses, contribuant à garder Mastodon frais et tourné vers l’avenir."
+      }
+    },
+    "posts_one": "nouvelle publication",
+    "posts_other": "nouvelles publications",
+    "followers_one": "nouvel abonné",
+    "followers_other": "nouveaux abonnés",
+    "hashtag": "Hashtag le plus utilisé",
+    "hashtagCount_one": "Utilisé dans une publication",
+    "hashtagCount_other": "Utilisé dans {{count}} publications",
+    "post": "Publication la plus populaire"
   }
 }

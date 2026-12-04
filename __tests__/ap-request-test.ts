@@ -28,6 +28,13 @@ describe('requestJson', () => {
     });
   });
 
+  it('reads no body from a reply that only accepts the request', async () => {
+    for (const status of [202, 204]) {
+      jest.mocked(fetch).mockResolvedValue({ ok: true, status, json: async () => Promise.reject(new Error('empty')) } as never);
+      await expect(requestJson('https://g.test/x', { method: 'POST' })).resolves.toBeUndefined();
+    }
+  });
+
   it('fails with the server’s message, or the status when it gives none', async () => {
     reply(422, { error: 'Bad rule' });
     await expect(requestJson('https://g.test/x')).rejects.toMatchObject({ statusCode: 422, message: 'Bad rule' });

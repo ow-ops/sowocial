@@ -10,7 +10,7 @@ jest.mock('masto', () => ({
 
 import { MastoHttpError } from 'masto';
 
-import { detectServer, imageUploads, loadServer, serverFeatures, type ServerInfo } from '@/api/ap/server-detect';
+import { detectServer, imageUploads, loadServer, refreshServer, serverFeatures, wrapstodonYear, type ServerInfo } from '@/api/ap/server-detect';
 import type { Masto } from '@/api/clients';
 
 const client = (v2: jest.Mock, v1 = jest.fn()) => ({ v2: { instance: { fetch: v2 } }, v1: { instance: { fetch: v1 } } }) as unknown as Masto;
@@ -31,6 +31,21 @@ describe('detectServer from the Mastodon API version', () => {
     expect(detectServer({ version: '4.6.0', apiVersions: { mastodon: '10' } }).homeFilters).toBe(false);
     expect(detectServer({ version: '5.0.0', apiVersions: { mastodon: '12' } }).homeFilters).toBe(true);
     expect(detectServer({ version: '0.23.0' }).homeFilters).toBe(false);
+  });
+
+  it('generates annual reports from version 10', () => {
+    expect(detectServer({ version: '4.5.0', apiVersions: { mastodon: '9' } }).annualReports).toBe(false);
+    expect(detectServer({ version: '4.6.0', apiVersions: { mastodon: '10' } }).annualReports).toBe(true);
+    expect(detectServer({ version: '0.23.0' }).annualReports).toBe(false);
+  });
+
+  it('offers the annual report only while its year is this one', () => {
+    const december = new Date('2026-12-12T12:00:00Z');
+    expect(wrapstodonYear({ wrapstodon: 2026 }, december)).toBe(2026);
+    expect(wrapstodonYear({ wrapstodon: '2026' }, december)).toBe(2026);
+    expect(wrapstodonYear({ wrapstodon: 2025 }, december)).toBeUndefined();
+    expect(wrapstodonYear({ wrapstodon: null }, december)).toBeUndefined();
+    expect(wrapstodonYear({}, december)).toBeUndefined();
   });
 
   it('signs up through OAuth from version 12', () => {
@@ -78,6 +93,22 @@ describe('loadServer', () => {
     expect((await serverFeatures(masto))?.reactions).toBe('pleroma');
     expect(v2).toHaveBeenCalledTimes(1);
     expect(v1).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers with what a refresh found once the server upgrades', async () => {
+    const fetch = jest.fn().mockResolvedValueOnce({ version: '4.5.0', apiVersions: { mastodon: '7' } }).mockResolvedValue({ version: '4.6.0', apiVersions: { mastodon: '10' } });
+    const masto = client(fetch);
+    expect((await serverFeatures(masto))?.annualReports).toBe(false);
+    await refreshServer(masto);
+    expect((await serverFeatures(masto))?.annualReports).toBe(true);
+  });
+
+  it('keeps what it knew when a refresh fails', async () => {
+    const fetch = jest.fn().mockResolvedValueOnce({ version: '4.6.0', apiVersions: { mastodon: '10' } }).mockRejectedValue(new Error('offline'));
+    const masto = client(fetch);
+    await loadServer(masto);
+    await expect(refreshServer(masto)).rejects.toThrow('offline');
+    expect((await serverFeatures(masto))?.annualReports).toBe(true);
   });
 });
 

@@ -45,6 +45,7 @@ describe('app screens', () => {
       'scheduled',
       'instance/[domain]',
       'moderation/index',
+      'wrapstodon',
       'moderation/[id]',
       'status-history/[id]',
       'settings/filters/index',
