@@ -112,16 +112,42 @@ function InteractionPicker({ choice }: { choice: InteractionChoice }) {
   );
 }
 
-export function LanguagePicker({ value, onChange }: { value: string; onChange: (code: string) => void }) {
+// With `noneLabel`, no language is a choice too.
+export function LanguagePicker(
+  props:
+    | { value: string; onChange: (code: string) => void }
+    | { value: string | undefined; onChange: (code: string | undefined) => void; noneLabel: string },
+) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const languages = useMemo(() => (LANGUAGES.includes(value) ? LANGUAGES : [value, ...LANGUAGES]), [value]);
+  const { value } = props;
+  const noneLabel = 'noneLabel' in props ? props.noneLabel : undefined;
+  const languages = useMemo(() => (!value || LANGUAGES.includes(value) ? LANGUAGES : [value, ...LANGUAGES]), [value]);
+  const choose = (pick: () => void) => () => {
+    pick();
+    setOpen(false);
+  };
   return (
     <>
-      <Row title={t('compose.extras.language', { name: languageName(value) })} chevron selected={open} onPress={() => setOpen((v) => !v)} />
+      <Row
+        title={t('compose.extras.language', { name: value ? languageName(value) : noneLabel })}
+        chevron
+        selected={open}
+        onPress={() => setOpen((v) => !v)}
+      />
       {open && (
         <ScrollView nestedScrollEnabled style={styles.languages}>
           <View style={styles.wrap} accessibilityRole="radiogroup">
+            {'noneLabel' in props && (
+              <Button
+                label={props.noneLabel}
+                size="small"
+                variant="outline"
+                role="radio"
+                selected={!value}
+                onPress={choose(() => props.onChange(undefined))}
+              />
+            )}
             {languages.map((code) => (
               <Button
                 key={code}
@@ -130,10 +156,7 @@ export function LanguagePicker({ value, onChange }: { value: string; onChange: (
                 variant="outline"
                 role="radio"
                 selected={value === code}
-                onPress={() => {
-                  onChange(code);
-                  setOpen(false);
-                }}
+                onPress={choose(() => props.onChange(code))}
               />
             ))}
           </View>

@@ -43,9 +43,10 @@ export const apFeaturingStarterPacks = async (masto: Masto, actor: string) =>
 export const apCreateStarterPack = async (masto: Masto, { name, description, tag, language }: StarterPackInput) =>
   (await masto.v1.collections.create({ name, description, tagName: tag, language, discoverable: true, sensitive: false })).collection.id;
 
-// An empty description clears it; an empty tag name would be refused as a new tag, where null clears it.
+// An empty description clears it; an empty tag name would be refused as a new tag, where null clears it, as it
+// does the language.
 export async function apUpdateStarterPack(masto: Masto, id: string, { name, description, tag, language }: StarterPackInput) {
-  await masto.v1.collections.$select(id).update({ name, description: description ?? '', tagName: tag ?? null, language });
+  await masto.v1.collections.$select(id).update({ name, description: description ?? '', tagName: tag ?? null, language: language ?? null });
 }
 
 const itemOf = (pack: StarterPack, accountId: string) => pack.members?.find((m) => m.account.id === accountId)?.item;

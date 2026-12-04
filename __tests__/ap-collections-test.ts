@@ -92,9 +92,11 @@ describe('changing a collection', () => {
     expect(item.revoke).toHaveBeenCalled();
   });
 
-  it('clears the description and tag left empty', async () => {
+  it('clears the description, tag and language left empty', async () => {
     const { masto, update } = client();
     await apUpdateStarterPack(masto, 'c1', { name: 'Rust', language: 'en' });
     expect(update).toHaveBeenCalledWith({ name: 'Rust', description: '', tagName: null, language: 'en' });
+    await apUpdateStarterPack(masto, 'c1', { name: 'Rust' });
+    expect(update).toHaveBeenLastCalledWith({ name: 'Rust', description: '', tagName: null, language: null });
   });
 });

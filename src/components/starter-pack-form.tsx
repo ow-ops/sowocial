@@ -32,7 +32,8 @@ export function StarterPackForm({
   const [name, setName] = useState(initial?.name ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [tag, setTag] = useState(initial?.tag ?? '');
-  const initialLanguage = initial?.language ?? deviceLanguage();
+  // A new collection starts in the device's language; one saved without a language keeps none until one is picked.
+  const initialLanguage = initial ? initial.language : deviceLanguage();
   const [language, setLanguage] = useState(initialLanguage);
   const left = graphemeLimit ? graphemesLeft : charactersLeft;
   const nameLeft = left(name, limits.name);
@@ -86,7 +87,7 @@ export function StarterPackForm({
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <LanguagePicker value={language} onChange={setLanguage} />
+          <LanguagePicker value={language} onChange={setLanguage} noneLabel={t('profile.collections.noLanguage')} />
         </Section>
       )}
       <Button label={submitLabel} loading={loading} disabled={!valid} onPress={() => onSubmit(input)} />

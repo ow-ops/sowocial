@@ -413,6 +413,7 @@
     "descriptionPlaceholder": "What is this collection for?",
     "topicSection": "Topic",
     "tagPlaceholder": "Hashtag",
+    "noLanguage": "None",
     "createFailed": "Could not create the collection",
     "edit": "Edit collection",
     "updateFailed": "Could not update the collection",

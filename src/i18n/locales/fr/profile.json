@@ -413,6 +413,7 @@
     "descriptionPlaceholder": "À quoi sert cette collection ?",
     "topicSection": "Sujet",
     "tagPlaceholder": "Hashtag",
+    "noLanguage": "Aucune",
     "createFailed": "Impossible de créer la collection",
     "edit": "Modifier la collection",
     "updateFailed": "Impossible de modifier la collection",
