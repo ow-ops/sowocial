@@ -1,7 +1,7 @@
-import type { AppBskyDraftDefs } from '@atproto/api';
+import type { Agent, AppBskyDraftDefs } from '@atproto/api';
 
 import { OPEN_INTERACTIONS } from '@/api/backend/draft';
-import { fromBskyDraft, toBskyDraft } from '@/api/bsky/drafts';
+import { bskySaveDraft, fromBskyDraft, toBskyDraft } from '@/api/bsky/drafts';
 import type { Post } from '@/model/post';
 import type { SavedDraft } from '@/utils/drafts';
 
@@ -78,5 +78,26 @@ describe('Bluesky server drafts', () => {
       },
     ];
     expect(drafts.map((d) => fromBskyDraft(view(d)).loadable)).toEqual([false, false, false, false, false]);
+  });
+});
+
+describe('saving a Bluesky server draft', () => {
+  const createDraft = jest.fn(async () => ({ data: { id: 'new' } }));
+  const updateDraft = jest.fn(async () => ({}));
+  const agent = { app: { bsky: { draft: { createDraft, updateDraft } } } } as unknown as Agent;
+  beforeEach(() => jest.clearAllMocks());
+
+  it('writes nothing for a draft the server cannot hold', async () => {
+    expect(await bskySaveDraft(agent, saved({ replyTo: 'x' }), undefined, OPEN_INTERACTIONS, 'old')).toBeNull();
+    expect(createDraft).not.toHaveBeenCalled();
+    expect(updateDraft).not.toHaveBeenCalled();
+  });
+
+  it('creates a draft without an id and updates one with an id', async () => {
+    expect((await bskySaveDraft(agent, saved(), undefined, OPEN_INTERACTIONS, undefined))?.draft.serverId).toBe('new');
+    expect(updateDraft).not.toHaveBeenCalled();
+    expect((await bskySaveDraft(agent, saved(), undefined, OPEN_INTERACTIONS, 'old'))?.draft.serverId).toBe('old');
+    expect(createDraft).toHaveBeenCalledTimes(1);
+    expect(updateDraft).toHaveBeenCalledWith({ draft: { id: 'old', draft: expect.objectContaining({ posts: [{ text: 'first' }, { text: 'second' }] }) } });
   });
 });
