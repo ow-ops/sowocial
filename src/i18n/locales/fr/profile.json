@@ -108,8 +108,8 @@
     "showMediaDetail": "Afficher vos publications avec médias dans un onglet à part.",
     "mediaReplies": "Médias des réponses",
     "mediaRepliesDetail": "Inclure les réponses dans l’onglet Médias.",
-    "showFeatured": "Onglet En vedette",
-    "showFeaturedDetail": "Afficher vos hashtags et comptes en vedette."
+    "showFeatured": "Onglet Mis en avant",
+    "showFeaturedDetail": "Afficher vos hashtags et comptes mis en avant."
   },
   "follows": {
     "followers": "Abonnés",

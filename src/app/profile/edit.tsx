@@ -1,7 +1,6 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack } from 'expo-router';
-import type { mastodon } from 'masto';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
@@ -66,9 +65,8 @@ function EditForm({ account }: { account: EditableProfile }) {
   const [locked, setLocked] = useState(account.locked);
   const [bot, setBot] = useState(account.bot);
   const [fields, setFields] = useState(account.fields);
-  // Servers before Mastodon 4.6 report only some of these limits.
-  const limits = useInstance().data?.configuration?.accounts as Partial<mastodon.v2.InstanceAccountsConfiguration> | undefined;
-  const maxFields = Math.max(limits?.maxProfileFields ?? DEFAULT_MAX_FIELDS, fields.length);
+  const accountsConfig = useInstance().data?.configuration?.accounts as { maxProfileFields?: number } | undefined;
+  const maxFields = Math.max(accountsConfig?.maxProfileFields ?? DEFAULT_MAX_FIELDS, fields.length);
   const [avatarUri, setAvatarUri] = useState<string>();
   const [headerUri, setHeaderUri] = useState<string>();
   const [avatarAlt, setAvatarAlt] = useState(account.avatarAlt);
@@ -117,7 +115,6 @@ function EditForm({ account }: { account: EditableProfile }) {
         <TextField
           value={displayName}
           onChangeText={setDisplayName}
-          maxLength={limits?.maxDisplayNameLength}
           accessibilityLabel={t('profile.editProfile.displayName')}
         />
       </Section>
@@ -126,7 +123,6 @@ function EditForm({ account }: { account: EditableProfile }) {
         <TextField
           value={note}
           onChangeText={setNote}
-          maxLength={limits?.maxNoteLength}
           accessibilityLabel={t('profile.editProfile.bio')}
           multiline
           style={styles.note}
@@ -138,14 +134,12 @@ function EditForm({ account }: { account: EditableProfile }) {
           <TextField
             value={avatarAlt}
             onChangeText={setAvatarAlt}
-            maxLength={limits?.maxAvatarDescriptionLength}
             placeholder={t('profile.editProfile.avatarAlt')}
             accessibilityLabel={t('profile.editProfile.avatarAlt')}
           />
           <TextField
             value={headerAlt}
             onChangeText={setHeaderAlt}
-            maxLength={limits?.maxHeaderDescriptionLength}
             placeholder={t('profile.editProfile.headerAlt')}
             accessibilityLabel={t('profile.editProfile.headerAlt')}
           />
@@ -154,13 +148,7 @@ function EditForm({ account }: { account: EditableProfile }) {
 
       {profileFields && (
         <Section title={t('profile.editProfile.fields')}>
-          <ProfileFieldsEditor
-            fields={fields}
-            max={maxFields}
-            nameLimit={limits?.profileFieldNameLimit}
-            valueLimit={limits?.profileFieldValueLimit}
-            onChange={setFields}
-          />
+          <ProfileFieldsEditor fields={fields} max={maxFields} onChange={setFields} />
         </Section>
       )}
 

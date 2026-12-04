@@ -1,6 +1,17 @@
 jest.mock('@/auth/session', () => ({}));
 jest.mock('@/api/backend', () => ({}));
 jest.mock('@/api/clients', () => ({}));
+jest.mock('masto', () => ({
+  MastoHttpError: class extends Error {
+    statusCode: number;
+    constructor({ statusCode, message }: { statusCode: number; message: string }) {
+      super(message);
+      this.statusCode = statusCode;
+    }
+  },
+}));
+
+import { MastoHttpError } from 'masto';
 
 import { hasApiVersion, MASTODON_4_6, serverHasApiVersion } from '@/api/ap/instance';
 import type { Masto } from '@/api/clients';
@@ -29,9 +40,17 @@ describe('serverHasApiVersion', () => {
   });
 
   it('answers unsupported when the lookup fails, and tries again later', async () => {
-    const fetch = jest.fn().mockRejectedValueOnce(new Error('404')).mockResolvedValue({ apiVersions: { mastodon: 10 } });
+    const fetch = jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ apiVersions: { mastodon: 10 } });
     const masto = client(fetch);
     expect(await serverHasApiVersion(masto, MASTODON_4_6)).toBe(false);
     expect(await serverHasApiVersion(masto, MASTODON_4_6)).toBe(true);
+  });
+
+  it('does not ask again when the server has no v2 instance endpoint', async () => {
+    const fetch = jest.fn().mockRejectedValue(new MastoHttpError({ statusCode: 404, message: 'Not found' } as never));
+    const masto = client(fetch);
+    expect(await serverHasApiVersion(masto, MASTODON_4_6)).toBe(false);
+    expect(await serverHasApiVersion(masto, MASTODON_4_6)).toBe(false);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

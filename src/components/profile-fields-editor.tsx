@@ -12,12 +12,10 @@ export type ProfileField = { name: string; value: string };
 type Props = {
   fields: ProfileField[];
   max: number;
-  nameLimit?: number;
-  valueLimit?: number;
   onChange: (fields: ProfileField[]) => void;
 };
 
-export function ProfileFieldsEditor({ fields, max, nameLimit, valueLimit, onChange }: Props) {
+export function ProfileFieldsEditor({ fields, max, onChange }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
   const update = (index: number, patch: Partial<ProfileField>) =>
@@ -41,7 +39,6 @@ export function ProfileFieldsEditor({ fields, max, nameLimit, valueLimit, onChan
             <TextInput
               value={field.name}
               onChangeText={(name) => update(i, { name })}
-              maxLength={nameLimit}
               placeholder={t('profile.editProfile.fieldLabel')}
               placeholderTextColor={theme.muted}
               selectionColor={theme.primary}
@@ -52,7 +49,6 @@ export function ProfileFieldsEditor({ fields, max, nameLimit, valueLimit, onChan
             <TextInput
               value={field.value}
               onChangeText={(value) => update(i, { value })}
-              maxLength={valueLimit}
               placeholder={t('profile.editProfile.fieldContent')}
               placeholderTextColor={theme.muted}
               selectionColor={theme.primary}

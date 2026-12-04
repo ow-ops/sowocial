@@ -40,7 +40,8 @@ export function AccountProfile({ id, underTabs = false }: { id: string; underTab
     { value: 'replies', label: t('profile.tabs.replies') },
     ...(showMedia ? [{ value: 'media' as const, label: t('profile.tabs.media') }] : []),
   ];
-  const [tab, setTab] = useState<ProfileTab>('posts');
+  const [picked, setTab] = useState<ProfileTab>('posts');
+  const tab = picked === 'media' && !showMedia ? 'posts' : picked;
   const [hideBoosts, setHideBoosts] = useState(false);
   const scope = useAccountScope();
   const pinned = useAccountPinned(id, tab === 'posts');
