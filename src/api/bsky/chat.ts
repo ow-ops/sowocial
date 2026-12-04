@@ -241,9 +241,10 @@ export function useBskyGroupMembership(convoId: string) {
         member ? agent.chat.bsky.group.addMembers(input) : agent.chat.bsky.group.removeMembers(input);
       return (await call(request)).data.convo;
     },
+    // Stays pending until the members are refetched, so a row doesn't flip back to Add in between.
     onSuccess: (view) => {
       updated(view);
-      queryClient.invalidateQueries({ queryKey: keys.bskyConvoMembers(account, convoId) });
+      return queryClient.invalidateQueries({ queryKey: keys.bskyConvoMembers(account, convoId) });
     },
   });
 }
