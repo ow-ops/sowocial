@@ -106,7 +106,10 @@ export async function syncPush(masto: mastodon.rest.Client, account: PushAccount
   const instance = tokenHash(account.token);
   const saved = savedEndpoint(instance);
   const distributor = activeDistributor();
-  if (await lacksPendingAlerts(masto, account.token)) {
+  // GoToSocial 0.20 sends pending interaction alerts, which subscriptions made before the app asked for them lack.
+  const pendingAlerts = !!(await serverFeatures(masto))?.interactionPolicies;
+  const current = pendingAlerts || !saved ? await masto.v1.push.subscription.fetch().catch(() => null) : null;
+  if (pendingAlerts && current && isOurSubscription(current.endpoint, account.token) && !hasPendingAlerts(current)) {
     await enablePush(masto, account);
     return;
   }
@@ -122,15 +125,10 @@ export async function syncPush(masto: mastodon.rest.Client, account: PushAccount
     await enablePush(masto, account);
     return;
   }
-  const current = await masto.v1.push.subscription.fetch().catch(() => null);
   if (current?.endpoint.startsWith(PUSH_RELAY_URL) && current.endpoint !== (await relayEndpoint())) {
     await enablePush(masto, account);
   }
 }
 
-// GoToSocial subscriptions made before the pending alerts were asked for. masto reads `pending.reply` back as `pendingReply`.
-async function lacksPendingAlerts(masto: mastodon.rest.Client, token: string) {
-  if ((await serverFeatures(masto))?.software !== 'gotosocial') return false;
-  const current = await masto.v1.push.subscription.fetch().catch(() => null);
-  return !!current && isOurSubscription(current.endpoint, token) && !(current.alerts as { pendingReply?: boolean }).pendingReply;
-}
+// masto reads `pending.reply` back as `pendingReply`.
+const hasPendingAlerts = (subscription: mastodon.v1.WebPushSubscription) => !!(subscription.alerts as { pendingReply?: boolean }).pendingReply;

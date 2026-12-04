@@ -186,4 +186,21 @@ describe('GoToSocial push', () => {
     await syncPush(gtsClient, account);
     expect(fetch).not.toHaveBeenCalled();
   });
+
+  it('reads the subscription once', async () => {
+    gts.v1.push.subscription.fetch.mockResolvedValue({ endpoint: relayDevice, alerts: { pendingReply: true } });
+    await syncPush(gtsClient, account);
+    expect(gts.v1.push.subscription.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not subscribe again on servers without pending alerts', async () => {
+    const older = {
+      v1: { push: { subscription: { create: jest.fn(), remove: jest.fn(), fetch: jest.fn() } } },
+      v2: { instance: { fetch: jest.fn().mockResolvedValue({ version: '0.19.1', configuration: { vapid: { publicKey: 'vapid' } } }) } },
+    };
+    older.v1.push.subscription.fetch.mockResolvedValue({ endpoint: relayDevice, alerts: { mention: true } });
+    await syncPush(older as never, account);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(older.v1.push.subscription.create).not.toHaveBeenCalled();
+  });
 });
