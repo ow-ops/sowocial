@@ -55,9 +55,14 @@ export function useUpdateDefaultPolicies() {
     // A refetch still running from an earlier save would bring back what this one replaces.
     onMutate: async (policies) => {
       await queryClient.cancelQueries({ queryKey: keys.interactionPolicies(account) });
+      const previous = queryClient.getQueryData<DefaultPolicies>(keys.interactionPolicies(account));
       queryClient.setQueryData(keys.interactionPolicies(account), policies);
+      return { previous };
     },
-    onError: (error) => toastFailure('settings.interactions.saveFailed', error),
+    onError: (error, _policies, context) => {
+      if (context?.previous) queryClient.setQueryData(keys.interactionPolicies(account), context.previous);
+      toastFailure('settings.interactions.saveFailed', error);
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: keys.interactionPolicies(account) }),
   });
 }

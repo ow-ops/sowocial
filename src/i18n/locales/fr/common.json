@@ -18,6 +18,7 @@
   "copy": "Copier",
   "back": "Retour",
   "loading": "Chargement…",
+  "saving": "Enregistrement…",
   "error": "Une erreur est survenue",
   "unknownError": "Erreur inconnue",
   "requestFailed": "Erreur {{status}}",

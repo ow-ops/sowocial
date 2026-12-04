@@ -18,6 +18,7 @@
   "copy": "Copy",
   "back": "Back",
   "loading": "Loading…",
+  "saving": "Saving…",
   "error": "Something went wrong",
   "unknownError": "Unknown error",
   "requestFailed": "Error {{status}}",
