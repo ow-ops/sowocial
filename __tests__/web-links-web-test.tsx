@@ -20,6 +20,7 @@ jest.mock('@/components/infinite-list', () => ({ useRefreshColors: () => ({}) })
 jest.mock('@/utils/haptics', () => ({ tapHaptic: jest.fn() }));
 jest.mock('@/hooks/use-open-url', () => ({ useOpenUrl: () => mockOpenUrl }));
 jest.mock('@/hooks/use-open-account', () => ({
+  ...jest.requireActual('@/hooks/use-open-account'),
   useOpenAccount: () => mockOpenAccount,
   useAccountHref: () => (id: string) => `/account/${id}`,
 }));

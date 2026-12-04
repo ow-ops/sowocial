@@ -10,9 +10,9 @@ import { keys } from './keys';
 import { handlesError } from './mutation-meta';
 
 export function useHasStarterPacks() {
-  const { protocol } = useCapabilities();
+  const { serverGated } = useCapabilities().starterPacks;
   const collections = useServerFeature('collections');
-  return protocol === 'bsky' || !!collections;
+  return !serverGated || !!collections;
 }
 
 export function useStarterPack(id: string) {
@@ -71,12 +71,10 @@ export function useFollowStarterPack(pack: StarterPack) {
 export function useFeaturingStarterPacks(actor: string) {
   const backend = useBackend();
   const account = useAccountScope();
-  const { revocable } = useCapabilities().starterPacks;
-  const available = useHasStarterPacks();
   return useQuery({
     queryKey: keys.featuringStarterPacks(account, actor),
     queryFn: () => backend.featuringStarterPacks(actor),
-    enabled: revocable && available,
+    enabled: useHasStarterPacks(),
   });
 }
 

@@ -269,13 +269,17 @@ export function useCredentialAccount() {
   });
 }
 
+export const credentialsQuery = (scope: string) => ({
+  queryKey: keys.credentials(scope),
+  queryFn: () => getMasto(scope).v1.accounts.verifyCredentials(),
+});
+
 export function usePostingDefaults() {
   const { editProfile } = useCapabilities();
   const ap = !!useApSession();
   const scope = useAccountScope();
   return useQuery({
-    queryKey: keys.credentials(scope),
-    queryFn: () => getMasto(scope).v1.accounts.verifyCredentials(),
+    ...credentialsQuery(scope),
     enabled: editProfile && ap,
     select: toPostingDefaults,
   }).data;

@@ -11,7 +11,7 @@ import { LengthCounter } from '@/components/length-counter';
 import { Section } from '@/components/settings';
 import { TextField } from '@/components/text-field';
 import { Radius, Spacing } from '@/constants/theme';
-import { charactersLeft, graphemesLeft } from '@/utils/graphemes';
+import { lengthLeft } from '@/utils/graphemes';
 
 // Saving is offered once something changed.
 export function StarterPackForm({
@@ -35,9 +35,8 @@ export function StarterPackForm({
   // A new collection starts in the device's language; one saved without a language keeps none until one is picked.
   const initialLanguage = initial ? initial.language : deviceLanguage();
   const [language, setLanguage] = useState(initialLanguage);
-  const left = graphemeLimit ? graphemesLeft : charactersLeft;
-  const nameLeft = left(name, limits.name);
-  const descriptionLeft = left(description, limits.description);
+  const nameLeft = lengthLeft(graphemeLimit, name, limits.name);
+  const descriptionLeft = lengthLeft(graphemeLimit, description, limits.description);
 
   const input: StarterPackInput = {
     name: name.trim(),

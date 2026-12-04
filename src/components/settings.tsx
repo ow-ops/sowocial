@@ -1,7 +1,8 @@
 import { router, Stack, type Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Children, createContext, Fragment, isValidElement, use, useState, type ReactElement, type ReactNode } from 'react';
-import { Platform, Pressable, RefreshControl, StyleSheet, Switch, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Switch, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { useRefreshColors } from '@/components/infinite-list';
@@ -193,7 +194,17 @@ export function Row({
   );
 }
 
-export function ToggleRow({ title, detail, value, onChange }: { title: string; detail?: string; value: boolean; onChange: (value: boolean) => void }) {
+type ToggleRowProps = {
+  title: string;
+  detail?: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
+  saving?: boolean;
+};
+
+export function ToggleRow({ title, detail, value, onChange, disabled, saving }: ToggleRowProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   return (
     <Row
@@ -201,8 +212,14 @@ export function ToggleRow({ title, detail, value, onChange }: { title: string; d
       detail={detail}
       role="switch"
       selected={value}
-      onPress={() => onChange(!value)}
-      trailing={<Switch value={value} onValueChange={onChange} trackColor={{ true: theme.primary }} accessibilityLabel={title} />}
+      onPress={disabled ? undefined : () => onChange(!value)}
+      trailing={
+        saving ? (
+          <ActivityIndicator color={theme.muted} accessibilityLabel={t('common.saving')} />
+        ) : (
+          <Switch value={value} disabled={disabled} onValueChange={onChange} trackColor={{ true: theme.primary }} accessibilityLabel={title} />
+        )
+      }
     />
   );
 }

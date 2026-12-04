@@ -4,6 +4,7 @@ import { useAccountScope } from '@/auth/session';
 import { t } from '@/i18n';
 import { showToast } from '@/utils/toast';
 
+import { credentialsQuery } from '../accounts';
 import { getMasto, type Masto } from '../clients';
 import { keys } from '../keys';
 import { handlesError, toastFailure } from '../mutation-meta';
@@ -26,10 +27,11 @@ export const actorUri = (jrd: WebFinger) =>
 // GoToSocial's account entity has no ActivityPub URI, so it comes from WebFinger.
 export function useActorUri() {
   const account = useAccountScope();
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: keys.actorUri(account),
     queryFn: async () => {
-      const { username, url } = await getMasto(account).v1.accounts.verifyCredentials();
+      const { username, url } = await queryClient.ensureQueryData(credentialsQuery(account));
       const { origin, host } = new URL(url);
       const jrd = await requestJson<WebFinger>(`${origin}/.well-known/webfinger?resource=${encodeURIComponent(`acct:${username}@${host}`)}`);
       return actorUri(jrd) ?? null;
@@ -38,13 +40,8 @@ export function useActorUri() {
   });
 }
 
-export function useAliases() {
-  const account = useAccountScope();
-  return useQuery({
-    queryKey: keys.accountAliases(account),
-    queryFn: async () => ((await getMasto(account).v1.accounts.verifyCredentials()) as AliasedAccount).source.alsoKnownAsUris ?? [],
-  });
-}
+export const useAliases = () =>
+  useQuery({ ...credentialsQuery(useAccountScope()), select: (credentials) => (credentials as AliasedAccount).source.alsoKnownAsUris ?? [] });
 
 export function useSetAliases() {
   const account = useAccountScope();
@@ -52,7 +49,8 @@ export function useSetAliases() {
   return useMutation({
     meta: handlesError,
     mutationFn: (uris: string[]) => setAliases(getMasto(account), uris),
-    onSuccess: (uris) => queryClient.setQueryData(keys.accountAliases(account), uris),
+    onSuccess: (uris) =>
+      queryClient.setQueryData<AliasedAccount>(keys.credentials(account), (old) => old && { ...old, source: { ...old.source, alsoKnownAsUris: uris } }),
     onError: (error) => toastFailure('settings.migration.aliasFailed', error),
   });
 }

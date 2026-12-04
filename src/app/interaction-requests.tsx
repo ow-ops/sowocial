@@ -38,7 +38,6 @@ function RequestList() {
   );
 }
 
-// Answers the requests loaded so far.
 function AnswerAll({ requests }: { requests: InteractionRequest[] }) {
   const { t } = useTranslation();
   const theme = useTheme();

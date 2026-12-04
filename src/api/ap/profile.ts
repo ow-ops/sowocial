@@ -7,6 +7,7 @@ import { t } from '@/i18n';
 import type { EditableProfile, ProfileEdit, WebProfile } from '../backend/types';
 import type { Masto } from '../clients';
 import { formFile } from '../local-file';
+import { errorReason } from './request';
 
 export const toEditableProfile = (profile: mastodon.v1.Profile, tabs: boolean): Omit<EditableProfile, 'maxFields'> => ({
   displayName: profile.displayName,
@@ -85,14 +86,8 @@ export async function updateApProfile(masto: Masto, { instance, token }: ApSessi
     headers: { Authorization: `Bearer ${token}` },
     body: form,
   });
-  if (!res.ok) throw new Error(await profileErrorMessage(res));
+  if (!res.ok) throw new Error((await errorReason(res)) || t('profile.errors.saveProfile', { status: res.status }));
   // After the rest is saved, so a failed save does not lose the image.
   if (edit.removeAvatar) await masto.v1.profile.avatar.remove();
   if (edit.removeHeader) await masto.v1.profile.header.remove();
-}
-
-async function profileErrorMessage(res: { status: number; json(): Promise<unknown> }) {
-  const body = await res.json().catch(() => null);
-  const reason = body && typeof body === 'object' && 'error' in body && typeof body.error === 'string' ? body.error : '';
-  return reason || t('profile.errors.saveProfile', { status: res.status });
 }

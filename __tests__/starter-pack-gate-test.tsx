@@ -3,11 +3,14 @@ import { Text } from 'react-native';
 
 import { StarterPackGate } from '@/components/server-feature-gate';
 
-const mockState = { protocol: 'ap', collections: false };
+const mockState = { serverGated: true, collections: false };
 
+jest.mock('@/auth/session', () => ({}));
+jest.mock('@/api/mutation-meta', () => ({}));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/api/backend', () => ({ useCapabilities: () => ({ protocol: mockState.protocol }) }));
+jest.mock('@/api/backend', () => ({ useCapabilities: () => ({ starterPacks: { serverGated: mockState.serverGated } }) }));
 jest.mock('@/api/ap/server', () => ({
+  useServerFeature: () => mockState.collections,
   useServerFeatures: () => ({ data: { collections: mockState.collections }, isPending: false, error: null, refetch: jest.fn() }),
 }));
 jest.mock('@/components/settings', () => ({ SettingsScreen: () => null }));
@@ -21,15 +24,15 @@ const gate = () =>
   );
 
 describe('StarterPackGate', () => {
-  it('opens starter packs on Bluesky', async () => {
-    Object.assign(mockState, { protocol: 'bsky', collections: false });
+  it('opens starter packs where the server does not decide', async () => {
+    Object.assign(mockState, { serverGated: false, collections: false });
     expect((await gate()).queryByText('pack')).toBeTruthy();
   });
 
   it('opens collections only where the server has them', async () => {
-    Object.assign(mockState, { protocol: 'ap', collections: false });
+    Object.assign(mockState, { serverGated: true, collections: false });
     expect((await gate()).queryByText('pack')).toBeNull();
-    Object.assign(mockState, { protocol: 'ap', collections: true });
+    Object.assign(mockState, { serverGated: true, collections: true });
     expect((await gate()).queryByText('pack')).toBeTruthy();
   });
 });

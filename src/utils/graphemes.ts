@@ -4,5 +4,6 @@ export const graphemesLeft = (value: string, max: number) => max - countGrapheme
 
 export const nearLimit = (left: number, max: number) => left <= max / 5;
 
-// Mastodon counts characters, as code points.
-export const charactersLeft = (value: string, max: number) => max - [...value.trim()].length;
+// Bluesky counts graphemes; Mastodon counts characters, as code points.
+export const lengthLeft = (graphemeLimit: boolean, value: string, max: number) =>
+  graphemeLimit ? graphemesLeft(value, max) : max - [...value.trim()].length;

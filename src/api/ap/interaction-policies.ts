@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAccountScope } from '@/auth/session';
 import type { ApSession } from '@/auth/types';
-import { VISIBILITIES, type InteractionPolicy, type Visibility } from '@/model/post';
+import { VISIBILITIES, type InteractionPolicy, type PolicyRules, type Visibility } from '@/model/post';
 
 import { fromInteractionPolicy, type PostInteractions } from '../backend/draft';
 import { getApSession, getMasto } from '../clients';
@@ -27,7 +27,7 @@ const toInteractions = (policies: DefaultPolicies) =>
 
 export const useDefaultInteractions = () => useDefaultPolicies(toInteractions).data;
 
-const apiRules = ({ automaticApproval, manualApproval }: InteractionPolicy['canReply']) => ({
+const apiRules = ({ automaticApproval, manualApproval }: PolicyRules) => ({
   automatic_approval: automaticApproval,
   manual_approval: manualApproval,
 });

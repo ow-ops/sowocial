@@ -12,7 +12,7 @@ import {
 import { useAuthedSession } from '@/auth/session';
 import { AccountSearch, AccountToggleRow } from '@/components/account-toggle';
 import { Button } from '@/components/button';
-import { GroupNameField } from '@/components/chat-people';
+import { GroupNameField } from '@/components/group-name-field';
 import { QueryState } from '@/components/query-state';
 import { Section, SettingsScreen } from '@/components/settings';
 import { groupNameValid, type ChatConvo } from '@/model/chat';

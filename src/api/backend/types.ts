@@ -79,6 +79,8 @@ export type StarterPackCapabilities = {
   revocable: boolean;
   // The pack's own screen edits its people, rather than a list's.
   editInPlace: boolean;
+  // Offered only where the server has collections.
+  serverGated: boolean;
 };
 
 export type PostOutcome =

@@ -6,7 +6,6 @@ import type {
   AppBskyFeedThreadgate,
   BlobRef,
 } from '@atproto/api';
-import { countGraphemes } from 'unicode-segmenter/grapheme';
 
 import type { BskyPost, StrongRef } from '@/model/post';
 
@@ -17,8 +16,6 @@ export const MAX_GRAPHEMES = 300;
 export const MAX_IMAGES = 4;
 
 export type PostImage = { image: BlobRef; alt: string; aspectRatio: { width: number; height: number } };
-
-export const graphemeCount = countGraphemes;
 
 export const strongRef = (post: BskyPost): StrongRef => ({ uri: post.uri, cid: post.cid });
 

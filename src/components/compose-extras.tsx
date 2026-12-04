@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCapabilities } from '@/api/backend';
@@ -17,7 +17,6 @@ import { Row, ToggleRow } from '@/components/settings';
 import { Sheet } from '@/components/sheet';
 import { Spacing } from '@/constants/theme';
 import { intlLocale } from '@/i18n';
-import { useTheme } from '@/hooks/use-theme';
 import { INTERACTIONS, type Interaction } from '@/model/post';
 
 export const LANGUAGES = [
@@ -53,12 +52,18 @@ const INTERACTION_LABELS = {
   favourite: 'compose.options.whoCanFavouriteValue',
 } as const satisfies Record<Interaction, string>;
 
-// Who can reply, boost or favourite a new post, for the interactions its account can limit.
+// Who can interact is set when a post is made, not when it is edited.
+export function useComposeControls() {
+  const { editing } = useCompose();
+  const controls = useInteractionControls();
+  return editing ? null : controls;
+}
+
 export function useInteractionChoices(isReply: boolean) {
   const { t } = useTranslation();
-  const { editing, visibility, interactions, interactionDefaults, setInteractions } = useCompose();
-  const gates = useInteractionControls();
-  if (!gates || editing) return [];
+  const { visibility, interactions, interactionDefaults, setInteractions } = useCompose();
+  const gates = useComposeControls();
+  if (!gates) return [];
   const approval = interactions.approval ?? [];
   return INTERACTIONS.flatMap((key) => {
     const audiences = key === 'reply' && isReply && gates.rootOnly ? [] : audiencesFor(gates, key, visibility);
@@ -112,6 +117,37 @@ function InteractionPicker({ choice }: { choice: InteractionChoice }) {
   );
 }
 
+// The language pills, led by `none` where no language is a choice.
+export function LanguageOptions({
+  value,
+  onPick,
+  none,
+}: {
+  value: string | undefined;
+  onPick: (code: string) => void;
+  none?: { label: string; onPick: () => void };
+}) {
+  const languages = useMemo(() => (!value || LANGUAGES.includes(value) ? LANGUAGES : [value, ...LANGUAGES]), [value]);
+  return (
+    <ScrollView nestedScrollEnabled style={styles.languages}>
+      <View style={styles.wrap} accessibilityRole="radiogroup">
+        {none && <Button label={none.label} size="small" variant="outline" role="radio" selected={!value} onPress={none.onPick} />}
+        {languages.map((code) => (
+          <Button
+            key={code}
+            label={languageName(code)}
+            size="small"
+            variant="outline"
+            role="radio"
+            selected={value === code}
+            onPress={() => onPick(code)}
+          />
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
 // With `noneLabel`, no language is a choice too.
 export function LanguagePicker(
   props:
@@ -121,46 +157,24 @@ export function LanguagePicker(
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { value } = props;
-  const noneLabel = 'noneLabel' in props ? props.noneLabel : undefined;
-  const languages = useMemo(() => (!value || LANGUAGES.includes(value) ? LANGUAGES : [value, ...LANGUAGES]), [value]);
-  const choose = (pick: () => void) => () => {
-    pick();
+  const close = (change: () => void) => {
+    change();
     setOpen(false);
   };
   return (
     <>
       <Row
-        title={t('compose.extras.language', { name: value ? languageName(value) : noneLabel })}
+        title={t('compose.extras.language', { name: value ? languageName(value) : 'noneLabel' in props && props.noneLabel })}
         chevron
         selected={open}
         onPress={() => setOpen((v) => !v)}
       />
       {open && (
-        <ScrollView nestedScrollEnabled style={styles.languages}>
-          <View style={styles.wrap} accessibilityRole="radiogroup">
-            {'noneLabel' in props && (
-              <Button
-                label={props.noneLabel}
-                size="small"
-                variant="outline"
-                role="radio"
-                selected={!value}
-                onPress={choose(() => props.onChange(undefined))}
-              />
-            )}
-            {languages.map((code) => (
-              <Button
-                key={code}
-                label={languageName(code)}
-                size="small"
-                variant="outline"
-                role="radio"
-                selected={value === code}
-                onPress={choose(() => props.onChange(code))}
-              />
-            ))}
-          </View>
-        </ScrollView>
+        <LanguageOptions
+          value={value}
+          onPick={(code) => close(() => props.onChange(code))}
+          none={'noneLabel' in props ? { label: props.noneLabel, onPick: () => close(() => props.onChange(undefined)) } : undefined}
+        />
       )}
     </>
   );
@@ -169,13 +183,12 @@ export function LanguagePicker(
 export function ComposeMoreSheet({ open, onClose, isReply }: { open: boolean; onClose: () => void; isReply: boolean }) {
   const { t } = useTranslation();
   const state = useCompose();
-  const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const capabilities = useCapabilities();
   const interactionChoices = useInteractionChoices(isReply);
-  const quotes = useInteractionControls()?.quotes && !state.editing;
+  const quotes = useComposeControls()?.quotes;
 
   const goTo = (path: '/drafts' | '/scheduled') => {
     onClose();
@@ -204,52 +217,17 @@ export function ComposeMoreSheet({ open, onClose, isReply }: { open: boolean; on
 
         {capabilities.visibility && (
           <>
-            <Row
-              title={t('compose.extras.localOnly')}
-              role="switch"
-              selected={state.localOnly}
-              onPress={() => state.setLocalOnly(!state.localOnly)}
-              trailing={
-                <Switch
-                  value={state.localOnly}
-                  onValueChange={state.setLocalOnly}
-                  trackColor={{ true: theme.primary }}
-                  accessibilityLabel={t('compose.extras.localOnly')}
-                />
-              }
-            />
-            <Row
-              title={t('compose.extras.markdown')}
-              role="switch"
-              selected={state.markdown}
-              onPress={() => state.setMarkdown(!state.markdown)}
-              trailing={
-                <Switch
-                  value={state.markdown}
-                  onValueChange={state.setMarkdown}
-                  trackColor={{ true: theme.primary }}
-                  accessibilityLabel={t('compose.extras.markdown')}
-                />
-              }
-            />
+            <ToggleRow title={t('compose.extras.localOnly')} value={state.localOnly} onChange={state.setLocalOnly} />
+            <ToggleRow title={t('compose.extras.markdown')} value={state.markdown} onChange={state.setMarkdown} />
           </>
         )}
 
         {capabilities.scheduled && (
           <>
-            <Row
+            <ToggleRow
               title={t('compose.extras.schedule')}
-              role="switch"
-              selected={!!state.scheduledAt}
-              onPress={() => state.setScheduledAt(state.scheduledAt ? null : new Date(Date.now() + DEFAULT_LEAD_MS))}
-              trailing={
-                <Switch
-                  value={!!state.scheduledAt}
-                  onValueChange={(on) => state.setScheduledAt(on ? new Date(Date.now() + DEFAULT_LEAD_MS) : null)}
-                  trackColor={{ true: theme.primary }}
-                  accessibilityLabel={t('compose.extras.schedule')}
-                />
-              }
+              value={!!state.scheduledAt}
+              onChange={(on) => state.setScheduledAt(on ? new Date(Date.now() + DEFAULT_LEAD_MS) : null)}
             />
             {state.scheduledAt && <DateTimeField value={state.scheduledAt} onChange={state.setScheduledAt} />}
             <Row title={t('compose.extras.scheduledPosts')} chevron onPress={() => goTo('/scheduled')} />

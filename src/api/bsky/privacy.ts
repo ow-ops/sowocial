@@ -7,7 +7,7 @@ import type { SubscriptionAudience } from '@/model/post';
 
 import { getAgent } from '../clients';
 import { keys } from '../keys';
-import { orMissing } from './profile-edit';
+import { orMissing } from './records';
 
 export type BskyPrivacy = { allowSubscriptions: SubscriptionAudience; hideFromRecommendations: boolean; hideFromLoggedOut: boolean };
 

@@ -1,7 +1,7 @@
 import type { Agent, BlobRef } from '@atproto/api';
 
 import { detectRichText } from '@/api/bsky/richtext';
-import { buildEmbed, buildLabels, graphemeCount, replyRefs, strongRef } from '@/api/bsky/compose';
+import { buildEmbed, buildLabels, replyRefs, strongRef } from '@/api/bsky/compose';
 import { bskyPost } from './fixtures/bsky-agent';
 
 const image = { image: {} as BlobRef, alt: 'a cat', aspectRatio: { width: 4, height: 3 } };
@@ -84,17 +84,6 @@ describe('buildLabels', () => {
   it('wraps a self label', () => {
     expect(buildLabels('sexual')).toEqual({ $type: 'com.atproto.label.defs#selfLabels', values: [{ val: 'sexual' }] });
     expect(buildLabels()).toBeUndefined();
-  });
-});
-
-describe('graphemeCount', () => {
-  it('counts user-perceived characters', () => {
-    expect(graphemeCount('hello')).toBe(5);
-    expect(graphemeCount('😀')).toBe(1);
-    expect(graphemeCount('👨‍👩‍👧‍👦')).toBe(1);
-    expect(graphemeCount('🇫🇷')).toBe(1);
-    expect(graphemeCount('é')).toBe(1);
-    expect(graphemeCount('👍🏽a')).toBe(2);
   });
 });
 

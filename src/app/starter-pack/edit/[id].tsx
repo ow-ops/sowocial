@@ -8,6 +8,7 @@ import { QueryState } from '@/components/query-state';
 import { ServerFeatureGate } from '@/components/server-feature-gate';
 import { Section, SettingsScreen } from '@/components/settings';
 import { StarterPackForm } from '@/components/starter-pack-form';
+import { ThemedText } from '@/components/themed-text';
 import type { StarterPack } from '@/model/starter-pack';
 import { showError } from '@/utils/toast';
 
@@ -63,7 +64,7 @@ function Members({ pack }: { pack: StarterPack }) {
   return (
     <>
       <Section title={t('profile.packs.people')}>
-        <QueryState pending={false} error={null} emptyText={members.length === 0 ? t('profile.collections.noPeople') : undefined} />
+        {members.length === 0 && <ThemedText themeColor="muted">{t('profile.collections.noPeople')}</ThemedText>}
         {members.map(({ item, account, pending }) => (
           <AccountToggleRow
             key={item}

@@ -9,16 +9,16 @@ import { newPoll } from '@/api/ap/poll';
 import { useCapabilities } from '@/api/backend';
 import { downloadGif, gifsAvailable, type Gif } from '@/api/gifs';
 import { SELF_LABELS } from '@/api/backend/draft';
-import { useInteractionControls } from '@/api/statuses';
-import { changedSettings, useInteractionChoices } from '@/components/compose-extras';
+import { changedSettings, useComposeControls, useInteractionChoices } from '@/components/compose-extras';
 import { MAX_MEDIA, useCompose } from '@/components/compose-state';
 import { EmojiPicker } from '@/components/emoji-picker';
 import { GifPicker } from '@/components/gif-picker';
+import { INTERACTION_ICONS } from '@/components/interaction-icons';
 import { NativeMenu } from '@/components/native-menu';
 import { ThemedText } from '@/components/themed-text';
 import { Hairline, Pill, Press, Spacing, TouchTarget, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { VISIBILITIES, type Interaction } from '@/model/post';
+import { VISIBILITIES } from '@/model/post';
 import { showError } from '@/utils/toast';
 
 const VISIBILITY_ICONS: Record<mastodon.v1.StatusVisibility, SymbolViewProps['name']> = {
@@ -33,12 +33,6 @@ const VISIBILITY_COLORS: Record<mastodon.v1.StatusVisibility, ThemeColor> = {
   unlisted: 'muted',
   private: 'primary',
   direct: 'danger',
-};
-
-const INTERACTION_ICONS: Record<Interaction, SymbolViewProps['name']> = {
-  reply: { ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' },
-  reblog: { ios: 'arrow.2.squarepath', android: 'repeat', web: 'repeat' },
-  favourite: { ios: 'star', android: 'star', web: 'star' },
 };
 
 function ToolButton({
@@ -174,7 +168,7 @@ export function ComposeOptions({
   const { editing, kept, media, setMedia, video, setVideo, poll, setPoll, pickImages, showWarning, setShowWarning, emojiOpen, setEmojiOpen, moreOpen, setMoreOpen, sensitive, setSensitive, selfLabel, setSelfLabel, interactions, interactionDefaults, setInteractions, setExtras, insertEmoji } =
     state;
   const capabilities = useCapabilities();
-  const controls = useInteractionControls();
+  const gates = useComposeControls();
   const interactionChoices = useInteractionChoices(isReply);
   const pollLimits = useInstance().data?.configuration.polls;
   const currentLabel = t(`compose.options.labels.${selfLabel ?? 'none'}`);
@@ -247,8 +241,6 @@ export function ComposeOptions({
       )}
     />
   );
-
-  const gates = editing ? null : controls;
 
   const interactionChips = interactionChoices
     .filter((choice) => choice.changed)

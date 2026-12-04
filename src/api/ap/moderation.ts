@@ -4,6 +4,7 @@ import type { mastodon } from 'masto';
 import { accountKey } from '@/auth/account-key';
 import { useAccountScope, useAuthedSession } from '@/auth/session';
 
+import { credentialsQuery } from '../accounts';
 import { useCapabilities } from '../backend';
 import { getMasto } from '../clients';
 import { keys } from '../keys';
@@ -21,8 +22,7 @@ export function useCanModerate() {
   const account = useAccountScope();
   // Shares the credentials query with usePostingDefaults: the public account object has no role permissions.
   const { data: role } = useQuery({
-    queryKey: keys.credentials(account),
-    queryFn: () => getMasto(account).v1.accounts.verifyCredentials(),
+    ...credentialsQuery(account),
     enabled: serverInfo,
     select: (account) => account.role,
   });
@@ -77,8 +77,7 @@ export function useSelfAccountId() {
   const { serverInfo } = useCapabilities();
   const account = useAccountScope();
   return useQuery({
-    queryKey: keys.credentials(account),
-    queryFn: () => getMasto(account).v1.accounts.verifyCredentials(),
+    ...credentialsQuery(account),
     enabled: serverInfo,
     select: (account) => account.id,
   }).data;

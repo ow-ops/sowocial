@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { SearchFilters } from '@/api/backend/types';
 import { Button } from '@/components/button';
-import { LanguagePicker } from '@/components/compose-extras';
+import { LanguageOptions, languageName } from '@/components/compose-extras';
 import { OptionalDateField } from '@/components/optional-date-field';
 import { SegmentedControl } from '@/components/segmented-control';
 import { Sheet } from '@/components/sheet';
@@ -35,6 +35,7 @@ const MIN_BODY = 160;
 export function SearchFilterSheet({ open, onClose, filters, onApply, sortable, byDate, byLanguage }: Props) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(filters);
+  const [languageOpen, setLanguageOpen] = useState(false);
   const { height: windowHeight } = useWindowDimensions();
   const keyboardHeight = useKeyboardState((state) => state.height);
   const insets = useSafeAreaInsets();
@@ -43,9 +44,17 @@ export function SearchFilterSheet({ open, onClose, filters, onApply, sortable, b
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setDraft(filters);
+    if (open) {
+      setDraft(filters);
+      setLanguageOpen(false);
+    }
   }
   const rangeValid = isDateRangeValid(draft.since, draft.until);
+  const pickLanguage = (lang: string | undefined) => {
+    setDraft({ ...draft, lang });
+    setLanguageOpen(false);
+  };
+  const language = draft.lang ? languageName(draft.lang) : t('timeline.search.anyLanguage');
   return (
     <Sheet open={open} onClose={onClose}>
       <BottomSheetScrollView
@@ -101,7 +110,27 @@ export function SearchFilterSheet({ open, onClose, filters, onApply, sortable, b
           </>
         )}
         {byLanguage && (
-          <LanguagePicker value={draft.lang} onChange={(lang?: string) => setDraft({ ...draft, lang })} noneLabel={t('timeline.search.anyLanguage')} />
+          <>
+            <ThemedText type="meta">{t('timeline.search.language')}</ThemedText>
+            <View style={styles.row}>
+              <Button
+                label={language}
+                accessibilityLabel={t('timeline.search.languageValue', { value: language })}
+                variant="outline"
+                size="small"
+                role="togglebutton"
+                selected={languageOpen}
+                onPress={() => setLanguageOpen((v) => !v)}
+              />
+            </View>
+            {languageOpen && (
+              <LanguageOptions
+                value={draft.lang}
+                onPick={pickLanguage}
+                none={{ label: t('timeline.search.anyLanguage'), onPick: () => pickLanguage(undefined) }}
+              />
+            )}
+          </>
         )}
       </BottomSheetScrollView>
       <View style={styles.actions} onLayout={(event) => setActionsHeight(event.nativeEvent.layout.height)}>
@@ -123,6 +152,9 @@ export function SearchFilterSheet({ open, onClose, filters, onApply, sortable, b
 const styles = StyleSheet.create({
   body: {
     gap: Spacing.three,
+  },
+  row: {
+    flexDirection: 'row',
   },
   actions: {
     gap: Spacing.three,

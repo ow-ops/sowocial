@@ -12,7 +12,6 @@ type Props = {
   loading?: boolean;
 };
 
-// The header's confirm action: a pill on Android, a text button elsewhere, like the system headers.
 export function HeaderSubmit({ label, onPress, disabled = false, loading = false }: Props) {
   const theme = useTheme();
   if (Platform.OS === 'android') {

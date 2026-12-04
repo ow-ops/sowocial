@@ -3,6 +3,7 @@ import type { Agent } from '@atproto/api';
 import { notificationPostUri, toNotification, toPost } from '@/model/adapters/bsky';
 import { pageOf, type Page } from '@/model/page';
 import type { Notification, Post } from '@/model/post';
+import { chunked } from '@/utils/chunked';
 
 import type { NotificationFilter } from '../keys';
 import { PAGE_SIZE } from '../pagination';
@@ -16,10 +17,8 @@ const REASONS: Record<NotificationFilter, string[] | undefined> = {
 };
 
 export async function hydratePosts(agent: Agent, uris: (string | undefined)[]) {
-  const unique = [...new Set(uris.filter((uri): uri is string => !!uri))];
-  const batches: string[][] = [];
-  for (let i = 0; i < unique.length; i += GET_POSTS_LIMIT) batches.push(unique.slice(i, i + GET_POSTS_LIMIT));
-  const results = await Promise.all(batches.map((batch) => agent.getPosts({ uris: batch })));
+  const unique = new Set(uris.filter((uri): uri is string => !!uri));
+  const results = await Promise.all(chunked(unique, GET_POSTS_LIMIT).map((batch) => agent.getPosts({ uris: batch })));
   const posts = new Map<string, Post>();
   for (const { data } of results) for (const view of data.posts) posts.set(view.uri, toPost(view));
   return posts;

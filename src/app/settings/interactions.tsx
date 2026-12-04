@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Switch } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import type { DefaultPolicies } from '@/api/ap/gts';
 import { useDefaultPolicies, useUpdateDefaultPolicies } from '@/api/ap/interaction-policies';
@@ -8,7 +8,7 @@ import { GTS_INTERACTION_CONTROLS } from '@/api/backend/capabilities';
 import { AUDIENCE_FIELDS, audiencesFor, fromInteractionPolicy, shownAudience, toInteractionPolicy, type PostInteractions } from '@/api/backend/draft';
 import { QueryState } from '@/components/query-state';
 import { ServerFeatureGate } from '@/components/server-feature-gate';
-import { Row, Section, SettingsScreen } from '@/components/settings';
+import { Row, Section, SettingsScreen, ToggleRow } from '@/components/settings';
 import { SegmentedControl } from '@/components/segmented-control';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
@@ -92,19 +92,12 @@ function PolicySections({ policies, visibility }: { policies: DefaultPolicies; v
           );
         })}
         {current !== shownAudience('everyone', visibility) && (
-          // ToggleRow, with the switch held while a save runs.
-          <Row
+          <ToggleRow
             title={t('compose.options.othersWithApproval')}
-            role="switch"
-            selected={asking}
-            onPress={busy ? undefined : () => toggleApproval(!asking)}
-            trailing={
-              saving === approvalRow ? (
-                spinner
-              ) : (
-                <Switch value={asking} disabled={busy} onValueChange={toggleApproval} trackColor={{ true: theme.primary }} accessibilityLabel={t('compose.options.othersWithApproval')} />
-              )
-            }
+            value={asking}
+            onChange={toggleApproval}
+            disabled={busy}
+            saving={saving === approvalRow}
           />
         )}
       </Section>

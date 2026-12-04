@@ -5,6 +5,7 @@ import { useAccountScope } from '@/auth/session';
 import { toAuthor } from '@/model/adapters/ap';
 import type { Relationship } from '@/model/post';
 
+import { credentialsQuery } from '../accounts';
 import { useCapabilities } from '../backend';
 import { getMasto } from '../clients';
 import { keys } from '../keys';
@@ -49,8 +50,7 @@ export function useFollowRequestCount() {
   const { followRequests } = useCapabilities();
   const account = useAccountScope();
   return useQuery({
-    queryKey: keys.credentials(account),
-    queryFn: () => getMasto(account).v1.accounts.verifyCredentials(),
+    ...credentialsQuery(account),
     enabled: followRequests,
     select: (account) => account.source.followRequestsCount ?? 0,
   }).data;
@@ -84,7 +84,6 @@ export function useFamiliarFollowers(id: string, enabled: boolean) {
     enabled,
   });
 }
-
 
 export function useFollowOptions(accountId: string) {
   const scope = useAccountScope();

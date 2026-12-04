@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useServerFeatures } from '@/api/ap/server';
 import type { ServerFeatures } from '@/api/ap/server-detect';
-import { useCapabilities } from '@/api/backend';
+import { useHasStarterPacks } from '@/api/starter-packs';
 import { QueryState } from '@/components/query-state';
 import { SettingsScreen } from '@/components/settings';
 
@@ -22,7 +22,7 @@ export function ServerFeatureGate({ title, feature, children }: { title: string;
 }
 
 export function StarterPackGate({ title, children }: { title: string; children: ReactNode }) {
-  if (useCapabilities().protocol === 'bsky') return children;
+  if (useHasStarterPacks()) return children;
   return (
     <ServerFeatureGate title={title} feature="collections">
       {children}

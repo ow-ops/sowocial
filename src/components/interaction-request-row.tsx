@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Excerpt, InteractionRequestActions, PENDING_ICONS, RowAuthor, RowShell, summarize } from '@/components/notification-rows';
+import { INTERACTION_ICONS } from '@/components/interaction-icons';
+import { Excerpt, InteractionRequestActions, RowAuthor, RowShell, summarize } from '@/components/notification-rows';
 import type { InteractionRequest } from '@/model/post';
 
 export function InteractionRequestRow({ request }: { request: InteractionRequest }) {
@@ -19,7 +20,7 @@ export function InteractionRequestRow({ request }: { request: InteractionRequest
       hint={t('notifications.row.opensPost')}
       onPress={() => router.push(path)}
       href={path}
-      icon={PENDING_ICONS[request.interaction]}>
+      icon={INTERACTION_ICONS[request.interaction]}>
       <RowAuthor author={author} action={action} />
       {/* Keyed, so a recycled row does not keep another request's answer in flight. */}
       <InteractionRequestActions key={request.id} request={request} />

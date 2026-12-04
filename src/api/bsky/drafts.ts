@@ -1,4 +1,5 @@
 import { AtUri, type Agent, type AppBskyDraftDefs } from '@atproto/api';
+import { countGraphemes } from 'unicode-segmenter/grapheme';
 
 import { postId } from '@/model/adapters/bsky';
 import type { Post } from '@/model/post';
@@ -6,7 +7,7 @@ import type { SavedDraft } from '@/utils/drafts';
 
 import type { Audience, PostInteractions } from '../backend/draft';
 import type { ServerDraft } from '../backend/types';
-import { graphemeCount, postgateRules, strongRef, threadgateAllow } from './compose';
+import { postgateRules, strongRef, threadgateAllow } from './compose';
 
 const MAX_GRAPHEMES = 1000;
 const MAX_BYTES = 10000;
@@ -15,7 +16,7 @@ const MAX_BYTES = 10000;
 // either stay on this device. Others keep their posts, quote, language and who can reply or quote.
 export function toBskyDraft(draft: SavedDraft, quoted: Post | undefined, interactions: PostInteractions): AppBskyDraftDefs.Draft | null {
   if (draft.replyTo || draft.chain || (draft.quote && quoted?.protocol !== 'bsky')) return null;
-  const fits = (text: string) => graphemeCount(text) <= MAX_GRAPHEMES && new TextEncoder().encode(text).length <= MAX_BYTES;
+  const fits = (text: string) => countGraphemes(text) <= MAX_GRAPHEMES && new TextEncoder().encode(text).length <= MAX_BYTES;
   if (draft.segments.some((s) => s.media.length || s.video || s.poll || !fits(s.text))) return null;
   return {
     posts: draft.segments.map(({ text }, i) => ({

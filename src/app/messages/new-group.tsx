@@ -6,7 +6,7 @@ import { useCreateBskyGroup } from '@/api/bsky/chat';
 import { useAuthedSession } from '@/auth/session';
 import { AccountSearch, AccountToggleRow } from '@/components/account-toggle';
 import { Button } from '@/components/button';
-import { GroupNameField } from '@/components/chat-people';
+import { GroupNameField } from '@/components/group-name-field';
 import { Section, SettingsScreen } from '@/components/settings';
 import { groupNameValid } from '@/model/chat';
 import type { Author } from '@/model/post';

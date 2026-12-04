@@ -12,8 +12,9 @@ import { useBskyConvo, useBskyMessages, useMarkBskyConvoRead, useSendBskyMessage
 import { useAuthedSession } from '@/auth/session';
 import { Button } from '@/components/button';
 import { HoverToolbar } from '@/components/hover-toolbar';
+import { INTERACTION_ICONS } from '@/components/interaction-icons';
 import { QueryState } from '@/components/query-state';
-import { ActionButton, ActionIcon } from '@/components/status-actions';
+import { ActionIcon, StatusActionButton } from '@/components/status-actions';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Hairline, Press, Radius, Spacing, TouchTarget } from '@/constants/theme';
@@ -143,7 +144,7 @@ export default function ConversationScreen() {
         {replyTo && (
           <View style={styles.replying}>
             <SymbolView
-              name={{ ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' }}
+              name={INTERACTION_ICONS.reply}
               size={14}
               tintColor={theme.muted}
             />
@@ -231,7 +232,7 @@ function Bubble({
           accessibilityLabel={t('chat.inReplyTo', { text: excerpt })}
           style={styles.replyTo}>
           <SymbolView
-            name={{ ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' }}
+            name={INTERACTION_ICONS.reply}
             size={12}
             tintColor={theme.muted}
           />
@@ -262,8 +263,8 @@ function Bubble({
         {toolbar && (
           <HoverToolbar style={mine ? styles.toolbarMine : styles.toolbarTheirs}>
             <View style={styles.toolbarRow}>
-              <ActionButton
-                icon={{ ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' }}
+              <StatusActionButton
+                icon={INTERACTION_ICONS.reply}
                 label={t('chat.reply')}
                 count={null}
                 color={theme.muted}
@@ -271,7 +272,7 @@ function Bubble({
                 onPress={onReply}
               />
               {!!message.text && (
-                <ActionButton
+                <StatusActionButton
                   icon={{ ios: 'doc.on.doc', android: 'content_copy', web: 'content_copy' }}
                   label={t('status.menu.copyText')}
                   count={null}

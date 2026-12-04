@@ -1,6 +1,5 @@
 import type { Agent, AppBskyGraphDefs } from '@atproto/api';
 
-import { BSKY_CAPABILITIES } from '@/api/backend/capabilities';
 import { bskyCreateStarterPack, bskyFollowMembers, toStarterPack } from '@/api/bsky/starter-packs';
 
 const ME = 'did:plc:me';
@@ -46,12 +45,6 @@ describe('following every member of a starter pack', () => {
     expect(follow).toHaveBeenCalledTimes(1);
     expect(follow).toHaveBeenCalledWith(BOB);
     expect(progress).toEqual([[1, 1]]);
-  });
-});
-
-describe('starter pack length limits', () => {
-  it('matches the lexicon limits', () => {
-    expect(BSKY_CAPABILITIES.starterPacks.limits).toEqual({ name: 50, description: 300 });
   });
 });
 

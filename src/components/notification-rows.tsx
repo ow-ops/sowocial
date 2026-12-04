@@ -13,6 +13,8 @@ import type { NotificationGroup } from '@/api/notification-groups';
 import { listId } from '@/api/bsky/lists';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
+import { INTERACTION_ICONS } from '@/components/interaction-icons';
+import { RequestButtons } from '@/components/request-buttons';
 import { NetworkGlyph, useAccountSource, useBothNetworks } from '@/components/source-badge';
 import { StatusCard } from '@/components/status-card';
 import { EmojiText, StatusContent } from '@/components/status-content';
@@ -21,7 +23,6 @@ import { Hairline, Pill, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { contentToText } from '@/model/content';
 import type { Author, Interaction, InteractionRequest, Notification, NotificationType, Post } from '@/model/post';
-import { tapHaptic } from '@/utils/haptics';
 import { shortRelativeTime } from '@/utils/relative-time';
 import { webLink } from '@/utils/web-link';
 
@@ -65,12 +66,6 @@ const LABELS: Partial<
   },
   poll: { text: 'poll', icon: { ios: 'chart.bar', android: 'poll', web: 'poll' } },
   update: { text: 'update', icon: { ios: 'pencil', android: 'edit', web: 'edit' } },
-};
-
-export const PENDING_ICONS: Record<Interaction, SymbolViewProps['name']> = {
-  favourite: { ios: 'star', android: 'star', web: 'star' },
-  reblog: { ios: 'arrow.2.squarepath', android: 'repeat', web: 'repeat' },
-  reply: { ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' },
 };
 
 const STARTER_PACK_ICON: SymbolViewProps['name'] = { ios: 'person.3', android: 'group', web: 'group' };
@@ -216,7 +211,7 @@ export function NotificationRow({
       icon={
         label?.icon ??
         (n.detail?.kind === 'pending'
-          ? PENDING_ICONS[n.detail.interaction]
+          ? INTERACTION_ICONS[n.detail.interaction]
           : n.detail?.kind === 'starterPack'
             ? STARTER_PACK_ICON
             : { ios: 'bell', android: 'notifications', web: 'notifications' })
@@ -347,21 +342,7 @@ function FollowRequestActions({ accountId }: { accountId: string }) {
 
   return (
     <View style={styles.requestActions}>
-      <Button
-        label={t('common.request.accept')}
-        size="small"
-        loading={respond.isPending && respond.variables}
-        disabled={respond.isPending}
-        onPress={() => respond.mutate(true)}
-      />
-      <Button
-        label={t('common.request.reject')}
-        variant="outline"
-        size="small"
-        loading={respond.isPending && !respond.variables}
-        disabled={respond.isPending}
-        onPress={() => respond.mutate(false)}
-      />
+      <RequestButtons answer={respond} />
     </View>
   );
 }
@@ -379,31 +360,17 @@ function PendingRequestActions({ notification, interaction }: { notification: No
 export function InteractionRequestActions({ request }: { request: InteractionRequest }) {
   const { t } = useTranslation();
   const answer = useAnswerRequest(request);
-  const respond = (accept: boolean) => {
-    tapHaptic();
-    answer.mutate(accept);
-  };
 
   if (request.outcome) return <ThemedText type="meta">{t(`common.request.${request.outcome}`)}</ThemedText>;
 
   return (
     <View style={styles.requestActions}>
-      <Button
-        label={t('common.request.accept')}
-        accessibilityLabel={t('notifications.pending.acceptLabel', { acct: request.author.handle })}
-        size="small"
-        loading={answer.isPending && answer.variables}
-        disabled={answer.isPending}
-        onPress={() => respond(true)}
-      />
-      <Button
-        label={t('common.request.reject')}
-        accessibilityLabel={t('notifications.pending.rejectLabel', { acct: request.author.handle })}
-        variant="outline"
-        size="small"
-        loading={answer.isPending && !answer.variables}
-        disabled={answer.isPending}
-        onPress={() => respond(false)}
+      <RequestButtons
+        answer={answer}
+        labels={{
+          accept: t('notifications.pending.acceptLabel', { acct: request.author.handle }),
+          reject: t('notifications.pending.rejectLabel', { acct: request.author.handle }),
+        }}
       />
     </View>
   );

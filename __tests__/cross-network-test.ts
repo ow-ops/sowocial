@@ -82,6 +82,10 @@ describe('chunked', () => {
   it('splits into batches of five', () => {
     expect(chunked(Array.from({ length: 12 }, (_, i) => i)).map((c) => c.length)).toEqual([5, 5, 2]);
   });
+
+  it('takes another batch size', () => {
+    expect(chunked(new Set(['a', 'b', 'c']), 2)).toEqual([['a', 'b'], ['c']]);
+  });
 });
 
 describe('settling bulk follows', () => {

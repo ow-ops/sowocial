@@ -18,8 +18,7 @@ type ServerParts = { quoted?: Post; interactions: PostInteractions };
 // Saving rewrites every draft, so it waits for a pause in typing, and is forced when the screen loses focus or the app
 // leaves the foreground. `baseline` is the text the form opened with, which does not make a draft worth keeping.
 // Where the account keeps drafts on its server, leaving the composer moves the draft there, if the server can hold it,
-// and says so once the composer has closed, since the next composer opens empty. Opening Drafts or Scheduled on top of
-// the composer moves it quietly, as the post is still on screen when you come back.
+// and says so once the composer has closed, since the next composer opens empty.
 export function useComposeDraft(owner: string, draft: SavedDraft | null, baseline: string, server: ServerParts) {
   const { serverDrafts } = useCapabilities();
   const queryClient = useQueryClient();

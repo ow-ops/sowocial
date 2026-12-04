@@ -1,8 +1,8 @@
 const CHUNK = 5;
 
-export const chunked = <T>(items: Iterable<T>): T[][] => {
+export const chunked = <T>(items: Iterable<T>, size = CHUNK): T[][] => {
   const all = [...items];
-  return Array.from({ length: Math.ceil(all.length / CHUNK) }, (_, i) => all.slice(i * CHUNK, (i + 1) * CHUNK));
+  return Array.from({ length: Math.ceil(all.length / size) }, (_, i) => all.slice(i * size, (i + 1) * size));
 };
 
 // Runs a chunk at a time and reports after each one. Answers how many items ran.

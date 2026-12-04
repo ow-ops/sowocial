@@ -14,11 +14,15 @@ export async function requestJson<T>(url: string, { method = 'GET', token, body 
     body: body && JSON.stringify(body),
   });
   if (!res.ok) {
-    const reply = await res.json().catch(() => null);
-    const reason = reply && typeof reply === 'object' && 'error' in reply && typeof reply.error === 'string' ? reply.error : '';
-    throw new MastoHttpError({ statusCode: res.status, message: reason || t('common.requestFailed', { status: res.status }) });
+    throw new MastoHttpError({ statusCode: res.status, message: (await errorReason(res)) || t('common.requestFailed', { status: res.status }) });
   }
   // A reply that only accepts the request has no body.
   if (res.status === 202 || res.status === 204) return undefined as T;
   return (await res.json()) as T;
+}
+
+// The `error` a failed reply gives, or an empty string.
+export async function errorReason(res: { json(): Promise<unknown> }) {
+  const reply = await res.json().catch(() => null);
+  return reply && typeof reply === 'object' && 'error' in reply && typeof reply.error === 'string' ? reply.error : '';
 }

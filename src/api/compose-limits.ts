@@ -1,9 +1,10 @@
 import type { Session } from '@/auth/types';
+import { graphemesLeft } from '@/utils/graphemes';
 import { countCharacters } from '@/utils/text';
 
 import { capabilitiesFor } from './backend/capabilities';
 import type { BackendCapabilities } from './backend/types';
-import { graphemeCount, MAX_GRAPHEMES, MAX_IMAGES } from './bsky/compose';
+import { MAX_GRAPHEMES, MAX_IMAGES } from './bsky/compose';
 
 export type PostLimits = { characters: number; reservedPerUrl: number; media: number };
 
@@ -30,6 +31,6 @@ export function charactersLeft(
   { characters, reservedPerUrl }: Pick<PostLimits, 'characters' | 'reservedPerUrl'>,
 ) {
   return capabilities.graphemeLimit
-    ? characters - graphemeCount(status.trim())
+    ? graphemesLeft(status, characters)
     : characters - countCharacters(status + spoilerText, reservedPerUrl);
 }

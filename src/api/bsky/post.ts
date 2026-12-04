@@ -1,9 +1,10 @@
-import { type Agent, XRPCError } from '@atproto/api';
+import { type Agent } from '@atproto/api';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import type { BskyPost } from '@/model/post';
 
 import { buildEmbed, buildLabels, postgateRules, replyRefs, strongRef, threadgateAllow, type PostImage } from './compose';
+import { orMissing } from './records';
 import { detectRichText } from './richtext';
 import { uploadBskyVideo, type PostVideo } from './video';
 import {
@@ -58,13 +59,8 @@ async function applyInteractions(agent: Agent, uri: string, { replies, quotes }:
 
 // With a caller-chosen record key an earlier attempt that the server accepted is found by its key, not posted twice.
 async function existingPost(agent: Agent, rkey: string) {
-  try {
-    const { uri, cid } = await agent.app.bsky.feed.post.get({ repo: agent.assertDid, rkey });
-    return { uri, cid };
-  } catch (error) {
-    if (error instanceof XRPCError && error.error === 'RecordNotFound') return null;
-    throw error;
-  }
+  const post = await orMissing(agent.app.bsky.feed.post.get({ repo: agent.assertDid, rkey }));
+  return post && { uri: post.uri, cid: post.cid };
 }
 
 export async function createBskyPost(agent: Agent, params: BskyPostParams, signal: AbortSignal) {

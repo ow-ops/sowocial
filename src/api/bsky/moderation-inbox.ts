@@ -7,6 +7,7 @@ import { accountPath } from '@/hooks/use-open-account';
 import { t } from '@/i18n';
 import { contentToText } from '@/model/content';
 import type { Post } from '@/model/post';
+import { chunked } from '@/utils/chunked';
 
 import { getAgent, getBskySession } from '../clients';
 import { keys } from '../keys';
@@ -113,10 +114,8 @@ export function reportedSubject(subject: InboxReport['subject'], posts: Map<stri
 }
 
 async function handlesOf(agent: Agent, dids: (string | undefined)[]) {
-  const unique = [...new Set(dids.filter((did): did is string => !!did))];
-  const batches: string[][] = [];
-  for (let i = 0; i < unique.length; i += GET_PROFILES_LIMIT) batches.push(unique.slice(i, i + GET_PROFILES_LIMIT));
-  const results = await Promise.all(batches.map((actors) => agent.getProfiles({ actors })));
+  const unique = new Set(dids.filter((did): did is string => !!did));
+  const results = await Promise.all(chunked(unique, GET_PROFILES_LIMIT).map((actors) => agent.getProfiles({ actors })));
   return new Map(results.flatMap(({ data }) => data.profiles.map((p) => [p.did, p.handle] as const)));
 }
 

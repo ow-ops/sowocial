@@ -1,4 +1,4 @@
-import { AtUri, RichText, XRPCError, type Agent, type AppBskyActorLink } from '@atproto/api';
+import { AtUri, RichText, type Agent, type AppBskyActorLink } from '@atproto/api';
 
 import { describeBskyError } from '@/auth/bsky-errors';
 import { t } from '@/i18n';
@@ -6,6 +6,7 @@ import { t } from '@/i18n';
 import type { EditableProfile, ProfileEdit } from '../backend/types';
 import { fileBytes } from '../local-file';
 import { compress } from './post';
+import { orMissing } from './records';
 
 const NAME_LIMIT = 64;
 const BIO_LIMIT = 256;
@@ -14,15 +15,6 @@ const MAX_LINKS = 10;
 
 type LinkRecord = { uri: string; cid: string; value: AppBskyActorLink.Record };
 type LinkInput = { title: string; url: string };
-
-export async function orMissing<T>(request: Promise<T>) {
-  try {
-    return await request;
-  } catch (error) {
-    if (error instanceof XRPCError && error.error === 'RecordNotFound') return undefined;
-    throw error;
-  }
-}
 
 // Read from the repo rather than the profile view, which leaves out links that were taken down.
 async function linkRecords(agent: Agent): Promise<LinkRecord[]> {

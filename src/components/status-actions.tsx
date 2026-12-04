@@ -169,7 +169,7 @@ export function SharedActionBar({
     <View style={compact ? styles.actionsCompact : [styles.actions, { marginHorizontal: -inset }]}>
       {column(
         'reply',
-        <ActionButton
+        <StatusActionButton
           icon={{ ios: 'bubble.left', android: 'chat_bubble', web: 'chat_bubble' }}
           label={t('status.actions.reply')}
           count={counts.reply}
@@ -184,7 +184,7 @@ export function SharedActionBar({
       {TOGGLES.filter((action) => toggleAvailable(status, action)).map((action) => {
         const wrap = (node: ReactNode) => (action === 'bookmark' ? node : column(action, node));
         const button = (onPress: () => void) => (
-          <ActionButton
+          <StatusActionButton
             key={action}
             active={isActive[action]}
             icon={isActive[action] ? ICONS[action].on : ICONS[action].off}
@@ -215,7 +215,7 @@ export function SharedActionBar({
         status={status}
         icon={{ name: MORE_ICON, color: theme.muted, size: iconSize }}
         trigger={(onPress) => (
-          <ActionButton
+          <StatusActionButton
             icon={MORE_ICON}
             label={t('status.actions.more')}
             count={null}
@@ -282,7 +282,7 @@ function Column({ count, children }: { count: number | null; children: ReactNode
   );
 }
 
-export function ActionButton(props: {
+export function StatusActionButton(props: {
   active?: boolean;
   icon: SymbolViewProps['name'];
   weight?: SymbolViewProps['weight'];

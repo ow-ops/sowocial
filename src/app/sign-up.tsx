@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, Switch, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type TextInputProps } from 'react-native';
 
 import {
   canResendConfirmation,
@@ -16,7 +16,7 @@ import {
 import { useSignUpInfo } from '@/auth/use-sign-up-info';
 import { Button } from '@/components/button';
 import { DateTimeField } from '@/components/date-time-field';
-import { Row, Section, SettingsScreen } from '@/components/settings';
+import { Section, SettingsScreen, ToggleRow } from '@/components/settings';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -183,20 +183,7 @@ export default function SignUpScreen() {
       )}
 
       <Section title={t('auth.signUp.agreement')}>
-        <Row
-          title={t('auth.signUp.agree', { server: name })}
-          role="switch"
-          selected={agreed}
-          onPress={() => setAgreed(!agreed)}
-          trailing={
-            <Switch
-              value={agreed}
-              onValueChange={setAgreed}
-              trackColor={{ true: theme.primary }}
-              accessibilityLabel={t('auth.signUp.agree', { server: name })}
-            />
-          }
-        />
+        <ToggleRow title={t('auth.signUp.agree', { server: name })} value={agreed} onChange={setAgreed} />
         {errors.agreement ? (
           <ThemedText type="meta" themeColor="danger">
             {errors.agreement.description}

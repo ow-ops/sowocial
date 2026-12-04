@@ -83,12 +83,9 @@ export function toInteractionPolicy(interactions: PostInteractions, visibility: 
   const everyone = widest(visibility);
   const rules = (interaction: Interaction): PolicyRules => {
     if (interaction === 'reblog' && visibility === 'private') return { automaticApproval: ['author'], manualApproval: [] };
-    const audience = shownAudience(interactions[AUDIENCE_FIELDS[interaction]] ?? 'everyone', visibility);
-    if (audience === shownAudience('everyone', visibility)) return { automaticApproval: [everyone], manualApproval: [] };
-    return {
-      automaticApproval: audience === 'nobody' ? ['author'] : ['author', audience],
-      manualApproval: interactions.approval?.includes(interaction) ? [everyone] : [],
-    };
+    const { audience, open, asking } = interactionSetting(interactions, interaction, visibility);
+    if (open) return { automaticApproval: [everyone], manualApproval: [] };
+    return { automaticApproval: audience === 'nobody' ? ['author'] : ['author', audience], manualApproval: asking ? [everyone] : [] };
   };
   return { canReply: rules('reply'), canReblog: rules('reblog'), canFavourite: rules('favourite') };
 }
