@@ -7,6 +7,7 @@ import type { RichContent } from '@/model/content';
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('@/hooks/use-open-account', () => ({ useOpenAccount: () => jest.fn(), useAccountHref: () => (id: string) => `/account/${id}` }));
 jest.mock('@/hooks/use-open-url', () => ({ useOpenUrl: () => jest.fn() }));
+jest.mock('@/hooks/use-tag-href', () => ({ useTagHref: () => (name: string) => `/tag/${name}` }));
 
 const contents: [string, RichContent][] = [
   ['plain html', { kind: 'html', html: '<p>first line</p><p>second line</p>', emojis: [] }],

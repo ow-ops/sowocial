@@ -75,6 +75,7 @@ export function StatusBody({ status: original, view, size = 'regular', mediaMaxH
             content={status.content}
             mentions={status.mentions}
             tags={status.tags}
+            account={status.accountKey}
             size={size}
             selectable={size === 'large'}
           />

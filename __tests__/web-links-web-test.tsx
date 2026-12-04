@@ -23,6 +23,11 @@ jest.mock('@/hooks/use-open-account', () => ({
   useOpenAccount: () => mockOpenAccount,
   useAccountHref: () => (id: string) => `/account/${id}`,
 }));
+jest.mock('@/auth/session', () => ({
+  accountKey: (s: { key: string }) => s.key,
+  useActingKey: () => undefined,
+  useSession: () => ({ session: { key: 'active' } }),
+}));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -154,6 +159,17 @@ describe('links in post text on web', () => {
     expect(mockOpenAccount).toHaveBeenCalledWith('did:plc:bob');
     expect(click(anchor('/tag/cats'), { metaKey: true })).toBe(true);
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('opens tags as the account the post was loaded as', async () => {
+    await act(async () =>
+      root.render(
+        <StatusContent content={{ kind: 'segments', segments: [{ type: 'tag', text: '$TSLA', name: '$TSLA' }] }} account="bsky" />,
+      ),
+    );
+
+    expect(click(anchor('/tag/%24TSLA?account=bsky'))).toBe(false);
+    expect(mockPush).toHaveBeenCalledWith('/tag/%24TSLA?account=bsky');
   });
 });
 

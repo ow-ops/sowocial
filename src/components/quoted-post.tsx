@@ -57,7 +57,7 @@ export function QuotedPost({ post: original }: { post: Post }) {
           @{post.author.handle}
         </ThemedText>
       </View>
-      {covered ? <ThemedText themeColor="muted">{covered}</ThemedText> : <StatusContent content={post.content} />}
+      {covered ? <ThemedText themeColor="muted">{covered}</ThemedText> : <StatusContent content={post.content} account={post.accountKey} />}
       {image && !post.sensitive && (
         <Image
           source={image.previewUrl ?? image.url}

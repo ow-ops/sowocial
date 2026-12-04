@@ -9,6 +9,7 @@ import type { Post } from '@/model/post';
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('@/hooks/use-open-account', () => ({ useOpenAccount: () => jest.fn(), useAccountHref: () => (id: string) => `/account/${id}` }));
 jest.mock('@/hooks/use-open-url', () => ({ useOpenUrl: () => jest.fn() }));
+jest.mock('@/hooks/use-tag-href', () => ({ useTagHref: () => (name: string) => `/tag/${name}` }));
 jest.mock('@/utils/haptics', () => ({ tapHaptic: jest.fn() }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

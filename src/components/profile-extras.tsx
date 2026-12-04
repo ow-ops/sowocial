@@ -18,6 +18,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Hairline, Pill, Press, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { accountPath } from '@/hooks/use-open-account';
+import { useTagHref } from '@/hooks/use-tag-href';
 import type { Author } from '@/model/post';
 import { webLink } from '@/utils/web-link';
 
@@ -84,6 +85,7 @@ function Chip({ label, accessibilityLabel, href }: { label: string; accessibilit
 export function FeaturedTags({ id }: { id: string }) {
   const { t } = useTranslation();
   const tags = useFeaturedTags(id, true).data;
+  const tagHref = useTagHref();
   if (!tags?.length) return null;
   return (
     <View accessibilityRole="list" accessibilityLabel={t('profile.featuredTags.label')} style={styles.chips}>
@@ -92,7 +94,7 @@ export function FeaturedTags({ id }: { id: string }) {
           key={tag.id}
           label={`#${tag.name}`}
           accessibilityLabel={t('profile.featuredTags.open', { name: tag.name })}
-          href={`/tag/${encodeURIComponent(tag.name)}`}
+          href={tagHref(tag.name)}
         />
       ))}
     </View>

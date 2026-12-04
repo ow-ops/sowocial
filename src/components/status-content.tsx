@@ -15,6 +15,7 @@ import { ThemedText, useTextStyle, type ThemedTextProps } from '@/components/the
 import { ColumnWidth, Fonts, Spacing } from '@/constants/theme';
 import { useColumn } from '@/hooks/use-column';
 import { useOpenUrl } from '@/hooks/use-open-url';
+import { useTagHref } from '@/hooks/use-tag-href';
 import { useTheme } from '@/hooks/use-theme';
 import type { RichContent, Segment } from '@/model/content';
 import { useAccountHref, useOpenAccount } from '@/hooks/use-open-account';
@@ -105,6 +106,8 @@ type Props = {
   content: RichContent;
   mentions?: Mention[];
   tags?: Hashtag[];
+  // The account the post was loaded as, so its tags open as that account.
+  account?: string;
   size?: 'regular' | 'large';
   muted?: boolean;
   compact?: boolean;
@@ -115,6 +118,7 @@ export function StatusContent({
   content,
   mentions = [],
   tags = [],
+  account,
   size = 'regular',
   muted = false,
   compact = false,
@@ -126,6 +130,7 @@ export function StatusContent({
   const router = useRouter();
   const openAccount = useOpenAccount();
   const accountHref = useAccountHref();
+  const tagHref = useTagHref();
   const openUrl = useOpenUrl();
   const { width } = useColumn();
   const lead = useTextStyle('lead');
@@ -169,8 +174,8 @@ export function StatusContent({
       tags.find((t) => t.url.toLowerCase() === href.toLowerCase())?.name ??
       (className.includes('hashtag') ? href.match(/\/tags?\/([^/?#]+)$/i)?.[1] : undefined);
     if (tag) {
-      const name = decodeURIComponent(tag);
-      return webLink(`/tag/${encodeURIComponent(name)}`, () => router.push(`/tag/${name}`));
+      const href = tagHref(decodeURIComponent(tag), account);
+      return webLink(href, () => router.push(href));
     }
 
     // Relative paths and other schemes never opened, so they get no href.
@@ -194,8 +199,8 @@ export function StatusContent({
             return url && isWebUrl(url) ? webLink(url, () => openUrl(url, true)) : {};
           }
           if (segment.type === 'tag') {
-            const href = `/tag/${encodeURIComponent(segment.name)}`;
-            return webLink(href, () => router.push(href as `/tag/${string}`));
+            const href = tagHref(segment.name, account);
+            return webLink(href, () => router.push(href));
           }
           return isWebUrl(segment.url) ? webLink(segment.url, () => openUrl(segment.url)) : {};
         }}
