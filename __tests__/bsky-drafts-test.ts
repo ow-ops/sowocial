@@ -5,10 +5,6 @@ import { fromBskyDraft, toBskyDraft } from '@/api/bsky/drafts';
 import type { Post } from '@/model/post';
 import type { SavedDraft } from '@/utils/drafts';
 
-jest.mock('@/auth/session', () => ({ useAccountScope: jest.fn() }));
-jest.mock('@/api/clients', () => ({ getAgent: jest.fn() }));
-jest.mock('@/api/backend', () => ({ useCapabilities: jest.fn() }));
-
 const QUOTE = 'at://did:plc:bob/app.bsky.feed.post/3kq';
 const quoted = { protocol: 'bsky', id: 'did:plc:bob@3kq', uri: QUOTE, cid: 'bafyq' } as Post;
 

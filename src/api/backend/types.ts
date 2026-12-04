@@ -1,9 +1,10 @@
 import type { Page } from '@/model/page';
 import type { Author, Notification, Post, Protocol, Relationship, StrongRef } from '@/model/post';
 import type { StarterPack, StarterPackSummary } from '@/model/starter-pack';
+import type { SavedDraft } from '@/utils/drafts';
 
 import type { NotificationFilter, Timeline } from '../keys';
-import type { InteractionControls, PostDraft, VideoDraft } from './draft';
+import type { InteractionControls, PostDraft, PostInteractions, VideoDraft } from './draft';
 
 export type StatusAction = 'favourite' | 'reblog' | 'bookmark';
 
@@ -168,6 +169,8 @@ export type UserList = {
 
 export type ListSettings = Pick<UserList, 'title' | 'repliesPolicy' | 'exclusive' | 'purpose'>;
 
+export type ServerDraft = { draft: SavedDraft; loadable: boolean };
+
 export type StarterPackInput = { name: string; description?: string; tag?: string; language?: string };
 
 export type ResolvedUrl = { type: 'status' | 'account' | 'list' | 'starterPack'; id: string };
@@ -224,4 +227,8 @@ export type Backend = {
   revokeStarterPack(pack: StarterPack): Promise<void>;
   // The packs an account is in.
   featuringStarterPacks(actor: string): Promise<StarterPackSummary[]>;
+  serverDrafts(): Promise<ServerDraft[]>;
+  // Null when the server cannot hold the draft, which then stays on the device.
+  saveServerDraft(draft: SavedDraft, quoted: Post | undefined, interactions: PostInteractions, id: string | undefined): Promise<ServerDraft | null>;
+  deleteServerDraft(id: string): Promise<void>;
 };

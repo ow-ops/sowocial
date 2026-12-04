@@ -1,21 +1,15 @@
 import { AtUri, type Agent, type AppBskyDraftDefs } from '@atproto/api';
-import { useQuery, type QueryClient } from '@tanstack/react-query';
 
-import { useAccountScope } from '@/auth/session';
 import { postId } from '@/model/adapters/bsky';
 import type { Post } from '@/model/post';
 import type { SavedDraft } from '@/utils/drafts';
 
 import type { Audience, PostInteractions } from '../backend/draft';
-import { useCapabilities } from '../backend';
-import { getAgent } from '../clients';
-import { keys } from '../keys';
+import type { ServerDraft } from '../backend/types';
 import { graphemeCount, postgateRules, strongRef, threadgateAllow } from './compose';
 
 const MAX_GRAPHEMES = 1000;
 const MAX_BYTES = 10000;
-
-export type ServerDraft = { draft: SavedDraft; loadable: boolean };
 
 // The lexicon has no reply, and keeps images and videos as paths on the device that saved them, so drafts with
 // either stay on this device. Others keep their posts, quote, language and who can reply or quote.
@@ -83,7 +77,7 @@ export function fromBskyDraft({ id, draft, updatedAt }: AppBskyDraftDefs.DraftVi
   };
 }
 
-async function bskyDrafts(agent: Agent) {
+export async function bskyDrafts(agent: Agent) {
   const drafts: AppBskyDraftDefs.DraftView[] = [];
   let cursor: string | undefined;
   do {
@@ -91,34 +85,24 @@ async function bskyDrafts(agent: Agent) {
     drafts.push(...data.drafts);
     cursor = data.cursor;
   } while (cursor);
-  return drafts;
+  return drafts.map(fromBskyDraft);
 }
 
-export function useServerDrafts() {
-  const { serverDrafts } = useCapabilities();
-  const account = useAccountScope();
-  return useQuery({
-    queryKey: keys.serverDrafts(account),
-    queryFn: () => bskyDrafts(getAgent(account)),
-    select: (views) => views.map(fromBskyDraft),
-    enabled: serverDrafts,
-  });
-}
-
-// getDrafts can lag behind a write, so the cached list is changed in place rather than fetched again.
-export async function saveBskyDraft(queryClient: QueryClient, account: string, draft: AppBskyDraftDefs.Draft, id: string | undefined) {
-  const agent = getAgent(account);
-  const saved = id ?? (await agent.app.bsky.draft.createDraft({ draft })).data.id;
+export async function bskySaveDraft(
+  agent: Agent,
+  saved: SavedDraft,
+  quoted: Post | undefined,
+  interactions: PostInteractions,
+  id: string | undefined,
+): Promise<ServerDraft | null> {
+  const draft = toBskyDraft(saved, quoted, interactions);
+  if (!draft) return null;
+  const serverId = id ?? (await agent.app.bsky.draft.createDraft({ draft })).data.id;
   if (id) await agent.app.bsky.draft.updateDraft({ draft: { id, draft } });
   const now = new Date().toISOString();
-  queryClient.setQueryData<AppBskyDraftDefs.DraftView[]>(
-    keys.serverDrafts(account),
-    (views) => views && [{ id: saved, draft, createdAt: now, updatedAt: now }, ...views.filter((v) => v.id !== saved)],
-  );
-  return saved;
+  return fromBskyDraft({ id: serverId, draft, createdAt: now, updatedAt: now });
 }
 
-export async function deleteBskyDraft(queryClient: QueryClient, account: string, id: string) {
-  await getAgent(account).app.bsky.draft.deleteDraft({ id });
-  queryClient.setQueryData<AppBskyDraftDefs.DraftView[]>(keys.serverDrafts(account), (views) => views?.filter((v) => v.id !== id));
+export async function bskyDeleteDraft(agent: Agent, id: string) {
+  await agent.app.bsky.draft.deleteDraft({ id });
 }

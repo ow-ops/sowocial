@@ -260,5 +260,14 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
     setStarterPackMember: (pack, accountId, member) => apSetStarterPackMember(masto, pack, accountId, member),
     revokeStarterPack: (pack) => apRevokeStarterPack(masto, session.accountId, pack),
     featuringStarterPacks: (actor) => apFeaturingStarterPacks(masto, actor),
+    serverDrafts: async () => {
+      throw unavailable();
+    },
+    saveServerDraft: async () => {
+      throw unavailable();
+    },
+    deleteServerDraft: async () => {
+      throw unavailable();
+    },
   };
 }

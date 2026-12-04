@@ -9,6 +9,7 @@ import { actionFields } from '../cache';
 import { BSKY_CAPABILITIES } from '../backend/capabilities';
 import type { Backend } from '../backend/types';
 import { bskyBookmarksPage, bskySetBookmark } from './bookmarks';
+import { bskyDeleteDraft, bskyDrafts, bskySaveDraft } from './drafts';
 import { runToggle, reserveToggle } from './interactions';
 import {
   bskyCreateList,
@@ -131,6 +132,9 @@ export function createBskyBackend(session: BskySession, agent: Agent): Backend {
     featuringStarterPacks: async () => {
       throw unavailable();
     },
+    serverDrafts: () => bskyDrafts(agent),
+    saveServerDraft: (draft, quoted, interactions, id) => bskySaveDraft(agent, draft, quoted, interactions, id),
+    deleteServerDraft: (id) => bskyDeleteDraft(agent, id),
     report: async ({ accountId, statusIds, comment, category, post }) => {
       const { moderation } = resolveServices(session);
       const [statusId] = statusIds ?? [];

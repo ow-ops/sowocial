@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { deleteBskyDraft, useServerDrafts } from '@/api/bsky/drafts';
+import { deleteServerDraft, useServerDrafts } from '@/api/drafts';
 import { accountKey, useAuthedSession } from '@/auth/session';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
@@ -50,7 +50,7 @@ export default function DraftsScreen() {
     confirmAction(t('compose.drafts.discardConfirm'), t('compose.drafts.discard'), async () => {
       try {
         if (!server) deleteDraft(owner, draft.id);
-        if (draft.serverId) await deleteBskyDraft(queryClient, owner, draft.serverId);
+        if (draft.serverId) await deleteServerDraft(queryClient, owner, draft.serverId);
       } catch (error) {
         showError(t('compose.drafts.deleteFailed'), error instanceof Error ? error.message : undefined);
       }

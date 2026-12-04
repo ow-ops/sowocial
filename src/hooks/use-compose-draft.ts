@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 
 import { useCapabilities } from '@/api/backend';
 import type { PostInteractions } from '@/api/backend/draft';
-import { deleteBskyDraft, saveBskyDraft, toBskyDraft } from '@/api/bsky/drafts';
+import { deleteServerDraft, saveServerDraft } from '@/api/drafts';
 import { t } from '@/i18n';
 import type { Post } from '@/model/post';
 import { deleteDraft, isDraftEmpty, saveDraft, type SavedDraft } from '@/utils/drafts';
@@ -45,13 +45,15 @@ export function useComposeDraft(owner: string, draft: SavedDraft | null, baselin
     if (!serverDrafts || !current || discarded.current) return;
     const snapshot = JSON.stringify(current);
     const empty = isDraftEmpty(current, baseline);
-    const body = empty ? null : toBskyDraft(current, parts.current.quoted, parts.current.interactions);
-    if (!empty && !body) return;
+    const { quoted, interactions } = parts.current;
     writes.current = writes.current.then(async () => {
       try {
-        if (body) serverId.current = await saveBskyDraft(queryClient, owner, body, serverId.current);
-        else if (serverId.current) {
-          await deleteBskyDraft(queryClient, owner, serverId.current);
+        if (!empty) {
+          const saved = await saveServerDraft(queryClient, owner, current, quoted, interactions, serverId.current);
+          if (!saved) return;
+          serverId.current = saved.draft.id;
+        } else if (serverId.current) {
+          await deleteServerDraft(queryClient, owner, serverId.current);
           serverId.current = undefined;
         }
         if (JSON.stringify(latest.current) === snapshot) deleteDraft(owner, current.id);
@@ -79,7 +81,7 @@ export function useComposeDraft(owner: string, draft: SavedDraft | null, baselin
     writes.current = writes.current.then(async () => {
       if (!serverId.current) return;
       try {
-        await deleteBskyDraft(queryClient, owner, serverId.current);
+        await deleteServerDraft(queryClient, owner, serverId.current);
       } catch (error) {
         showError(t('compose.drafts.deleteFailed'), error instanceof Error ? error.message : undefined);
       }

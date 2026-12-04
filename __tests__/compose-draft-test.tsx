@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 
 import { OPEN_INTERACTIONS } from '@/api/backend/draft';
-import { deleteBskyDraft, saveBskyDraft, toBskyDraft } from '@/api/bsky/drafts';
+import { deleteServerDraft, saveServerDraft } from '@/api/drafts';
 import { useComposeDraft } from '@/hooks/use-compose-draft';
 import { deleteDraft, saveDraft, type SavedDraft } from '@/utils/drafts';
 import { showError } from '@/utils/toast';
@@ -14,7 +14,7 @@ jest.mock('expo-router', () => {
   return { useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };
 });
 jest.mock('@/utils/drafts', () => ({ saveDraft: jest.fn(), deleteDraft: jest.fn(), isDraftEmpty: () => false }));
-jest.mock('@/api/bsky/drafts', () => ({ saveBskyDraft: jest.fn(), deleteBskyDraft: jest.fn(), toBskyDraft: jest.fn() }));
+jest.mock('@/api/drafts', () => ({ saveServerDraft: jest.fn(), deleteServerDraft: jest.fn() }));
 jest.mock('@/utils/toast', () => ({ showError: jest.fn() }));
 let mockServerDrafts = false;
 jest.mock('@/api/backend', () => ({ useCapabilities: () => ({ serverDrafts: mockServerDrafts }) }));
@@ -102,11 +102,9 @@ describe('useComposeDraft', () => {
 });
 
 describe('useComposeDraft on an account with server drafts', () => {
-  const body = { posts: [{ text: 'a' }] };
   beforeEach(() => {
     mockServerDrafts = true;
-    jest.mocked(toBskyDraft).mockReturnValue(body);
-    jest.mocked(saveBskyDraft).mockResolvedValue('tid1');
+    jest.mocked(saveServerDraft).mockResolvedValue({ draft: { ...draft('a'), id: 'tid1', serverId: 'tid1' }, loadable: true });
   });
   afterEach(() => {
     mockServerDrafts = false;
@@ -116,25 +114,24 @@ describe('useComposeDraft on an account with server drafts', () => {
     const { unmount } = await render(draft('a'));
     appStateChange('background');
     await jest.runAllTimersAsync();
-    expect(saveBskyDraft).toHaveBeenCalledWith(expect.anything(), 'me', body, undefined);
+    expect(saveServerDraft).toHaveBeenCalledWith(expect.anything(), 'me', draft('a'), undefined, OPEN_INTERACTIONS, undefined);
     expect(deleteDraft).toHaveBeenCalledWith('me', 'auto');
     await unmount();
     await jest.runAllTimersAsync();
-    expect(saveBskyDraft).toHaveBeenLastCalledWith(expect.anything(), 'me', body, 'tid1');
+    expect(saveServerDraft).toHaveBeenLastCalledWith(expect.anything(), 'me', draft('a'), undefined, OPEN_INTERACTIONS, 'tid1');
   });
 
   it('keeps on this device a draft the server cannot hold', async () => {
-    jest.mocked(toBskyDraft).mockReturnValue(null);
+    jest.mocked(saveServerDraft).mockResolvedValue(null);
     const { unmount } = await render(draft('a'));
     await unmount();
     await jest.runAllTimersAsync();
     expect(saveDraft).toHaveBeenCalledTimes(1);
-    expect(saveBskyDraft).not.toHaveBeenCalled();
     expect(deleteDraft).not.toHaveBeenCalled();
   });
 
   it('keeps the draft on this device and says so when the server refuses it', async () => {
-    jest.mocked(saveBskyDraft).mockRejectedValue(new Error('DraftLimitReached'));
+    jest.mocked(saveServerDraft).mockRejectedValue(new Error('DraftLimitReached'));
     const { unmount } = await render(draft('a'));
     await unmount();
     await jest.runAllTimersAsync();
@@ -147,6 +144,6 @@ describe('useComposeDraft on an account with server drafts', () => {
     appStateChange('background');
     result.current();
     await jest.runAllTimersAsync();
-    expect(deleteBskyDraft).toHaveBeenCalledWith(expect.anything(), 'me', 'tid1');
+    expect(deleteServerDraft).toHaveBeenCalledWith(expect.anything(), 'me', 'tid1');
   });
 });
