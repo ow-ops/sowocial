@@ -211,7 +211,8 @@ export type NotificationDetail =
   | { kind: 'reaction'; emoji: string; url?: string }
   | { kind: 'warning'; id: string; action: string; text: string; appealed: boolean }
   | { kind: 'severed'; event: string; target: string; followers: number; following: number; purged: boolean }
-  | { kind: 'report'; id: string; target: Author; comment: string };
+  | { kind: 'report'; id: string; target: Author; comment: string }
+  | { kind: 'fallback'; title: string; summary?: string };
 
 type NotificationFields = {
   id: string;

@@ -56,7 +56,9 @@ export function ExtraNotificationRow({ notification: n, unread }: { notification
   const { detail } = n;
 
   const admin = (kind: 'account' | 'report', id: string) => () => instance && openLink(adminUrl(instance, software, { kind, id }));
-  const person = detail?.kind !== 'warning' && detail?.kind !== 'severed';
+  const opensAccount = detail?.kind !== 'warning' && detail?.kind !== 'severed';
+  // A fallback title already names who did it.
+  const person = opensAccount && detail?.kind !== 'fallback';
 
   let action = t('notifications.more.other', { type: n.nativeType });
   let path: `/account/${string}` | `/post/${string}` = `/account/${n.author.id}`;
@@ -95,6 +97,12 @@ export function ExtraNotificationRow({ notification: n, unread }: { notification
         }
       }
       break;
+    case 'fallback':
+      if (detail?.kind === 'fallback') {
+        action = detail.title;
+        body = detail.summary;
+      }
+      break;
     case 'severed':
       if (detail?.kind === 'severed') {
         action = t(SEVERED_TEXT[detail.event as keyof typeof SEVERED_TEXT] ?? 'notifications.more.severed.default', { target: detail.target });
@@ -108,7 +116,7 @@ export function ExtraNotificationRow({ notification: n, unread }: { notification
     const { post } = n;
     path = `/post/${post.id}`;
     hint = t('notifications.row.opensPost');
-  } else if (!person) {
+  } else if (!opensAccount) {
     hint = '';
   }
 
@@ -127,8 +135,8 @@ export function ExtraNotificationRow({ notification: n, unread }: { notification
     <RowShell
       summary={summary}
       hint={hint}
-      onPress={person || n.post ? () => router.push(path) : () => undefined}
-      href={person || n.post ? path : undefined}
+      onPress={opensAccount || n.post ? () => router.push(path) : () => undefined}
+      href={opensAccount || n.post ? path : undefined}
       icon={ICONS[detail?.kind === 'warning' ? 'moderation_warning' : n.type] ?? ICONS.other}>
       {person && (
         <>

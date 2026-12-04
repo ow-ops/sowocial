@@ -1,10 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
+import type { mastodon } from 'masto';
 
 import { useAccountScope } from '@/auth/session';
 
 import { useCapabilities } from '../backend';
-import { getMasto } from '../clients';
+import { getMasto, type Masto } from '../clients';
 import { keys } from '../keys';
+
+// Mastodon 4.6 is API version 10.
+export const MASTODON_4_6 = 10;
 
 export function useInstance() {
   const { serverInfo } = useCapabilities();
@@ -15,4 +19,23 @@ export function useInstance() {
     staleTime: Infinity,
     enabled: serverInfo,
   });
+}
+
+// GoToSocial and Mastodon before 4.3 report no API version.
+export const hasApiVersion = (instance: Pick<mastodon.v2.Instance, 'apiVersions'> | undefined, version: number) =>
+  Number(instance?.apiVersions?.mastodon ?? 0) >= version;
+
+const instances = new WeakMap<Masto, Promise<mastodon.v2.Instance | undefined>>();
+
+// One lookup per client. A failed lookup counts as no API version and is tried again next time.
+export function serverHasApiVersion(masto: Masto, version: number) {
+  let instance = instances.get(masto);
+  if (!instance) {
+    instance = masto.v2.instance.fetch().catch(() => {
+      instances.delete(masto);
+      return undefined;
+    });
+    instances.set(masto, instance);
+  }
+  return instance.then((found) => hasApiVersion(found, version));
 }

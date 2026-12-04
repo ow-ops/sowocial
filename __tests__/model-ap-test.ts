@@ -1,7 +1,7 @@
 import type { mastodon } from 'masto';
 
 import { groupNotifications } from '@/api/notification-groups';
-import { toAuthor, toNotification, toPost } from '@/model/adapters/ap';
+import { RENDERED_NOTIFICATION_TYPES, toAuthor, toNotification, toPost } from '@/model/adapters/ap';
 import { contentToText, firstContentLink } from '@/model/content';
 
 import accountLocal from './fixtures/account-local.json';
@@ -250,6 +250,21 @@ describe('toNotification', () => {
 
   it('has no post for follows', () => {
     expect(toNotification(notification('n2', 'follow', bob)).post).toBeUndefined();
+  });
+
+  it('reads the fallback text of a type the app does not render', () => {
+    const fallback = { title: '<p>Bob added you to <b>Friends</b></p>', summary: null, details: null };
+    expect(toNotification(notification('n3', 'added_to_collection', bob, { fallback })).detail).toEqual({
+      kind: 'fallback',
+      title: 'Bob added you to Friends',
+      summary: undefined,
+    });
+  });
+
+  it('claims only the types it renders', () => {
+    expect(RENDERED_NOTIFICATION_TYPES).toContain('admin.report');
+    expect(RENDERED_NOTIFICATION_TYPES).not.toContain('added_to_collection');
+    expect(RENDERED_NOTIFICATION_TYPES).not.toContain('emoji_reaction');
   });
 });
 

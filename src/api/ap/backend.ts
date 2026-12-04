@@ -2,7 +2,7 @@ import type { mastodon } from 'masto';
 
 import type { ApSession } from '@/auth/types';
 import { t } from '@/i18n';
-import { toAuthor, toNotification, toPost } from '@/model/adapters/ap';
+import { RENDERED_NOTIFICATION_TYPES, toAuthor, toNotification, toPost } from '@/model/adapters/ap';
 import { pageOf } from '@/model/page';
 import type { Post } from '@/model/post';
 import { fullHandle } from '@/utils/acct';
@@ -14,6 +14,7 @@ import type { Backend, UserList } from '../backend/types';
 import type { Masto } from '../clients';
 import type { NotificationFilter, Timeline } from '../keys';
 import { PAGE_SIZE } from '../pagination';
+import { MASTODON_4_6, serverHasApiVersion } from './instance';
 import { toPollParams } from './poll';
 import { updateApProfile } from './profile';
 import { isScheduled } from './scheduled';
@@ -130,7 +131,8 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
       return null;
     },
     notificationsPage: async (filter, cursor) => {
-      const notifications = await masto.v1.notifications.list({ limit: PAGE_SIZE, maxId: cursor, types: NOTIFICATION_TYPES[filter] });
+      const supportedTypes = (await serverHasApiVersion(masto, MASTODON_4_6)) ? RENDERED_NOTIFICATION_TYPES : undefined;
+      const notifications = await masto.v1.notifications.list({ limit: PAGE_SIZE, maxId: cursor, types: NOTIFICATION_TYPES[filter], supportedTypes });
       return pageOf(notifications.map(toNotification), notifications.at(-1)?.id);
     },
     unreadNotifications: async () => 0,

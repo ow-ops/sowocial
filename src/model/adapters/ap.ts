@@ -2,7 +2,7 @@ import type { mastodon } from 'masto';
 
 import { firstPostLink } from '@/utils/links';
 
-import { htmlContent, pronounsFromFields } from '../content';
+import { contentToText, htmlContent, pronounsFromFields } from '../content';
 import { toReactions } from '../reaction';
 import type {
   Author,
@@ -178,7 +178,7 @@ export function toPost(status: mastodon.v1.Status): Post {
   };
 }
 
-const NOTIFICATION_TYPES: Record<string, NotificationType> = {
+const MASTODON_NOTIFICATION_TYPES = {
   mention: 'mention',
   status: 'post',
   reblog: 'repost',
@@ -193,6 +193,13 @@ const NOTIFICATION_TYPES: Record<string, NotificationType> = {
   'admin.report': 'report',
   severed_relationships: 'severed',
   moderation_warning: 'moderation_warning',
+} satisfies Partial<Record<mastodon.v1.NotificationType, NotificationType>>;
+
+// Sent as `supported_types`: anything else arrives with a fallback text from Mastodon 4.6.
+export const RENDERED_NOTIFICATION_TYPES = Object.keys(MASTODON_NOTIFICATION_TYPES) as mastodon.v1.NotificationType[];
+
+const NOTIFICATION_TYPES: Record<string, NotificationType> = {
+  ...MASTODON_NOTIFICATION_TYPES,
   'pleroma:emoji_reaction': 'reaction',
   emoji_reaction: 'reaction',
 };
@@ -203,7 +210,13 @@ type ReactionFields = {
   emojiReaction?: { name?: string; url?: string };
 };
 
+type FallbackFields = { fallback?: { title: string; summary: string | null } | null };
+
 function notificationDetail(n: mastodon.v1.Notification): NotificationDetail | undefined {
+  const { fallback } = n as FallbackFields;
+  if (fallback) {
+    return { kind: 'fallback', title: contentToText(htmlContent(fallback.title)), summary: fallback.summary ? contentToText(htmlContent(fallback.summary)) : undefined };
+  }
   switch (n.type) {
     case 'moderation_warning': {
       const { id, action, text, appeal } = n.moderationWarning;
