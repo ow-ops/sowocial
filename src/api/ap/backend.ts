@@ -14,11 +14,12 @@ import type { Backend, UserList } from '../backend/types';
 import type { Masto } from '../clients';
 import type { NotificationFilter, Timeline } from '../keys';
 import { PAGE_SIZE } from '../pagination';
-import { MASTODON_4_6, serverHasApiVersion } from './instance';
+import { hasApiVersion, MASTODON_4_6, serverHasApiVersion, serverInstance } from './instance';
 import { toPollParams } from './poll';
 import { toEditableProfile, updateApProfile } from './profile';
 import { isScheduled } from './scheduled';
 import { fediverseSearchQuery, hasPostFilters } from './search-query';
+import { describesProfileImages } from './server-detect';
 import { uploadMedia } from './upload';
 
 const FOLLOW_PAGE_SIZE = 40;
@@ -172,9 +173,14 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
       await masto.v1.reports.create({ accountId, statusIds, comment, forward, category });
     },
     editableProfile: async () => {
-      if (await serverHasApiVersion(masto, MASTODON_4_6)) return toEditableProfile(await masto.v1.profile.fetch());
-      const { displayName, source, avatar, header, locked, bot } = await masto.v1.accounts.verifyCredentials();
+      const instance = await serverInstance(masto);
+      if (hasApiVersion(instance, MASTODON_4_6)) return toEditableProfile(await masto.v1.profile.fetch());
+      const credentials = await masto.v1.accounts.verifyCredentials();
+      const { displayName, source, avatar, header, locked, bot } = credentials;
+      // GoToSocial omits empty descriptions.
+      const { avatarDescription = '', headerDescription = '' } = credentials as { avatarDescription?: string; headerDescription?: string };
       return {
+        ...(instance && describesProfileImages(instance.version) && { avatarAlt: avatarDescription, headerAlt: headerDescription }),
         displayName,
         note: source.note,
         avatar,

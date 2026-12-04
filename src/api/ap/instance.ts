@@ -27,8 +27,8 @@ export const hasApiVersion = (instance: Pick<mastodon.v2.Instance, 'apiVersions'
 
 const instances = new WeakMap<Masto, Promise<mastodon.v2.Instance | undefined>>();
 
-// One lookup per client. A failed lookup counts as no API version and is tried again next time.
-export function serverHasApiVersion(masto: Masto, version: number) {
+// One lookup per client. A failed lookup counts as no instance and is tried again next time.
+export function serverInstance(masto: Masto) {
   let instance = instances.get(masto);
   if (!instance) {
     instance = masto.v2.instance.fetch().catch(() => {
@@ -37,5 +37,7 @@ export function serverHasApiVersion(masto: Masto, version: number) {
     });
     instances.set(masto, instance);
   }
-  return instance.then((found) => hasApiVersion(found, version));
+  return instance;
 }
+
+export const serverHasApiVersion = async (masto: Masto, version: number) => hasApiVersion(await serverInstance(masto), version);

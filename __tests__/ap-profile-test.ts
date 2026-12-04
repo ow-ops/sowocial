@@ -5,6 +5,7 @@ import { fetch } from 'expo/fetch';
 import type { mastodon } from 'masto';
 
 import { toEditableProfile, updateApProfile } from '@/api/ap/profile';
+import { describesProfileImages } from '@/api/ap/server-detect';
 import type { ApSession } from '@/auth/types';
 
 const session: ApSession = { protocol: 'ap', instance: 'https://m.test', token: 't', accountId: '1' };
@@ -62,5 +63,22 @@ describe('updateApProfile', () => {
     const { url, form } = sent();
     expect(url).toBe('https://m.test/api/v1/accounts/update_credentials');
     expect(form.get('show_media')).toBeNull();
+    expect(form.get('avatar_description')).toBeNull();
+  });
+
+  it('sends image descriptions to update_credentials on GoToSocial', async () => {
+    await updateApProfile(session, { displayName: 'Me', note: '', locked: false, bot: false, fields: [], avatarAlt: 'A sloth', headerAlt: '' }, false);
+    const { url, form } = sent();
+    expect(url).toBe('https://m.test/api/v1/accounts/update_credentials');
+    expect(form.get('avatar_description')).toBe('A sloth');
+    expect(form.get('header_description')).toBe('');
+  });
+});
+
+describe('describesProfileImages', () => {
+  it('needs GoToSocial 0.20 or later', () => {
+    expect(describesProfileImages('0.20.0+git-abc')).toBe(true);
+    expect(describesProfileImages('0.19.2')).toBe(false);
+    expect(describesProfileImages('4.5.0')).toBe(false);
   });
 });

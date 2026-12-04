@@ -24,6 +24,9 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
   return { software, quotes };
 }
 
+// GoToSocial 0.20 added avatar and header descriptions to update_credentials.
+export const describesProfileImages = (version: string) => /^0\./.test(version) && atLeast(version, 0, 20);
+
 const ADMINISTRATOR = 0x1;
 const MANAGE_REPORTS = 0x10;
 
