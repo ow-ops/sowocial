@@ -1,8 +1,7 @@
 import { fetch } from 'expo/fetch';
 import { MastoHttpError, type mastodon } from 'masto';
 
-import { serverInstance } from '@/api/ap/api-version';
-import { isGoToSocial } from '@/api/ap/server-detect';
+import { loadServer, serverFeatures } from '@/api/ap/server-detect';
 import type { ApSession } from '@/auth/types';
 
 import { PUSH_RELAY_URL } from './config';
@@ -68,8 +67,7 @@ function params(endpoint: string, p256dh: string, auth: string) {
 }
 
 async function subscribe(masto: mastodon.rest.Client, { instance, token }: PushAccount, endpoint: string, p256dh: string, auth: string) {
-  const server = await serverInstance(masto);
-  if (!server || !isGoToSocial(server.version)) {
+  if ((await serverFeatures(masto))?.software !== 'gotosocial') {
     await masto.v1.push.subscription.create(params(endpoint, p256dh, auth));
     return;
   }
@@ -83,8 +81,8 @@ async function subscribe(masto: mastodon.rest.Client, { instance, token }: PushA
 }
 
 async function vapidKey(masto: mastodon.rest.Client) {
-  const instance = await masto.v2.instance.fetch();
-  return instance.configuration.vapid?.publicKey ?? null;
+  const { instance } = await loadServer(masto);
+  return instance?.configuration.vapid?.publicKey ?? null;
 }
 
 // The server encrypts to our keys and posts to the relay, which forwards the ciphertext to APNs or FCM.
@@ -132,8 +130,7 @@ export async function syncPush(masto: mastodon.rest.Client, account: PushAccount
 
 // GoToSocial subscriptions made before the pending alerts were asked for. masto reads `pending.reply` back as `pendingReply`.
 async function lacksPendingAlerts(masto: mastodon.rest.Client, token: string) {
-  const server = await serverInstance(masto);
-  if (!server || !isGoToSocial(server.version)) return false;
+  if ((await serverFeatures(masto))?.software !== 'gotosocial') return false;
   const current = await masto.v1.push.subscription.fetch().catch(() => null);
   return !!current && isOurSubscription(current.endpoint, token) && !(current.alerts as { pendingReply?: boolean }).pendingReply;
 }

@@ -10,7 +10,8 @@ import { applyReaction, type Reaction } from '@/model/reaction';
 import { patchStatus } from '../cache';
 import { accountOfPost, getMasto } from '../clients';
 import { keys } from '../keys';
-import { useServerFeatures, type ReactionApi } from './server';
+import type { ReactionApi } from './server-detect';
+import { useServerFeature } from './server';
 
 // masto does not type these endpoints, but its client turns any property chain into a request:
 // `.update()` is PUT, `.remove()` DELETE and `.fetch()` GET, and `$select(x)` adds a path segment.
@@ -25,7 +26,7 @@ type ReactionClient = {
 
 const reactionClient = (masto: ReturnType<typeof getMasto>) => masto.v1 as unknown as ReactionClient;
 
-export const useReactionApi = (): ReactionApi | undefined => useServerFeatures().data?.reactions;
+export const useReactionApi = (): ReactionApi | undefined => useServerFeature('reactions');
 
 type Reactors = { name: string; url?: string; accounts: Author[] };
 

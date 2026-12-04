@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useAnnouncements } from '@/api/ap/announcements';
-import { useInstance } from '@/api/ap/instance';
+import { useInstance } from '@/api/ap/server';
 import { Avatar } from '@/components/avatar';
 import { ErrorView } from '@/components/error-view';
 import { Row, Section, SettingsScreen } from '@/components/settings';
@@ -27,14 +27,18 @@ export default function ServerScreen() {
 function ServerDetails() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { data, error, refetch } = useInstance();
+  const { data, isPending, error, refetch } = useInstance();
   const announcements = useAnnouncements().data ?? [];
 
   if (error) return <ErrorView error={error} retry={async () => void (await refetch())} />;
   if (!data) {
     return (
       <SettingsScreen>
-        <ActivityIndicator color={theme.primary} accessibilityLabel={t('settings.server.loading')} />
+        {isPending ? (
+          <ActivityIndicator color={theme.primary} accessibilityLabel={t('settings.server.loading')} />
+        ) : (
+          <ThemedText themeColor="muted">{t('common.unavailable')}</ThemedText>
+        )}
       </SettingsScreen>
     );
   }

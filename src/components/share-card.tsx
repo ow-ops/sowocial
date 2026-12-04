@@ -4,7 +4,7 @@ import type { ComponentRef, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useInstance } from '@/api/ap/instance';
+import { useInstance } from '@/api/ap/server';
 import { capabilitiesFor } from '@/api/backend/capabilities';
 import { useModeratedPost } from '@/api/bsky/moderation';
 import { Avatar } from '@/components/avatar';

@@ -27,7 +27,7 @@ type EditedVisibility = (typeof VISIBILITIES)[number];
 export default function InteractionsScreen() {
   const { t } = useTranslation();
   return (
-    <ServerFeatureGate title={t('settings.interactions.title')} feature={(f) => f.interactionPolicies}>
+    <ServerFeatureGate title={t('settings.interactions.title')} feature="interactionPolicies">
       <PolicySettings />
     </ServerFeatureGate>
   );

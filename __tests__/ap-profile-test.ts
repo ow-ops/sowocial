@@ -1,3 +1,4 @@
+jest.mock('masto', () => ({ MastoHttpError: class extends Error {} }));
 jest.mock('expo/fetch', () => ({ fetch: jest.fn() }));
 jest.mock('@/api/local-file', () => ({ formFile: jest.fn() }));
 
@@ -5,7 +6,7 @@ import { fetch } from 'expo/fetch';
 import type { mastodon } from 'masto';
 
 import { toEditableProfile, toProfileSettings, updateApProfile } from '@/api/ap/profile';
-import { describesProfileImages, removesProfileImages } from '@/api/ap/server-detect';
+import { detectServer } from '@/api/ap/server-detect';
 import type { ApSession } from '@/auth/types';
 
 const session: ApSession = { protocol: 'ap', instance: 'https://m.test', token: 't', accountId: '1' };
@@ -140,11 +141,12 @@ describe('profile settings on save', () => {
   });
 });
 
-describe('describesProfileImages', () => {
-  it('needs GoToSocial 0.20 or later', () => {
-    expect(describesProfileImages('0.20.0+git-abc')).toBe(true);
-    expect(describesProfileImages('0.19.2')).toBe(false);
-    expect(describesProfileImages('4.5.0')).toBe(false);
+describe('image descriptions', () => {
+  it('need GoToSocial 0.20 or the Profile API', () => {
+    expect(detectServer({ version: '0.20.0+git-abc' }).imageDescriptions).toBe(true);
+    expect(detectServer({ version: '0.19.2' }).imageDescriptions).toBe(false);
+    expect(detectServer({ version: '4.5.0' }).imageDescriptions).toBe(false);
+    expect(detectServer({ version: '4.5.0', apiVersions: { mastodon: '9' } }).imageDescriptions).toBe(true);
   });
 });
 
@@ -159,9 +161,9 @@ describe('removing the avatar and header', () => {
   });
 
   it('is offered on GoToSocial 0.16 and on Mastodon once it reports an API version', () => {
-    expect(removesProfileImages({ version: '0.16.0' })).toBe(true);
-    expect(removesProfileImages({ version: '0.15.2' })).toBe(false);
-    expect(removesProfileImages({ version: '4.3.0', apiVersions: { mastodon: '2' } })).toBe(true);
-    expect(removesProfileImages({ version: '4.2.10' })).toBe(false);
+    expect(detectServer({ version: '0.16.0' }).removableImages).toBe(true);
+    expect(detectServer({ version: '0.15.2' }).removableImages).toBe(false);
+    expect(detectServer({ version: '4.3.0', apiVersions: { mastodon: '2' } }).removableImages).toBe(true);
+    expect(detectServer({ version: '4.2.10' }).removableImages).toBe(false);
   });
 });

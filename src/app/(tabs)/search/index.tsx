@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { useServerFeatures } from '@/api/ap/server';
+import { useServerFeature } from '@/api/ap/server';
 import { useCapabilities } from '@/api/backend';
 import type { SearchFilters } from '@/api/backend/types';
 import { useSearch, useSuggestedFollows } from '@/api/search';
@@ -223,7 +223,7 @@ function Explore({ recent, onRun }: { recent: ReturnType<typeof useRecentSearche
   const { bookmarks, favourites, lists, tags, feeds } = useCapabilities();
   const suggestions = useTagSuggestions();
   const people = useSuggestedFollows();
-  const directory = useServerFeatures((f) => f.directory).data;
+  const directory = useServerFeature('directory');
   const tagRows = suggestions.items.slice(0, TAG_COUNT);
 
   return (

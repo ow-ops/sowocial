@@ -14,12 +14,11 @@ import type { Backend, UserList } from '../backend/types';
 import type { Masto } from '../clients';
 import type { NotificationFilter, Timeline } from '../keys';
 import { PAGE_SIZE } from '../pagination';
-import { hasApiVersion, MASTODON_4_6, PROFILE_DESCRIPTIONS, serverHasApiVersion, serverInstance } from './api-version';
 import { toPollParams } from './poll';
 import { toEditableProfile, toProfileSettings, updateApProfile } from './profile';
 import { isScheduled } from './scheduled';
 import { fediverseSearchQuery, hasPostFilters } from './search-query';
-import { describesProfileImages, removesProfileImages } from './server-detect';
+import { serverFeatures } from './server-detect';
 import { uploadMedia } from './upload';
 
 const FOLLOW_PAGE_SIZE = 40;
@@ -97,7 +96,7 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
     profile: async (id) => toAuthor(await masto.v1.accounts.$select(id).fetch()),
     profilePosts: async (id, filter, cursor) => {
       // Mastodon 4.6 can leave private mentions out of profiles.
-      const excludeDirect = (await serverHasApiVersion(masto, MASTODON_4_6)) || undefined;
+      const excludeDirect = (await serverFeatures(masto))?.excludeDirect || undefined;
       const statuses = await masto.v1.accounts.$select(id).statuses.list({ limit: PAGE_SIZE, maxId: cursor, excludeDirect, ...PROFILE_PARAMS[filter] });
       return postPage(statuses.map(toPost));
     },
@@ -136,7 +135,7 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
       return null;
     },
     notificationsPage: async (filter, cursor) => {
-      const supportedTypes = (await serverHasApiVersion(masto, MASTODON_4_6)) ? RENDERED_NOTIFICATION_TYPES : undefined;
+      const supportedTypes = (await serverFeatures(masto))?.notificationFallback ? RENDERED_NOTIFICATION_TYPES : undefined;
       const notifications = await masto.v1.notifications.list({ limit: PAGE_SIZE, maxId: cursor, types: NOTIFICATION_TYPES[filter], supportedTypes });
       return pageOf(notifications.map(toNotification), notifications.at(-1)?.id);
     },
@@ -173,16 +172,16 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
       await masto.v1.reports.create({ accountId, statusIds, comment, forward, category });
     },
     editableProfile: async () => {
-      const instance = await serverInstance(masto);
-      if (hasApiVersion(instance, PROFILE_DESCRIPTIONS)) {
-        return { ...toEditableProfile(await masto.v1.profile.fetch(), hasApiVersion(instance, MASTODON_4_6)), imagesRemovable: true };
+      const features = await serverFeatures(masto);
+      if (features?.profileApi) {
+        return { ...toEditableProfile(await masto.v1.profile.fetch(), features.profileTabs), imagesRemovable: true };
       }
       const credentials = await masto.v1.accounts.verifyCredentials();
       const { displayName, source, avatar, header, locked, bot } = credentials;
       // GoToSocial omits empty descriptions.
       const { avatarDescription = '', headerDescription = '' } = credentials as { avatarDescription?: string; headerDescription?: string };
       return {
-        ...(instance && describesProfileImages(instance.version) && { avatarAlt: avatarDescription, headerAlt: headerDescription }),
+        ...(features?.imageDescriptions && { avatarAlt: avatarDescription, headerAlt: headerDescription }),
         displayName,
         note: source.note,
         avatar,
@@ -191,10 +190,10 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
         bot: !!bot,
         fields: source.fields.map(({ name, value }) => ({ name, value })),
         ...toProfileSettings(credentials),
-        imagesRemovable: !!instance && removesProfileImages(instance),
+        imagesRemovable: !!features?.removableImages,
       };
     },
-    updateProfile: async (edit) => updateApProfile(session, edit, await serverHasApiVersion(masto, PROFILE_DESCRIPTIONS)),
+    updateProfile: async (edit) => updateApProfile(session, edit, !!(await serverFeatures(masto))?.profileApi),
     bookmarksPage: async () => {
       throw unavailable();
     },

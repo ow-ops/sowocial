@@ -8,7 +8,7 @@ import { ServerFeatureGate } from '@/components/server-feature-gate';
 export default function SentFollowRequests() {
   const { t } = useTranslation();
   return (
-    <ServerFeatureGate title={t('profile.followRequests.sentTitle')} feature={(f) => f.outgoingFollowRequests}>
+    <ServerFeatureGate title={t('profile.followRequests.sentTitle')} feature="sentFollowRequests">
       <RequestList />
     </ServerFeatureGate>
   );

@@ -11,7 +11,7 @@ import { toFirstPage } from './pagination';
 
 export const PERSIST_MAX_AGE = 24 * 60 * 60 * 1000;
 // Queries under these roots are kept in memory for PERSIST_MAX_AGE (see query-client.ts); shouldPersist narrows them further.
-export const PERSISTED_ROOTS = ['timeline', 'notifications', 'lists', 'credentials', 'instance'];
+export const PERSISTED_ROOTS = ['timeline', 'notifications', 'lists', 'credentials', 'server'];
 const PERSIST_SCHEMA = 5;
 export const PERSIST_BUSTER = `${Constants.expoConfig?.version ?? '0'}.${PERSIST_SCHEMA}`;
 const WRITE_THROTTLE = 3000;

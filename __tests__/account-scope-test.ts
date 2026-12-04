@@ -47,11 +47,11 @@ describe('account-scoped keys', () => {
     setInitialAccount(ACTIVE);
     client.setQueryData(keys.credentials(ACTIVE), { id: 'mine' });
     client.setQueryData(keys.credentials(OTHER), { id: 'theirs' });
-    client.setQueryData(keys.instance(ACTIVE), { domain: 'mine' });
-    client.setQueryData(keys.instance(OTHER), { domain: 'theirs' });
+    client.setQueryData(keys.server(ACTIVE), { domain: 'mine' });
+    client.setQueryData(keys.server(OTHER), { domain: 'theirs' });
     client.setQueryData<InfiniteData<Page<Post>>>(keys.timeline(OTHER, 'home'), { pages: [{ items: [] }], pageParams: [undefined] });
     const persisted = dehydrate(client, dehydrateOptions).queries.map((q) => q.queryKey);
-    expect(persisted).toEqual([keys.credentials(ACTIVE), keys.instance(ACTIVE)]);
+    expect(persisted).toEqual([keys.credentials(ACTIVE), keys.server(ACTIVE)]);
   });
 
   it("patchStatus changes only the acting account's copies", () => {

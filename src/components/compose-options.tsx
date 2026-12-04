@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { useInstance } from '@/api/ap/instance';
+import { useInstance } from '@/api/ap/server';
 import { newPoll } from '@/api/ap/poll';
 import { useCapabilities } from '@/api/backend';
 import { downloadGif, gifsAvailable, type Gif } from '@/api/gifs';

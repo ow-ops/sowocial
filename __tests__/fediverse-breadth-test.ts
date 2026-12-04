@@ -1,3 +1,5 @@
+jest.mock('masto', () => ({ MastoHttpError: class extends Error {} }));
+
 import type { mastodon } from 'masto';
 
 import { adminUrl, canModerate, detectServer } from '@/api/ap/server-detect';
@@ -91,13 +93,20 @@ describe('detectServer', () => {
   });
 
   it('lists sent follow requests on GoToSocial 0.20 only', () => {
-    expect(detectServer(instance({ version: '0.20.0' })).outgoingFollowRequests).toBe(true);
-    expect(detectServer(instance({})).outgoingFollowRequests).toBe(false);
+    expect(detectServer(instance({ version: '0.20.0' })).sentFollowRequests).toBe(true);
+    expect(detectServer(instance({})).sentFollowRequests).toBe(false);
   });
 
   it('shows nothing on vanilla Mastodon and GoToSocial', () => {
     expect(detectServer(instance({})).reactions).toBeUndefined();
-    expect(detectServer(instance({ version: '0.19.0 git-abc' }))).toEqual({ software: 'gotosocial', quotes: false, interactionPolicies: false, outgoingFollowRequests: false, directory: false, migration: true });
+    expect(detectServer(instance({ version: '0.19.0 git-abc' }))).toMatchObject({
+      software: 'gotosocial',
+      quotes: false,
+      interactionPolicies: false,
+      sentFollowRequests: false,
+      directory: false,
+      migration: true,
+    });
   });
 
   it('moves accounts on GoToSocial 0.14 and later only', () => {

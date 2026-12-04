@@ -9,9 +9,8 @@ import { toPoll, toPost } from '@/model/adapters/ap';
 import type { Media, Poll, Post } from '@/model/post';
 import { showToast } from '@/utils/toast';
 
-import { useInteractionPolicies } from './ap/interaction-policies';
 import { useInvalidateScheduled } from './ap/scheduled-posts';
-import { useServerFeatures } from './ap/server';
+import { useServerFeature } from './ap/server';
 import { backendForPost, getBackend, useBackend, useCapabilities } from './backend';
 import { GTS_INTERACTION_CONTROLS } from './backend/capabilities';
 import type { PostDraft } from './backend/draft';
@@ -30,13 +29,13 @@ const ownerOf = (post: Post, actingKey: string) => post.accountKey ?? actingKey;
 
 export function useCanWriteQuotes() {
   const { quotes } = useCapabilities();
-  const supported = useServerFeatures((features) => features.quotes).data;
+  const supported = useServerFeature('quotes');
   return quotes === 'always' || !!supported;
 }
 
 export function useInteractionControls() {
   const { interactionControls } = useCapabilities();
-  const policies = useInteractionPolicies();
+  const policies = useServerFeature('interactionPolicies');
   return interactionControls ?? (policies ? GTS_INTERACTION_CONTROLS : null);
 }
 

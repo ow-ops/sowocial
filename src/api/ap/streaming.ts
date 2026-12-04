@@ -12,7 +12,7 @@ import type { Post } from '@/model/post';
 import { applyEdits, patchStatus, removeStatus } from '../cache';
 import { keys, timelineId, type Timeline } from '../keys';
 import { getMasto } from '../clients';
-import { useInstance } from './instance';
+import { useInstance } from './server';
 import { isNewer } from './markers';
 import { getPending, markOverflowed, setPending } from '../pending';
 import { fetchTimelinePage } from './backend';

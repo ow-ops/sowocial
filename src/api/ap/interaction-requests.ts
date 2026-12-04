@@ -9,7 +9,7 @@ import { keys } from '../keys';
 import { handlesError, toastFailure } from '../mutation-meta';
 import { usePagedList } from '../paged-list';
 import { PAGE_SIZE } from '../pagination';
-import { useInteractionPolicies } from './interaction-policies';
+import { useServerFeature } from './server';
 
 type ListParams = { statusId?: string; favourites?: boolean; replies?: boolean; reblogs?: boolean; limit: number };
 
@@ -31,7 +31,7 @@ const lookupsKey = (account: string) => keys.accountList(account, 'interaction-r
 
 export function useInteractionRequests() {
   const account = useAccountScope();
-  return usePagedList(listKey(account), () => requestsOf(account).list({ limit: PAGE_SIZE }), toInteractionRequest, useInteractionPolicies());
+  return usePagedList(listKey(account), () => requestsOf(account).list({ limit: PAGE_SIZE }), toInteractionRequest, !!useServerFeature('interactionPolicies'));
 }
 
 // GoToSocial gives no count, so there is one only once a page shorter than a full one has ended the list.
@@ -64,7 +64,7 @@ export function useNotificationRequest(n: Notification, interaction: RequestedIn
       });
       return requests.map(toInteractionRequest).find(isRequestOf(n, interaction)) ?? null;
     },
-    enabled: useInteractionPolicies(),
+    enabled: !!useServerFeature('interactionPolicies'),
   });
 }
 

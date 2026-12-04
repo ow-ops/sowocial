@@ -4,11 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { useSessionProfile } from '@/api/accounts';
+import { serverQuery } from '@/api/ap/server';
 import type { PostDraft } from '@/api/backend/draft';
-import { getMasto } from '@/api/clients';
 import { limitsFromServer } from '@/api/compose-limits';
 import { type CrossBlock, type CrossTarget, crossTarget, fitCrossPost } from '@/api/cross-post';
-import { keys } from '@/api/keys';
 import { accountKey, useSession } from '@/auth/session';
 import type { Session } from '@/auth/types';
 import { Avatar } from '@/components/avatar';
@@ -27,16 +26,14 @@ export type CrossAccount = Candidate & ({ status: 'loading' | 'failed' } | { sta
 function useCrossAccounts(candidates: Candidate[], shown: boolean): CrossAccount[] {
   const instances = useQueries({
     queries: candidates.map(({ key, session }) => ({
-      queryKey: keys.instance(key),
-      queryFn: () => getMasto(key).v2.instance.fetch(),
-      staleTime: Infinity,
+      ...serverQuery(key),
       enabled: shown && limitsFromServer(session),
     })),
   });
   return candidates.map((candidate, i) => {
     const { data, isError } = instances[i];
-    const target = crossTarget(candidate.session, data?.configuration.statuses);
-    return target ? { ...candidate, status: 'ready', target } : { ...candidate, status: isError ? 'failed' : 'loading' };
+    const target = crossTarget(candidate.session, data?.instance?.configuration.statuses);
+    return target ? { ...candidate, status: 'ready', target } : { ...candidate, status: isError || data ? 'failed' : 'loading' };
   });
 }
 

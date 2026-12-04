@@ -65,7 +65,7 @@ beforeEach(() => {
   mockKv.clear();
   mockNative = null;
   jest.resetAllMocks();
-  masto.v2.instance.fetch.mockResolvedValue({ configuration: { vapid: { publicKey: 'vapid' } } });
+  masto.v2.instance.fetch.mockResolvedValue({ version: '4.3.0', configuration: { vapid: { publicKey: 'vapid' } } });
   masto.v1.push.subscription.fetch.mockRejectedValue(new Error('404'));
 });
 

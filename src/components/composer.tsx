@@ -8,7 +8,7 @@ import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboa
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAccount, usePostingDefaults } from '@/api/accounts';
-import { useInstance } from '@/api/ap/instance';
+import { useInstance } from '@/api/ap/server';
 import { useDefaultInteractions } from '@/api/ap/interaction-policies';
 import type { Suggestion } from '@/api/ap/suggestions';
 import { useCapabilities } from '@/api/backend';

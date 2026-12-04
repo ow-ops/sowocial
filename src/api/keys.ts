@@ -65,11 +65,10 @@ export const keys = {
   accountExtras: (account: string, kind: 'featured-tags' | 'endorsements' | 'familiar', id: string) =>
     of(account, 'account-extras', kind, id),
   accountList: (account: string, ...parts: string[]) => of(account, 'account-list', ...parts),
-  instance: (account: string) => of(account, 'instance'),
+  server: (account: string) => of(account, 'server'),
   // Unauthenticated, so shared by every account.
   instanceTimeline: (domain: string) => ['instance-timeline', domain] as const,
   publicPost: (domain: string, id: string) => ['public-post', domain, id] as const,
-  serverFeatures: (account: string) => of(account, 'server-features'),
   interactionPolicies: (account: string) => of(account, 'interaction-policies'),
   announcements: (account: string) => of(account, 'announcements'),
   reactors: (account: string, id: string) => of(account, 'reactors', id),

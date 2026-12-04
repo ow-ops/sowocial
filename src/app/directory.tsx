@@ -15,7 +15,7 @@ const ORDERS: DirectoryOrder[] = ['active', 'new'];
 export default function Directory() {
   const { t } = useTranslation();
   return (
-    <ServerFeatureGate title={t('timeline.directory.title')} feature={(f) => f.directory}>
+    <ServerFeatureGate title={t('timeline.directory.title')} feature="directory">
       <DirectoryList />
     </ServerFeatureGate>
   );

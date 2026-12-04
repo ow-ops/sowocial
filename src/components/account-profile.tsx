@@ -11,7 +11,7 @@ import { useAccountPinned, useProfileStatuses, useSetAccountNote, type ProfileTa
 import { capabilitiesFor } from '@/api/backend/capabilities';
 import { keys } from '@/api/keys';
 import { useAccount, useRelationship } from '@/api/accounts';
-import { useInstance } from '@/api/ap/instance';
+import { useInstance } from '@/api/ap/server';
 import { useAccountScope, useAuthedSession } from '@/auth/session';
 import { AccountQuickSwitch } from '@/components/account-quick-switch';
 import { Avatar } from '@/components/avatar';

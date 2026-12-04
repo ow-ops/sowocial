@@ -11,13 +11,13 @@ import { handlesError, toastFailure } from '../mutation-meta';
 import { t } from '@/i18n';
 import { showToast } from '@/utils/toast';
 
-import { useServerFeatures } from './server';
+import { useServerFeature } from './server';
 import { canModerate } from './server-detect';
 
 // Reports and their accounts are read and written with the granular admin scopes from MODERATION_SCOPES.
 export function useCanModerate() {
   const { serverInfo } = useCapabilities();
-  const software = useServerFeatures().data?.software;
+  const software = useServerFeature('software');
   const account = useAccountScope();
   // Shares the credentials query with usePostingDefaults: the public account object has no role permissions.
   const { data: role } = useQuery({

@@ -2,10 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 import { useCapabilities } from '@/api/backend';
 import { useHomeSources } from '@/api/home-sources';
-import { useInteractionPolicies } from '@/api/ap/interaction-policies';
 import { useInteractionRequestCount } from '@/api/ap/interaction-requests';
 import { useFollowRequestCount } from '@/api/ap/profile-extras';
-import { useServerFeatures } from '@/api/ap/server';
+import { useServerFeature } from '@/api/ap/server';
 import { useTrendsAvailable } from '@/api/ap/trends';
 import { Row, Section, SettingsScreen } from '@/components/settings';
 
@@ -47,10 +46,10 @@ function FediverseMore() {
   const { t } = useTranslation();
   const trends = useTrendsAvailable().data;
   const requests = useFollowRequestCount();
-  const interactionPolicies = useInteractionPolicies();
+  const interactionPolicies = useServerFeature('interactionPolicies');
   const interactionRequests = useInteractionRequestCount();
-  const sentRequests = useServerFeatures((features) => features.outgoingFollowRequests).data;
-  const directory = useServerFeatures((features) => features.directory).data;
+  const sentRequests = useServerFeature('sentFollowRequests');
+  const directory = useServerFeature('directory');
   const { accounts } = useHomeSources();
   return (
     <SettingsScreen title={t('common.nav.more')}>

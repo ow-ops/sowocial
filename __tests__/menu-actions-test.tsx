@@ -35,7 +35,7 @@ jest.mock('@/api/accounts', () => ({
   useBlockDomain: () => ({ mutate: jest.fn() }),
   useRelationship: () => ({ data: mockState.relationship }),
 }));
-jest.mock('@/api/ap/instance', () => ({ useInstance: () => ({ data: { domain: 'social.example' } }) }));
+jest.mock('@/api/ap/server', () => ({ useInstance: () => ({ data: { domain: 'social.example' } }) }));
 jest.mock('@/api/ap/profile-extras', () => ({
   useEndorseAccount: () => ({ mutate: jest.fn() }),
   useFollowOptions: () => ({ mutate: jest.fn() }),

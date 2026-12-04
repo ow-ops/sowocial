@@ -14,7 +14,7 @@ import { copyText } from '@/utils/share';
 export default function Migration() {
   const { t } = useTranslation();
   return (
-    <ServerFeatureGate title={t('settings.migration.title')} feature={(f) => f.migration}>
+    <ServerFeatureGate title={t('settings.migration.title')} feature="migration">
       <MigrationSettings />
     </ServerFeatureGate>
   );

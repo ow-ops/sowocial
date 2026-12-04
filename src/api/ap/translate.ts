@@ -12,7 +12,7 @@ import { showError } from '@/utils/toast';
 
 import { handlesError } from '../mutation-meta';
 import { accountOfPost, getMasto } from '../clients';
-import { keys } from '../keys';
+import { serverQuery } from './server';
 
 const userLanguage = () => getLocales()[0]?.languageCode ?? 'en';
 
@@ -32,12 +32,10 @@ export function useCanTranslate(post: Post) {
   const activeKey = accountKey(useAuthedSession());
   const account = post.accountKey ?? activeKey;
   const { data } = useQuery({
-    queryKey: keys.instance(account),
-    queryFn: () => getMasto(account).v2.instance.fetch(),
-    staleTime: Infinity,
+    ...serverQuery(account),
     enabled: post.protocol === 'ap',
   });
-  return post.protocol === 'ap' && !!data?.configuration.translation.enabled && needsTranslation(post.language, userLanguage());
+  return post.protocol === 'ap' && !!data?.instance?.configuration.translation.enabled && needsTranslation(post.language, userLanguage());
 }
 
 const isNotAvailable = (error: unknown) =>

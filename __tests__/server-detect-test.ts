@@ -1,0 +1,59 @@
+jest.mock('masto', () => ({
+  MastoHttpError: class extends Error {
+    statusCode: number;
+    constructor({ statusCode, message }: { statusCode: number; message: string }) {
+      super(message);
+      this.statusCode = statusCode;
+    }
+  },
+}));
+
+import { MastoHttpError } from 'masto';
+
+import { detectServer, loadServer, serverFeatures } from '@/api/ap/server-detect';
+import type { Masto } from '@/api/clients';
+
+const client = (v2: jest.Mock, v1 = jest.fn()) => ({ v2: { instance: { fetch: v2 } }, v1: { instance: { fetch: v1 } } }) as unknown as Masto;
+
+describe('detectServer from the Mastodon API version', () => {
+  it('uses the Profile API from version 9 and the 4.6 features from version 10', () => {
+    expect(detectServer({ version: '4.5.0', apiVersions: { mastodon: '9' } })).toMatchObject({ profileApi: true, profileTabs: false, excludeDirect: false });
+    expect(detectServer({ version: '4.6.0', apiVersions: { mastodon: '10' } })).toMatchObject({
+      profileApi: true,
+      profileTabs: true,
+      excludeDirect: true,
+      notificationFallback: true,
+    });
+  });
+
+  it('treats a missing version as none', () => {
+    expect(detectServer({ version: '4.2.0' })).toMatchObject({ profileApi: false, excludeDirect: false, notificationFallback: false });
+  });
+});
+
+describe('loadServer', () => {
+  it('looks the server up once', async () => {
+    const fetch = jest.fn().mockResolvedValue({ version: '4.6.0', apiVersions: { mastodon: '10' } });
+    const masto = client(fetch);
+    expect((await serverFeatures(masto))?.excludeDirect).toBe(true);
+    expect((await serverFeatures(masto))?.excludeDirect).toBe(true);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers with no features when the lookup fails, and tries again later', async () => {
+    const fetch = jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ version: '4.6.0', apiVersions: { mastodon: '10' } });
+    const masto = client(fetch);
+    expect(await serverFeatures(masto)).toBeUndefined();
+    expect((await serverFeatures(masto))?.excludeDirect).toBe(true);
+  });
+
+  it('reads the v1 instance once when the server has no v2 one', async () => {
+    const v2 = jest.fn().mockRejectedValue(new MastoHttpError({ statusCode: 404, message: 'Not found' } as never));
+    const v1 = jest.fn().mockResolvedValue({ version: '2.7.2 (compatible; Akkoma 3.13.0)', pleroma: { metadata: { features: ['pleroma_emoji_reactions'] } } });
+    const masto = client(v2, v1);
+    expect(await loadServer(masto)).toEqual({ legacy: expect.objectContaining({ version: expect.any(String) }) });
+    expect((await serverFeatures(masto))?.reactions).toBe('pleroma');
+    expect(v2).toHaveBeenCalledTimes(1);
+    expect(v1).toHaveBeenCalledTimes(1);
+  });
+});

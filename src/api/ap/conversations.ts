@@ -9,7 +9,7 @@ import type { Author, Post } from '@/model/post';
 
 import { useCapabilities } from '../backend';
 import { getMasto } from '../clients';
-import { useInstance } from './instance';
+import { useInstance } from './server';
 import { keys } from '../keys';
 import { usePagedList } from '../paged-list';
 import { openStream, streamingUrl } from './streaming';

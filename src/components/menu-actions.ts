@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
 import { useAccountModeration, useBlockDomain, useRelationship } from '@/api/accounts';
-import { useInstance } from '@/api/ap/instance';
+import { useInstance } from '@/api/ap/server';
 import { hideTranslation, useCanTranslate, useShownTranslation, useTranslatePost } from '@/api/ap/translate';
 import { useEndorseAccount, useFollowOptions } from '@/api/ap/profile-extras';
 import { useActivitySubscription } from '@/api/bsky/activity-subscriptions';

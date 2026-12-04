@@ -8,7 +8,7 @@ import { ServerFeatureGate } from '@/components/server-feature-gate';
 export default function InteractionRequests() {
   const { t } = useTranslation();
   return (
-    <ServerFeatureGate title={t('notifications.pending.title')} feature={(f) => f.interactionPolicies}>
+    <ServerFeatureGate title={t('notifications.pending.title')} feature="interactionPolicies">
       <RequestList />
     </ServerFeatureGate>
   );

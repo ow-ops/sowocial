@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useCredentialAccount, useUpdateProfile } from '@/api/accounts';
-import { useInstance } from '@/api/ap/instance';
+import { useInstance } from '@/api/ap/server';
 import { useProfileThemes } from '@/api/ap/profile-extras';
 import { useCapabilities } from '@/api/backend';
 import type { EditableProfile, ProfileTabs, WebProfile } from '@/api/backend/types';

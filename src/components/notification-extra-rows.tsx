@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { adminUrl } from '@/api/ap/server-detect';
-import { useServerFeatures } from '@/api/ap/server';
+import { useServerFeature } from '@/api/ap/server';
 import { useApSession } from '@/auth/session';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
@@ -52,7 +52,7 @@ export function ExtraNotificationRow({ notification: n, unread }: { notification
   const { t } = useTranslation();
   const router = useRouter();
   const instance = useApSession()?.instance;
-  const software = useServerFeatures().data?.software ?? 'other';
+  const software = useServerFeature('software') ?? 'other';
   const { detail } = n;
 
   const admin = (kind: 'account' | 'report', id: string) => () => instance && openLink(adminUrl(instance, software, { kind, id }));

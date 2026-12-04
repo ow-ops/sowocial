@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { useInstance } from '@/api/ap/instance';
+import { useInstance } from '@/api/ap/server';
 import { Row } from '@/components/settings';
 
 export function AboutServerRow() {

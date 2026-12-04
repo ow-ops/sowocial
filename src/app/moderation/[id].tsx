@@ -11,7 +11,7 @@ import {
   useSelfAccountId,
   type AccountAction,
 } from '@/api/ap/moderation';
-import { useServerFeatures } from '@/api/ap/server';
+import { useServerFeature } from '@/api/ap/server';
 import { AccountRow } from '@/components/account-row';
 import { Button } from '@/components/button';
 import { ModerationState } from '@/components/moderation-failure';
@@ -38,7 +38,7 @@ export default function ReportDetail() {
 
 function ReportBody({ id, report }: { id: string; report: mastodon.v1.admin.Report }) {
   const { t } = useTranslation();
-  const gotosocial = useServerFeatures().data?.software === 'gotosocial';
+  const gotosocial = useServerFeature('software') === 'gotosocial';
   const selfId = useSelfAccountId();
   const moderate = useModerateReport(id);
   const accountAction = useAccountAction(id, report.targetAccount.id);
