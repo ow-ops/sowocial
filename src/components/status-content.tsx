@@ -106,7 +106,7 @@ type Props = {
   content: RichContent;
   mentions?: Mention[];
   tags?: Hashtag[];
-  // The account the post was loaded as, so its tags open as that account.
+  // The account the post was loaded as, so its mentions and tags open as that account.
   account?: string;
   size?: 'regular' | 'large';
   muted?: boolean;
@@ -168,14 +168,14 @@ export function StatusContent({
   // Points mentions and hashtags at their in-app pages, so the href matches where a click goes.
   const linkFor = (href: string, className = '') => {
     const mention = mentions.find((m) => m.url === href);
-    if (mention) return webLink(accountHref(mention.id), () => openAccount(mention.id));
+    if (mention) return webLink(accountHref(mention.id, account), () => openAccount(mention.id, account));
 
     const tag =
       tags.find((t) => t.url.toLowerCase() === href.toLowerCase())?.name ??
       (className.includes('hashtag') ? href.match(/\/tags?\/([^/?#]+)$/i)?.[1] : undefined);
     if (tag) {
-      const href = tagHref(decodeURIComponent(tag), account);
-      return webLink(href, () => router.push(href));
+      const path = tagHref(decodeURIComponent(tag), account);
+      return webLink(path, () => router.push(path));
     }
 
     // Relative paths and other schemes never opened, so they get no href.
@@ -194,7 +194,7 @@ export function StatusContent({
         linkFor={(segment) => {
           if (segment.type === 'mention') {
             const id = segment.id;
-            if (id) return webLink(accountHref(id), () => openAccount(id));
+            if (id) return webLink(accountHref(id, account), () => openAccount(id, account));
             const url = segment.url;
             return url && isWebUrl(url) ? webLink(url, () => openUrl(url, true)) : {};
           }

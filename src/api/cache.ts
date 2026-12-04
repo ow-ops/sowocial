@@ -1,7 +1,7 @@
 import type { InfiniteData, Query, QueryClient } from '@tanstack/react-query';
 
 import type { Page } from '@/model/page';
-import type { Notification, Post } from '@/model/post';
+import { withAccount, type Notification, type Post } from '@/model/post';
 
 import type { StatusAction } from './backend/types';
 import { accountOf, keys, rootOf } from './keys';
@@ -112,7 +112,7 @@ export function patchStatus(queryClient: QueryClient, account: string, id: strin
   mapCachedStatuses(queryClient, account, (p) => {
     if (!matches(p, id)) return p;
     const updated = update(p);
-    const next = { ...updated, ...(p.accountKey && { accountKey: p.accountKey }), ...(p.gap && { gap: p.gap }) };
+    const next = { ...(p.accountKey ? withAccount(updated, p.accountKey) : updated), ...(p.gap && { gap: p.gap }) };
     if (!p.repostedBy) return next;
     return { ...next, key: p.key, cursor: p.cursor, sortAt: p.sortAt, repostedBy: p.repostedBy, wrapperId: p.wrapperId };
   });

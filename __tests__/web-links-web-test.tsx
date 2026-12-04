@@ -128,7 +128,7 @@ describe('links in post text on web', () => {
 
     expect(anchor('/account/9').getAttribute('data-post-link')).toBe('');
     expect(click(anchor('/account/9'))).toBe(false);
-    expect(mockOpenAccount).toHaveBeenCalledWith('9');
+    expect(mockOpenAccount).toHaveBeenCalledWith('9', undefined);
     expect(click(anchor('/tag/cats'))).toBe(false);
     expect(mockPush).toHaveBeenCalledWith('/tag/cats');
     expect(click(anchor('https://example.com/a'), { metaKey: true })).toBe(true);
@@ -156,7 +156,7 @@ describe('links in post text on web', () => {
 
     expect(anchor('/account/did:plc:bob').getAttribute('data-post-link')).toBe('');
     expect(click(anchor('/account/did:plc:bob'))).toBe(false);
-    expect(mockOpenAccount).toHaveBeenCalledWith('did:plc:bob');
+    expect(mockOpenAccount).toHaveBeenCalledWith('did:plc:bob', undefined);
     expect(click(anchor('/tag/cats'), { metaKey: true })).toBe(true);
     expect(mockPush).not.toHaveBeenCalled();
   });
@@ -170,6 +170,15 @@ describe('links in post text on web', () => {
 
     expect(click(anchor('/tag/%24TSLA?account=bsky'))).toBe(false);
     expect(mockPush).toHaveBeenCalledWith('/tag/%24TSLA?account=bsky');
+  });
+
+  it('opens mentions as the account the post was loaded as', async () => {
+    await act(async () =>
+      root.render(<StatusContent content={{ kind: 'segments', segments: [{ type: 'mention', text: '@bob', id: 'did:plc:bob' }] }} account="bsky" />),
+    );
+
+    click(anchor('/account/did:plc:bob'));
+    expect(mockOpenAccount).toHaveBeenCalledWith('did:plc:bob', 'bsky');
   });
 });
 

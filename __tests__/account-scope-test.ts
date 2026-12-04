@@ -4,7 +4,7 @@ import { patchStatus, removeStatus } from '@/api/cache';
 import { accountOf, keys } from '@/api/keys';
 import { dehydrateOptions, setInitialAccount } from '@/api/persist';
 import type { Page } from '@/model/page';
-import type { Post } from '@/model/post';
+import { withAccount, type Post } from '@/model/post';
 
 const status = (id: string, likes = 0) =>
   ({
@@ -73,6 +73,14 @@ describe('account-scoped keys', () => {
     patchStatus(client, OTHER, '1', like);
     const page = client.getQueryData<InfiniteData<Page<Post>>>(keys.timeline(ACTIVE, 'home'))!.pages[0];
     expect(page.items.map((p) => p.counts.likes)).toEqual([0, 1]);
+  });
+
+  it('keeps a quoted post tagged with the account that loaded it', () => {
+    const quoting = withAccount({ ...status('2'), quote: status('3') }, OTHER);
+    expect(quoting.quote?.accountKey).toBe(OTHER);
+    client.setQueryData(keys.status(ACTIVE, '2'), quoting);
+    patchStatus(client, ACTIVE, '2', (p) => ({ ...like(p), quote: status('3') }));
+    expect(client.getQueryData<Post>(keys.status(ACTIVE, '2'))?.quote?.accountKey).toBe(OTHER);
   });
 
   it("removeStatus drops only the acting account's copy", () => {

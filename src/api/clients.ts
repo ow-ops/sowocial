@@ -4,7 +4,7 @@ import { getBskyAgent } from '@/auth/bsky-loader';
 import { accountKey, findSession } from '@/auth/session';
 import type { ApSession, BskySession } from '@/auth/types';
 import { t } from '@/i18n';
-import type { Post } from '@/model/post';
+import { withAccount, type Post } from '@/model/post';
 
 export type Masto = ReturnType<typeof createRestAPIClient>;
 
@@ -42,4 +42,4 @@ export const isForeign = (post: Post, active: string | null) => !!post.accountKe
 // A foreign post is acted on through the account that owns it.
 export const accountOfPost = (post: Post, actingKey: string) => post.accountKey || actingKey;
 
-export const stampAccount = (posts: Post[], key: string): Post[] => posts.map((p) => ({ ...p, accountKey: key }));
+export const stampAccount = (posts: Post[], key: string): Post[] => posts.map((p) => withAccount(p, key));

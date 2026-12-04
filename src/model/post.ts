@@ -209,6 +209,13 @@ export const canInteract = ({ viewer, capabilities }: Post): Record<Interaction,
   favourite: !viewer.likeDisabled || viewer.liked,
 });
 
+// Tags a post, and the post it quotes, with the account that loaded them, which is the one that acts on them.
+export const withAccount = (post: Post, account: string): Post => ({
+  ...post,
+  accountKey: account,
+  ...(post.quote && { quote: { ...post.quote, accountKey: account } }),
+});
+
 export type StrongRef = { uri: string; cid: string };
 
 export type BskyPost = Extract<Post, { protocol: 'bsky' }>;
