@@ -254,8 +254,9 @@ export function ComposeOptions({
         const audiences = key === 'replies' && isReply && gates.rootOnly ? [] : audiencesFor(gates, key, visibility);
         if (!audiences.length) return null;
         const current = shownAudience(interactions[key] ?? 'everyone', visibility);
+        const widest = current === shownAudience('everyone', visibility);
         const approval = interactions.approval ?? [];
-        const asking = current !== 'everyone' && approval.includes(key);
+        const asking = !widest && approval.includes(key);
         const audience = t(`compose.options.audiences.${current}`);
         const label = t(INTERACTION_CHIPS[key].label, { value: asking ? t('compose.options.withApproval', { value: audience }) : audience });
         return (
@@ -273,7 +274,7 @@ export function ComposeOptions({
                   onPress: () => setInteractions({ [key]: a }),
                 })),
               },
-              ...(gates.approval && current !== 'everyone'
+              ...(gates.approval && !widest
                 ? [
                     {
                       key: 'approval' as const,

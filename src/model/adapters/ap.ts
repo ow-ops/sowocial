@@ -141,7 +141,12 @@ function policyViewer(status: mastodon.v1.Status) {
   };
 }
 
-export function toPost(status: mastodon.v1.Status): Post {
+export const toPost = (status: mastodon.v1.Status): Post => statusToPost(status, true);
+
+// Fetched without an account: GoToSocial then names no viewer in the policy, which would read as every action forbidden.
+export const toVisitorPost = (status: mastodon.v1.Status): Post => statusToPost(status, false);
+
+function statusToPost(status: mastodon.v1.Status, signedIn: boolean): Post {
   const inner = status.reblog ?? status;
   const wrapperId = status.reblog ? status.id : undefined;
   const uid = `ap:${inner.id}`;
@@ -168,7 +173,7 @@ export function toPost(status: mastodon.v1.Status): Post {
     sensitive: inner.sensitive,
     media: inner.mediaAttachments.map(toMedia),
     card: inner.card ? toCard(inner.card) : undefined,
-    quote: quoted ? toPost(quoted) : undefined,
+    quote: quoted ? statusToPost(quoted, signedIn) : undefined,
     quoteLink: quoted ? undefined : firstPostLink(inner.content, url),
     repostedBy: wrapperId ? toAuthor(status.account) : undefined,
     wrapperId,
@@ -184,7 +189,7 @@ export function toPost(status: mastodon.v1.Status): Post {
       pinned: !!inner.pinned,
       muted: !!inner.muted,
       quotable: inner.quoteApproval?.currentUser === 'automatic' || inner.quoteApproval?.currentUser === 'manual',
-      ...policyViewer(inner),
+      ...(signedIn && policyViewer(inner)),
     },
     visibility: inner.visibility,
     poll: inner.poll ? toPoll(inner.poll) : undefined,

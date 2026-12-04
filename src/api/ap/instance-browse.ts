@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { createRestAPIClient, MastoHttpError } from 'masto';
 
-import { toPost } from '@/model/adapters/ap';
+import { toVisitorPost } from '@/model/adapters/ap';
 import { pageOf } from '@/model/page';
 
 import { keys } from '../keys';
@@ -19,7 +19,7 @@ export function useInstanceTimeline(domain: string) {
     queryKey: keys.instanceTimeline(domain),
     queryFn: async ({ pageParam }) => {
       const masto = createRestAPIClient({ url: `https://${domain}` });
-      const posts = (await masto.v1.timelines.public.list({ local: true, limit: PAGE_SIZE, maxId: pageParam })).map(toPost);
+      const posts = (await masto.v1.timelines.public.list({ local: true, limit: PAGE_SIZE, maxId: pageParam })).map(toVisitorPost);
       return pageOf(posts, posts.at(-1)?.cursor);
     },
     ...byPage,
@@ -32,7 +32,7 @@ export function useInstanceTimeline(domain: string) {
 export function usePublicPost(domain: string, id: string) {
   return useQuery({
     queryKey: keys.publicPost(domain, id),
-    queryFn: async () => toPost(await createRestAPIClient({ url: `https://${domain}` }).v1.statuses.$select(id).fetch()),
+    queryFn: async () => toVisitorPost(await createRestAPIClient({ url: `https://${domain}` }).v1.statuses.$select(id).fetch()),
     retry: false,
   });
 }

@@ -7,8 +7,10 @@ import {
   audiencesFor,
   fromInteractionPolicy,
   INTERACTIONS,
+  POLICY_KEYS,
   shownAudience,
   toInteractionPolicy,
+  type Interaction,
   type PostInteractions,
 } from '@/api/backend/draft';
 import { QueryState } from '@/components/query-state';
@@ -49,9 +51,12 @@ function PolicySections({ policies, visibility }: { policies: DefaultPolicies; v
   const update = useUpdateDefaultPolicies();
   const interactions = fromInteractionPolicy(policies[visibility], visibility);
   const approval = interactions.approval ?? [];
-  // Every visibility is sent back, the ones not shown here as the server gave them.
-  const change = (next: Partial<PostInteractions>) =>
-    update.mutate({ ...policies, [visibility]: toInteractionPolicy({ ...interactions, ...next }, visibility)! });
+  // Only the changed rule is replaced; the rest go back as the server gave them, which may say more than this screen.
+  const change = (key: Interaction, next: Partial<PostInteractions>) => {
+    const rule = POLICY_KEYS[key];
+    const changed = toInteractionPolicy({ ...interactions, ...next }, visibility)!;
+    update.mutate({ ...policies, [visibility]: { ...policies[visibility], [rule]: changed[rule] } });
+  };
 
   return INTERACTIONS.map((key) => {
     const audiences = audiencesFor(GTS_INTERACTION_CONTROLS, key, visibility);
@@ -66,14 +71,14 @@ function PolicySections({ policies, visibility }: { policies: DefaultPolicies; v
             title={t(`compose.options.audiences.${audience}`)}
             role="radio"
             selected={current === audience}
-            onPress={() => change({ [key]: audience })}
+            onPress={() => change(key, { [key]: audience })}
           />
         ))}
-        {current !== 'everyone' && (
+        {current !== shownAudience('everyone', visibility) && (
           <ToggleRow
             title={t('compose.options.othersWithApproval')}
             value={asking}
-            onChange={(on) => change({ approval: on ? [...approval, key] : approval.filter((i) => i !== key) })}
+            onChange={(on) => change(key, { approval: on ? [...approval, key] : approval.filter((i) => i !== key) })}
           />
         )}
       </Section>

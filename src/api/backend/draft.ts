@@ -68,7 +68,7 @@ type PolicyRules = { automaticApproval: string[]; manualApproval: string[] };
 
 export type InteractionPolicy = Record<'canReply' | 'canReblog' | 'canFavourite', PolicyRules>;
 
-const POLICY_KEYS = { replies: 'canReply', reblogs: 'canReblog', favourites: 'canFavourite' } as const;
+export const POLICY_KEYS = { replies: 'canReply', reblogs: 'canReblog', favourites: 'canFavourite' } as const;
 
 const widest = (visibility: Visibility) => (visibility === 'private' ? 'followers' : 'public');
 
@@ -78,8 +78,8 @@ export function toInteractionPolicy(interactions: PostInteractions, visibility: 
   const everyone = widest(visibility);
   const rules = (interaction: Interaction): PolicyRules => {
     if (interaction === 'reblogs' && visibility === 'private') return { automaticApproval: ['author'], manualApproval: [] };
-    const audience = interactions[interaction] ?? 'everyone';
-    if (audience === 'everyone') return { automaticApproval: [everyone], manualApproval: [] };
+    const audience = shownAudience(interactions[interaction] ?? 'everyone', visibility);
+    if (audience === shownAudience('everyone', visibility)) return { automaticApproval: [everyone], manualApproval: [] };
     return {
       automaticApproval: audience === 'nobody' ? ['author'] : ['author', audience],
       manualApproval: interactions.approval?.includes(interaction) ? [everyone] : [],

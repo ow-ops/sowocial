@@ -9,7 +9,7 @@ import type { mastodon } from 'masto';
 import { updateDefaultPolicies } from '@/api/ap/interaction-policies';
 import { GTS_INTERACTION_CONTROLS } from '@/api/backend/capabilities';
 import { audiencesFor, fromInteractionPolicy, OPEN_INTERACTIONS, toInteractionPolicy, type InteractionPolicy } from '@/api/backend/draft';
-import { toPost } from '@/model/adapters/ap';
+import { toPost, toVisitorPost } from '@/model/adapters/ap';
 
 import accountLocal from './fixtures/account-local.json';
 import statusFixture from './fixtures/status.json';
@@ -55,6 +55,12 @@ describe('fromInteractionPolicy', () => {
     expect(fromInteractionPolicy(privateDefault, 'private')).toMatchObject({ replies: 'everyone', reblogs: 'nobody', favourites: 'everyone' });
   });
 
+  it('asks no approval when followers are everyone who can see the post', () => {
+    const choice = { ...OPEN_INTERACTIONS, favourites: 'followers' as const, approval: ['favourites' as const] };
+    expect(toInteractionPolicy(choice, 'private')?.canFavourite).toEqual(rules(['followers']));
+    expect(fromInteractionPolicy(toInteractionPolicy(choice, 'private')!, 'private')).toMatchObject({ favourites: 'everyone', approval: [] });
+  });
+
   it('round-trips a choice', () => {
     const choice = { replies: 'following' as const, quotes: true, reblogs: 'nobody' as const, favourites: 'everyone' as const, approval: ['reblogs' as const] };
     expect(fromInteractionPolicy(toInteractionPolicy(choice, 'public')!, 'public')).toEqual(choice);
@@ -82,6 +88,13 @@ describe('a post’s policy for the viewer', () => {
       }),
     );
     expect(post.viewer).toMatchObject({ replyDisabled: true, reblogDisabled: undefined, likeDisabled: undefined, approval: ['reblog'] });
+  });
+
+  it('ignores the policy of a post fetched without an account, which names no viewer', () => {
+    const interactionPolicy = { canReply: rules(['public']), canReblog: rules(['public']), canFavourite: rules(['public']) };
+    const { viewer } = toVisitorPost(status({ interactionPolicy }));
+    expect([viewer.replyDisabled, viewer.reblogDisabled, viewer.likeDisabled]).toEqual([undefined, undefined, undefined]);
+    expect(toPost(status({ interactionPolicy })).viewer).toMatchObject({ replyDisabled: true, likeDisabled: true });
   });
 
   it('leaves every action open without a policy or with rules named before GoToSocial 0.20', () => {

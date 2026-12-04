@@ -63,7 +63,11 @@ export function useUpdateDefaultPolicies() {
       if (session.protocol !== 'ap') throw new Error(t('status.actions.unavailable'));
       await updateDefaultPolicies(session, policies);
     },
-    onMutate: (policies) => queryClient.setQueryData(keys.interactionPolicies(account), policies),
+    // A refetch still running from an earlier save would bring back what this one replaces.
+    onMutate: async (policies) => {
+      await queryClient.cancelQueries({ queryKey: keys.interactionPolicies(account) });
+      queryClient.setQueryData(keys.interactionPolicies(account), policies);
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: keys.interactionPolicies(account) }),
   });
 }
