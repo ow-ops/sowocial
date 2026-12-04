@@ -42,6 +42,8 @@ function Group({ convo, group }: { convo: ChatConvo; group: NonNullable<ChatConv
   const memberIds = new Set(members.data?.map((m) => m.id));
   const toggle = (did: string, member: boolean) => membership.mutate({ did, member });
   const pendingId = membership.isPending ? membership.variables.did : undefined;
+  // The owner can leave only a locked group, so an open one is locked on the way out.
+  const leaveLabel = t(editable ? 'chat.group.lockAndLeave' : 'chat.group.leave');
 
   const save = () => {
     const trimmed = name.trim();
@@ -83,19 +85,19 @@ function Group({ convo, group }: { convo: ChatConvo; group: NonNullable<ChatConv
         </Section>
       )}
 
-      {(!group.owned || group.locked) && (
-        <Button
-          label={t('chat.group.leave')}
-          variant="outline"
-          destructive
-          loading={leave.isPending}
-          onPress={() =>
-            confirmAction(t('chat.group.leaveConfirm', { name: convo.title }), t('chat.group.leave'), () =>
-              leave.mutate(undefined, { onSuccess: () => router.dismissTo('/messages') }),
-            )
-          }
-        />
-      )}
+      <Button
+        label={leaveLabel}
+        variant="outline"
+        destructive
+        loading={leave.isPending}
+        onPress={() =>
+          confirmAction(
+            t(editable ? 'chat.group.lockAndLeaveConfirm' : 'chat.group.leaveConfirm', { name: convo.title }),
+            leaveLabel,
+            () => leave.mutate(editable, { onSuccess: () => router.dismissTo('/messages') }),
+          )
+        }
+      />
     </SettingsScreen>
   );
 }

@@ -43,6 +43,8 @@
     "addPeople": "Add people",
     "create": "Create group",
     "leave": "Leave group",
-    "leaveConfirm": "Leave {{name}}?"
+    "leaveConfirm": "Leave {{name}}?",
+    "lockAndLeave": "Lock and leave",
+    "lockAndLeaveConfirm": "Lock {{name}} and leave? No one can send messages in it again."
   }
 }

@@ -43,6 +43,8 @@
     "addPeople": "Ajouter des personnes",
     "create": "Créer le groupe",
     "leave": "Quitter le groupe",
-    "leaveConfirm": "Quitter {{name}} ?"
+    "leaveConfirm": "Quitter {{name}} ?",
+    "lockAndLeave": "Verrouiller et quitter",
+    "lockAndLeaveConfirm": "Verrouiller {{name}} et le quitter ? Plus personne ne pourra y envoyer de messages."
   }
 }

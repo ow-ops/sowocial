@@ -252,8 +252,13 @@ export function useBskyGroupMembership(convoId: string) {
 export function useLeaveBskyConvo(convoId: string) {
   const queryClient = useQueryClient();
   const account = useAccountScope();
+  const updated = useGroupUpdated(convoId);
   return useMutation({
-    mutationFn: () => call(() => chatContext(account).agent.chat.bsky.convo.leaveConvo({ convoId })),
+    mutationFn: async (lock: boolean) => {
+      const { agent } = chatContext(account);
+      if (lock) updated((await call(() => agent.chat.bsky.convo.lockConvo({ convoId }))).data.convo);
+      return call(() => agent.chat.bsky.convo.leaveConvo({ convoId }));
+    },
     onSuccess: () => {
       patchConvos(queryClient, account, (items) => items.filter((c) => c.id !== convoId));
       queryClient.removeQueries({ queryKey: keys.bskyConvo(account, convoId) });
