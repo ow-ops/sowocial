@@ -7,15 +7,18 @@ import { ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCapabilities } from '@/api/backend';
+import { AUDIENCE_FIELDS, audiencesFor, interactionChanged, interactionSetting, type Audience } from '@/api/backend/draft';
 import { deviceLanguage } from '@/api/compose-defaults';
+import { useInteractionControls } from '@/api/statuses';
 import { Button } from '@/components/button';
 import { useCompose, type ComposeState } from '@/components/compose-state';
 import { DateTimeField } from '@/components/date-time-field';
-import { Row } from '@/components/settings';
+import { Row, ToggleRow } from '@/components/settings';
 import { Sheet } from '@/components/sheet';
 import { Spacing } from '@/constants/theme';
 import { intlLocale } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
+import { INTERACTIONS, type Interaction } from '@/model/post';
 
 export const LANGUAGES = [
   'en', 'fr', 'de', 'es', 'it', 'pt', 'nl', 'sv', 'da', 'nb', 'fi', 'pl', 'cs', 'ru', 'uk',
@@ -42,6 +45,71 @@ export function changedSettings(state: Settings, t: TFunction) {
     parts.push(t('compose.extras.scheduledAt', { date }));
   }
   return parts;
+}
+
+const INTERACTION_LABELS = {
+  reply: 'compose.options.whoCanReplyValue',
+  reblog: 'compose.options.whoCanBoostValue',
+  favourite: 'compose.options.whoCanFavouriteValue',
+} as const satisfies Record<Interaction, string>;
+
+// Who can reply, boost or favourite a new post, for the interactions its account can limit.
+export function useInteractionChoices(isReply: boolean) {
+  const { t } = useTranslation();
+  const { editing, visibility, interactions, interactionDefaults, setInteractions } = useCompose();
+  const gates = useInteractionControls();
+  if (!gates || editing) return [];
+  const approval = interactions.approval ?? [];
+  return INTERACTIONS.flatMap((key) => {
+    const audiences = key === 'reply' && isReply && gates.rootOnly ? [] : audiencesFor(gates, key, visibility);
+    if (!audiences.length) return [];
+    const { audience, open, asking } = interactionSetting(interactions, key, visibility);
+    const value = t(`compose.options.audiences.${audience}`);
+    return [
+      {
+        key,
+        audiences,
+        audience,
+        asking,
+        canAsk: gates.approval && !open,
+        changed: interactionChanged(interactions, interactionDefaults, key, visibility),
+        label: t(INTERACTION_LABELS[key], { value: asking ? t('compose.options.withApproval', { value }) : value }),
+        shortLabel: asking ? t('compose.options.withApprovalShort', { value }) : value,
+        choose: (a: Audience) => setInteractions({ [AUDIENCE_FIELDS[key]]: a }),
+        toggleApproval: () => setInteractions({ approval: asking ? approval.filter((i) => i !== key) : [...approval, key] }),
+      },
+    ];
+  });
+}
+
+type InteractionChoice = ReturnType<typeof useInteractionChoices>[number];
+
+function InteractionPicker({ choice }: { choice: InteractionChoice }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Row title={choice.label} chevron selected={open} onPress={() => setOpen((v) => !v)} />
+      {open && (
+        <View style={styles.wrap} accessibilityRole="radiogroup">
+          {choice.audiences.map((audience) => (
+            <Button
+              key={audience}
+              label={t(`compose.options.audiences.${audience}`)}
+              size="small"
+              variant="outline"
+              role="radio"
+              selected={choice.audience === audience}
+              onPress={() => choice.choose(audience)}
+            />
+          ))}
+        </View>
+      )}
+      {open && choice.canAsk && (
+        <ToggleRow title={t('compose.options.othersWithApproval')} value={choice.asking} onChange={choice.toggleApproval} />
+      )}
+    </>
+  );
 }
 
 export function LanguagePicker({ value, onChange }: { value: string; onChange: (code: string) => void }) {
@@ -75,7 +143,7 @@ export function LanguagePicker({ value, onChange }: { value: string; onChange: (
   );
 }
 
-export function ComposeMoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ComposeMoreSheet({ open, onClose, isReply }: { open: boolean; onClose: () => void; isReply: boolean }) {
   const { t } = useTranslation();
   const state = useCompose();
   const theme = useTheme();
@@ -83,6 +151,8 @@ export function ComposeMoreSheet({ open, onClose }: { open: boolean; onClose: ()
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const capabilities = useCapabilities();
+  const interactionChoices = useInteractionChoices(isReply);
+  const quotes = useInteractionControls()?.quotes && !state.editing;
 
   const goTo = (path: '/drafts' | '/scheduled') => {
     onClose();
@@ -96,6 +166,18 @@ export function ComposeMoreSheet({ open, onClose }: { open: boolean; onClose: ()
         contentContainerStyle={styles.body}
         nestedScrollEnabled>
         <LanguagePicker value={state.language} onChange={state.setLanguage} />
+
+        {interactionChoices.map((choice) => (
+          <InteractionPicker key={choice.key} choice={choice} />
+        ))}
+
+        {quotes && (
+          <ToggleRow
+            title={t('compose.options.allowQuotes')}
+            value={state.interactions.quotes}
+            onChange={(on) => state.setInteractions({ quotes: on })}
+          />
+        )}
 
         {capabilities.visibility && (
           <>

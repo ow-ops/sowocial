@@ -10,7 +10,7 @@ import type { mastodon } from 'masto';
 
 import { updateDefaultPolicies } from '@/api/ap/interaction-policies';
 import { GTS_INTERACTION_CONTROLS } from '@/api/backend/capabilities';
-import { audiencesFor, fromInteractionPolicy, OPEN_INTERACTIONS, toInteractionPolicy } from '@/api/backend/draft';
+import { audiencesFor, fromInteractionPolicy, interactionChanged, interactionSetting, OPEN_INTERACTIONS, toInteractionPolicy } from '@/api/backend/draft';
 import { toPost, toVisitorPost } from '@/model/adapters/ap';
 import { canInteract, type InteractionPolicy } from '@/model/post';
 
@@ -76,6 +76,37 @@ describe('audiencesFor', () => {
     expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'favourite', 'private')).toEqual(['followers', 'following', 'mentioned', 'nobody']);
     expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'reblog', 'private')).toEqual([]);
     expect(audiencesFor(GTS_INTERACTION_CONTROLS, 'reply', 'direct')).toEqual([]);
+  });
+});
+
+describe('interactionSetting', () => {
+  it('reads a missing audience as everyone', () => {
+    expect(interactionSetting(OPEN_INTERACTIONS, 'reblog', 'public')).toEqual({ audience: 'everyone', open: true, asking: false });
+  });
+
+  it('shows everyone as followers on a followers-only post', () => {
+    expect(interactionSetting(OPEN_INTERACTIONS, 'reply', 'private')).toEqual({ audience: 'followers', open: true, asking: false });
+  });
+
+  it('asks for approval only below the widest audience', () => {
+    const interactions = { ...OPEN_INTERACTIONS, favourites: 'mentioned' as const, approval: ['reply' as const, 'favourite' as const] };
+    expect(interactionSetting(interactions, 'reply', 'public').asking).toBe(false);
+    expect(interactionSetting(interactions, 'favourite', 'public')).toEqual({ audience: 'mentioned', open: false, asking: true });
+  });
+});
+
+describe('interactionChanged', () => {
+  const defaults = { ...OPEN_INTERACTIONS, reblogs: 'followers' as const, approval: ['reblog' as const] };
+
+  it('compares what the post would show, not how the choice is stored', () => {
+    expect(interactionChanged({ ...defaults, approval: ['reblog', 'reply'] }, defaults, 'reply', 'public')).toBe(false);
+    expect(interactionChanged({ ...defaults, replies: 'followers' }, defaults, 'reply', 'private')).toBe(false);
+    expect(interactionChanged(OPEN_INTERACTIONS, { ...OPEN_INTERACTIONS, favourites: 'everyone' }, 'favourite', 'public')).toBe(false);
+  });
+
+  it('sees a different audience or approval', () => {
+    expect(interactionChanged({ ...defaults, replies: 'mentioned' }, defaults, 'reply', 'public')).toBe(true);
+    expect(interactionChanged({ ...defaults, approval: [] }, defaults, 'reblog', 'public')).toBe(true);
   });
 });
 

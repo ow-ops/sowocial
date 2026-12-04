@@ -55,6 +55,7 @@
     },
     "othersWithApproval": "Others with your approval",
     "withApproval": "{{value}}, others with approval",
+    "withApprovalShort": "{{value}} · on request",
     "allowQuotes": "Allow quotes",
     "poll": "Poll",
     "visibilityValue": "Visibility: {{value}}"

@@ -55,6 +55,7 @@
     },
     "othersWithApproval": "Les autres avec votre accord",
     "withApproval": "{{value}}, les autres avec votre accord",
+    "withApprovalShort": "{{value}} · sur demande",
     "allowQuotes": "Autoriser les citations",
     "poll": "Sondage",
     "visibilityValue": "Visibilité : {{value}}"

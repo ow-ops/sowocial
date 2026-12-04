@@ -62,6 +62,19 @@ export function audiencesFor({ audiences }: InteractionControls, interaction: In
 export const shownAudience = (audience: Audience, visibility: Visibility): Audience =>
   visibility === 'private' && audience === 'everyone' ? 'followers' : audience;
 
+// What a post shows for one interaction: approval only applies below the widest audience.
+export function interactionSetting(interactions: PostInteractions, interaction: Interaction, visibility: Visibility) {
+  const audience = shownAudience(interactions[AUDIENCE_FIELDS[interaction]] ?? 'everyone', visibility);
+  const open = audience === shownAudience('everyone', visibility);
+  return { audience, open, asking: !open && !!interactions.approval?.includes(interaction) };
+}
+
+export function interactionChanged(interactions: PostInteractions, defaults: PostInteractions, interaction: Interaction, visibility: Visibility) {
+  const chosen = interactionSetting(interactions, interaction, visibility);
+  const fallback = interactionSetting(defaults, interaction, visibility);
+  return chosen.audience !== fallback.audience || chosen.asking !== fallback.asking;
+}
+
 const widest = (visibility: Visibility) => (visibility === 'private' ? 'followers' : 'public');
 
 // Every rule is sent: GoToSocial reads a missing one as "only the author".

@@ -570,7 +570,7 @@ function ComposerForm({
           </View>
         </KeyboardStickyView>
       </View>
-      {!editing && <ComposeMoreSheet open={state.moreOpen} onClose={() => state.setMoreOpen(false)} />}
+      {!editing && <ComposeMoreSheet open={state.moreOpen} onClose={() => state.setMoreOpen(false)} isReply={!!parent} />}
     </ComposeContext>
   );
 }

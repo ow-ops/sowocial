@@ -81,7 +81,8 @@ export function useComposeState(initial: Initial) {
   const [poll, setPoll] = useState<PollDraft | null>(initial.poll ?? null);
   const [extras, setExtras] = useState(initial.extras ?? []);
   const [interactionsChoice, setInteractionsChoice] = useState<PostInteractions | null>(initial.interactions ?? null);
-  const interactions = interactionsChoice ?? initial.defaultInteractions?.[visibility] ?? OPEN_INTERACTIONS;
+  const interactionDefaults = initial.defaultInteractions?.[visibility] ?? OPEN_INTERACTIONS;
+  const interactions = interactionsChoice ?? interactionDefaults;
   const setInteractions = (change: Partial<PostInteractions>) => setInteractionsChoice({ ...interactions, ...change });
   const [chain, setChain] = useState(initial.chain);
   const [altFocus, setAltFocus] = useState<string | null>(null);
@@ -183,6 +184,7 @@ export function useComposeState(initial: Initial) {
     video,
     setVideo,
     interactions,
+    interactionDefaults,
     interactionsChoice,
     setInteractions,
     chain,

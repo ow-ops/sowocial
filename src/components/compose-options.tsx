@@ -8,9 +8,9 @@ import { useInstance } from '@/api/ap/server';
 import { newPoll } from '@/api/ap/poll';
 import { useCapabilities } from '@/api/backend';
 import { downloadGif, gifsAvailable, type Gif } from '@/api/gifs';
-import { AUDIENCE_FIELDS, audiencesFor, SELF_LABELS, shownAudience } from '@/api/backend/draft';
+import { SELF_LABELS } from '@/api/backend/draft';
 import { useInteractionControls } from '@/api/statuses';
-import { changedSettings } from '@/components/compose-extras';
+import { changedSettings, useInteractionChoices } from '@/components/compose-extras';
 import { MAX_MEDIA, useCompose } from '@/components/compose-state';
 import { EmojiPicker } from '@/components/emoji-picker';
 import { GifPicker } from '@/components/gif-picker';
@@ -18,7 +18,7 @@ import { NativeMenu } from '@/components/native-menu';
 import { ThemedText } from '@/components/themed-text';
 import { Hairline, Pill, Press, Spacing, TouchTarget, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { INTERACTIONS, VISIBILITIES, type Interaction } from '@/model/post';
+import { VISIBILITIES, type Interaction } from '@/model/post';
 import { showError } from '@/utils/toast';
 
 const VISIBILITY_ICONS: Record<mastodon.v1.StatusVisibility, SymbolViewProps['name']> = {
@@ -35,11 +35,11 @@ const VISIBILITY_COLORS: Record<mastodon.v1.StatusVisibility, ThemeColor> = {
   direct: 'danger',
 };
 
-const INTERACTION_CHIPS = {
-  reply: { label: 'compose.options.whoCanReplyValue', icon: { ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' } },
-  reblog: { label: 'compose.options.whoCanBoostValue', icon: { ios: 'arrow.2.squarepath', android: 'repeat', web: 'repeat' } },
-  favourite: { label: 'compose.options.whoCanFavouriteValue', icon: { ios: 'star', android: 'star', web: 'star' } },
-} as const satisfies Record<Interaction, { label: string; icon: SymbolViewProps['name'] }>;
+const INTERACTION_ICONS: Record<Interaction, SymbolViewProps['name']> = {
+  reply: { ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' },
+  reblog: { ios: 'arrow.2.squarepath', android: 'repeat', web: 'repeat' },
+  favourite: { ios: 'star', android: 'star', web: 'star' },
+};
 
 function ToolButton({
   icon,
@@ -171,10 +171,11 @@ export function ComposeOptions({
   const { t } = useTranslation();
   const theme = useTheme();
   const state = useCompose();
-  const { editing, kept, media, setMedia, video, setVideo, poll, setPoll, pickImages, showWarning, setShowWarning, emojiOpen, setEmojiOpen, moreOpen, setMoreOpen, sensitive, setSensitive, selfLabel, setSelfLabel, visibility, interactions, setInteractions, setExtras, insertEmoji } =
+  const { editing, kept, media, setMedia, video, setVideo, poll, setPoll, pickImages, showWarning, setShowWarning, emojiOpen, setEmojiOpen, moreOpen, setMoreOpen, sensitive, setSensitive, selfLabel, setSelfLabel, interactions, interactionDefaults, setInteractions, setExtras, insertEmoji } =
     state;
   const capabilities = useCapabilities();
   const controls = useInteractionControls();
+  const interactionChoices = useInteractionChoices(isReply);
   const pollLimits = useInstance().data?.configuration.polls;
   const currentLabel = t(`compose.options.labels.${selfLabel ?? 'none'}`);
   const mediaCount = media.length + kept.length;
@@ -249,54 +250,47 @@ export function ComposeOptions({
 
   const gates = editing ? null : controls;
 
-  const interactionChips = gates
-    ? INTERACTIONS.map((key) => {
-        const audiences = key === 'reply' && isReply && gates.rootOnly ? [] : audiencesFor(gates, key, visibility);
-        if (!audiences.length) return null;
-        const current = shownAudience(interactions[AUDIENCE_FIELDS[key]] ?? 'everyone', visibility);
-        const widest = current === shownAudience('everyone', visibility);
-        const approval = interactions.approval ?? [];
-        const asking = !widest && approval.includes(key);
-        const audience = t(`compose.options.audiences.${current}`);
-        const label = t(INTERACTION_CHIPS[key].label, { value: asking ? t('compose.options.withApproval', { value: audience }) : audience });
-        return (
-          <NativeMenu
-            key={key}
-            label={label}
-            trigger="custom"
-            groups={[
-              {
-                key: 'post',
-                items: audiences.map((a) => ({
-                  key: a,
-                  title: t(`compose.options.audiences.${a}`),
-                  icon: current === a ? 'checkmark' : 'circle',
-                  onPress: () => setInteractions({ [AUDIENCE_FIELDS[key]]: a }),
-                })),
-              },
-              ...(gates.approval && !widest
-                ? [
+  const interactionChips = interactionChoices
+    .filter((choice) => choice.changed)
+    .map((choice) => (
+      <NativeMenu
+        key={choice.key}
+        label={choice.shortLabel}
+        accessibilityLabel={choice.label}
+        trigger="custom"
+        groups={[
+          {
+            key: 'post',
+            items: choice.audiences.map((a) => ({
+              key: a,
+              title: t(`compose.options.audiences.${a}`),
+              icon: choice.audience === a ? 'checkmark' : 'circle',
+              onPress: () => choice.choose(a),
+            })),
+          },
+          ...(choice.canAsk
+            ? [
+                {
+                  key: 'approval' as const,
+                  items: [
                     {
-                      key: 'approval' as const,
-                      items: [
-                        {
-                          key: 'approval',
-                          title: t('compose.options.othersWithApproval'),
-                          icon: asking ? 'checkmark' : 'circle',
-                          onPress: () => setInteractions({ approval: asking ? approval.filter((i) => i !== key) : [...approval, key] }),
-                        },
-                      ],
+                      key: 'approval',
+                      title: t('compose.options.othersWithApproval'),
+                      icon: choice.asking ? 'checkmark' : 'circle',
+                      onPress: choice.toggleApproval,
                     },
-                  ]
-                : []),
-            ]}
-            renderTrigger={(open) => <Chip icon={INTERACTION_CHIPS[key].icon} label={label} onPress={open} />}
-          />
-        );
-      }).filter(Boolean)
-    : [];
+                  ],
+                },
+              ]
+            : []),
+        ]}
+        renderTrigger={(open) => (
+          <Chip icon={INTERACTION_ICONS[choice.key]} label={choice.shortLabel} accessibilityLabel={choice.label} onPress={open} />
+        )}
+      />
+    ));
 
-  const quoteChip = gates?.quotes && (
+  const quoteChip = gates?.quotes && interactions.quotes !== interactionDefaults.quotes && (
     <Chip
       icon={{ ios: 'quote.opening', android: 'format_quote', web: 'format_quote' }}
       label={t('compose.options.allowQuotes')}
