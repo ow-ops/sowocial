@@ -16,8 +16,10 @@ const atLeast = (version: string, major: number, minor: number) => {
 };
 
 // GoToSocial versions start with 0.; Mastodon and its forks start at 1 or higher.
+export const isGoToSocial = (version: string) => /^0\./.test(version);
+
 export function detectServer(instance: LooseInstance): ServerFeatures {
-  const software = /^0\./.test(instance.version) ? 'gotosocial' : 'other';
+  const software = isGoToSocial(instance.version) ? 'gotosocial' : 'other';
   const quotes = software === 'other' && atLeast(instance.version, 4, 5);
   // GoToSocial 0.20 named the policy rules automatic_approval and manual_approval.
   const interactionPolicies = software === 'gotosocial' && atLeast(instance.version, 0, 20);
@@ -27,7 +29,7 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
 }
 
 // GoToSocial 0.20 added avatar and header descriptions to update_credentials.
-export const describesProfileImages = (version: string) => /^0\./.test(version) && atLeast(version, 0, 20);
+export const describesProfileImages = (version: string) => isGoToSocial(version) && atLeast(version, 0, 20);
 
 const ADMINISTRATOR = 0x1;
 const MANAGE_REPORTS = 0x10;

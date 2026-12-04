@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { useCapabilities } from '@/api/backend';
 import { useHomeSources } from '@/api/home-sources';
+import { useInteractionPolicies } from '@/api/ap/interaction-policies';
+import { useInteractionRequestCount } from '@/api/ap/interaction-requests';
 import { useFollowRequestCount } from '@/api/ap/profile-extras';
 import { useTrendsAvailable } from '@/api/ap/trends';
 import { Row, Section, SettingsScreen } from '@/components/settings';
@@ -43,6 +45,8 @@ function FediverseMore() {
   const { t } = useTranslation();
   const trends = useTrendsAvailable().data;
   const requests = useFollowRequestCount();
+  const interactionPolicies = useInteractionPolicies();
+  const interactionRequests = useInteractionRequestCount();
   const { accounts } = useHomeSources();
   return (
     <SettingsScreen title={t('common.nav.more')}>
@@ -74,6 +78,14 @@ function FediverseMore() {
           chevron
           href="/follow-requests"
         />
+        {interactionPolicies && (
+          <Row
+            title={t('notifications.pending.title')}
+            detail={interactionRequests ? t('profile.followRequests.pending', { count: interactionRequests }) : undefined}
+            chevron
+            href="/interaction-requests"
+          />
+        )}
         {accounts && <Row title={t('timeline.more.findFollows')} chevron href="/find-follows" />}
       </Section>
       <Section title={t('timeline.more.safety')}>

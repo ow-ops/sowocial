@@ -32,8 +32,8 @@ export function pushOperations(session: Session) {
       const subscription = await masto.v1.push.subscription.fetch().catch(() => null);
       return !!subscription && isOurSubscription(subscription.endpoint, token);
     },
-    enable: () => enablePush(masto, token),
-    disable: () => disablePush(masto, token),
-    sync: () => syncPush(masto, token),
+    enable: () => enablePush(masto, session),
+    disable: () => disablePush(masto, session),
+    sync: () => syncPush(masto, session),
   } as const;
 }

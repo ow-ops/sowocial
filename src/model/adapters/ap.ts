@@ -8,6 +8,7 @@ import type {
   Author,
   Card,
   Emoji,
+  InteractionRequest,
   Media,
   Notification,
   NotificationDetail,
@@ -16,6 +17,7 @@ import type {
   Post,
   PostFilter,
   PostingDefaults,
+  RequestedInteraction,
 } from '../post';
 
 const emoji = ({ shortcode, url }: mastodon.v1.CustomEmoji): Emoji => ({ shortcode, url });
@@ -240,6 +242,16 @@ const NOTIFICATION_TYPES: Record<string, NotificationType> = {
   ...MASTODON_NOTIFICATION_TYPES,
   'pleroma:emoji_reaction': 'reaction',
   emoji_reaction: 'reaction',
+  'pending.favourite': 'pending',
+  'pending.reply': 'pending',
+  'pending.reblog': 'pending',
+};
+
+// GoToSocial asks for approval with these.
+const PENDING_INTERACTIONS: Record<string, RequestedInteraction> = {
+  'pending.favourite': 'favourite',
+  'pending.reply': 'reply',
+  'pending.reblog': 'reblog',
 };
 
 type ReactionFields = {
@@ -267,6 +279,8 @@ function notificationDetail(n: mastodon.v1.Notification): NotificationDetail | u
     case 'admin.report':
       return { kind: 'report', id: n.report.id, target: toAuthor(n.report.targetAccount), comment: n.report.comment };
   }
+  const interaction = PENDING_INTERACTIONS[n.type];
+  if (interaction) return { kind: 'pending', interaction };
   if (NOTIFICATION_TYPES[n.type] !== 'reaction') return undefined;
   const { emoji, emojiUrl, emojiReaction } = n as unknown as ReactionFields;
   const name = emoji ?? emojiReaction?.name;
@@ -286,3 +300,25 @@ export function toNotification(n: mastodon.v1.Notification): Notification {
     raw: { ap: n },
   };
 }
+
+// GoToSocial's interaction request; masto does not type it.
+export type ApInteractionRequest = {
+  id: string;
+  type: RequestedInteraction;
+  account: mastodon.v1.Account;
+  status: mastodon.v1.Status;
+  reply?: mastodon.v1.Status | null;
+  acceptedAt?: string;
+  rejectedAt?: string;
+  createdAt: string;
+};
+
+export const toInteractionRequest = (r: ApInteractionRequest): InteractionRequest => ({
+  id: r.id,
+  interaction: r.type,
+  author: toAuthor(r.account),
+  post: toPost(r.status),
+  reply: r.reply ? toPost(r.reply) : undefined,
+  outcome: r.acceptedAt ? 'approved' : r.rejectedAt ? 'rejected' : undefined,
+  createdAt: r.createdAt,
+});

@@ -214,13 +214,28 @@ export type NotificationType =
   | 'severed'
   | 'sign_up'
   | 'report'
+  | 'pending'
   | 'other';
+
+export type RequestedInteraction = 'favourite' | 'reply' | 'reblog';
+
+// An interaction on one of your posts that waits for your approval. `post` is the post it targets.
+export type InteractionRequest = {
+  id: string;
+  interaction: RequestedInteraction;
+  author: Author;
+  post: Post;
+  reply?: Post;
+  outcome?: 'approved' | 'rejected';
+  createdAt: string;
+};
 
 export type NotificationDetail =
   | { kind: 'reaction'; emoji: string; url?: string }
   | { kind: 'warning'; id: string; action: string; text: string; appealed: boolean }
   | { kind: 'severed'; event: string; target: string; followers: number; following: number; purged: boolean }
   | { kind: 'report'; id: string; target: Author; comment: string }
+  | { kind: 'pending'; interaction: RequestedInteraction }
   | { kind: 'fallback'; title: string; summary?: string };
 
 type NotificationFields = {

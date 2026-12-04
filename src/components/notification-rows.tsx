@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useFollowRequest, useRelationship, useToggleFollow } from '@/api/accounts';
+import { useAnswerRequest, useNotificationRequest } from '@/api/ap/interaction-requests';
 import type { NotificationGroup } from '@/api/notification-groups';
 import { listId } from '@/api/bsky/lists';
 import { Avatar } from '@/components/avatar';
@@ -18,7 +19,8 @@ import { ThemedText } from '@/components/themed-text';
 import { Hairline, Pill, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { contentToText } from '@/model/content';
-import type { Notification, NotificationType, Post } from '@/model/post';
+import type { InteractionRequest, Notification, NotificationType, Post, RequestedInteraction } from '@/model/post';
+import { tapHaptic } from '@/utils/haptics';
 import { shortRelativeTime } from '@/utils/relative-time';
 import { webLink } from '@/utils/web-link';
 
@@ -36,6 +38,7 @@ const bskyKey = (n: Notification): LabelKey | undefined =>
 function actionText(t: TFunction, n: Notification, label: { text: LabelKey } | undefined, count: number): string {
   if (n.protocol === 'bsky' && n.type === 'other') return t(`notifications.bsky.${BSKY_LABELS[n.nativeType] ?? 'other'}`);
   if (n.protocol === 'bsky' && n.nativeType === 'reply') return t('notifications.bsky.replied');
+  if (n.detail?.kind === 'pending') return t(`notifications.pending.${n.detail.interaction}`);
   return label ? t(`notifications.types.${bskyKey(n) ?? label.text}`, { count }) : n.nativeType;
 }
 
@@ -59,6 +62,12 @@ const LABELS: Partial<
   update: { text: 'update', icon: { ios: 'pencil', android: 'edit', web: 'edit' } },
 };
 
+export const PENDING_ICONS: Record<RequestedInteraction, SymbolViewProps['name']> = {
+  favourite: { ios: 'star', android: 'star', web: 'star' },
+  reblog: { ios: 'arrow.2.squarepath', android: 'repeat', web: 'repeat' },
+  reply: { ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' },
+};
+
 const AVATAR_HIT_SLOP = 6;
 
 const HIDDEN = {
@@ -76,7 +85,7 @@ export function UnreadMarker({ unread, children }: { unread: boolean; children: 
   );
 }
 
-function summarize(
+export function summarize(
   t: TFunction,
   { text, unread, status, createdAt }: { text: string; unread: boolean; status?: Post; createdAt: string },
 ) {
@@ -171,7 +180,7 @@ export function NotificationRow({
             : router.push(profile)
       }
       href={target}
-      icon={label?.icon ?? { ios: 'bell', android: 'notifications', web: 'notifications' }}>
+      icon={label?.icon ?? (n.detail?.kind === 'pending' ? PENDING_ICONS[n.detail.interaction] : { ios: 'bell', android: 'notifications', web: 'notifications' })}>
       <Pressable
         hitSlop={AVATAR_HIT_SLOP}
         accessibilityRole="button"
@@ -184,6 +193,7 @@ export function NotificationRow({
         <ThemedText type="meta">{action}</ThemedText>
       </View>
       {n.type === 'follow_request' && <FollowRequestActions accountId={n.author.id} />}
+      {n.detail?.kind === 'pending' && <PendingRequestActions notification={n} interaction={n.detail.interaction} />}
       {n.type === 'follow' && n.protocol === 'bsky' && <FollowBack accountId={n.author.id} />}
       {n.post && <Excerpt status={n.post} />}
     </RowShell>
@@ -321,6 +331,49 @@ function FollowRequestActions({ accountId }: { accountId: string }) {
         loading={respond.isPending && !respond.variables}
         disabled={respond.isPending}
         onPress={() => respond.mutate(false)}
+      />
+    </View>
+  );
+}
+
+function PendingRequestActions({ notification, interaction }: { notification: Notification; interaction: RequestedInteraction }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const { data: request, isLoading } = useNotificationRequest(notification, interaction);
+
+  if (isLoading) return <ActivityIndicator color={theme.muted} style={styles.requestStatus} />;
+  if (request === null) return <ThemedText type="meta">{t('notifications.followRequest.noLongerPending')}</ThemedText>;
+  return request ? <InteractionRequestActions key={request.id} request={request} /> : null;
+}
+
+export function InteractionRequestActions({ request }: { request: InteractionRequest }) {
+  const { t } = useTranslation();
+  const answer = useAnswerRequest(request);
+  const respond = (approve: boolean) => {
+    tapHaptic();
+    answer.mutate(approve);
+  };
+
+  if (request.outcome) return <ThemedText type="meta">{t(`notifications.pending.${request.outcome}`)}</ThemedText>;
+
+  return (
+    <View style={styles.requestActions}>
+      <Button
+        label={t('notifications.followRequest.accept')}
+        accessibilityLabel={t('notifications.pending.acceptLabel', { acct: request.author.handle })}
+        size="small"
+        loading={answer.isPending && answer.variables}
+        disabled={answer.isPending}
+        onPress={() => respond(true)}
+      />
+      <Button
+        label={t('notifications.followRequest.reject')}
+        accessibilityLabel={t('notifications.pending.rejectLabel', { acct: request.author.handle })}
+        variant="outline"
+        size="small"
+        loading={answer.isPending && !answer.variables}
+        disabled={answer.isPending}
+        onPress={() => respond(false)}
       />
     </View>
   );

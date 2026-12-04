@@ -14,6 +14,7 @@ import {
   type PostInteractions,
 } from '@/api/backend/draft';
 import { QueryState } from '@/components/query-state';
+import { ServerFeatureGate } from '@/components/server-feature-gate';
 import { Row, Section, SettingsScreen, ToggleRow } from '@/components/settings';
 import { SegmentedControl } from '@/components/segmented-control';
 import { ThemedText } from '@/components/themed-text';
@@ -24,6 +25,15 @@ const VISIBILITIES = ['public', 'unlisted', 'private'] as const;
 type EditedVisibility = (typeof VISIBILITIES)[number];
 
 export default function InteractionsScreen() {
+  const { t } = useTranslation();
+  return (
+    <ServerFeatureGate title={t('settings.interactions.title')} feature={(f) => f.interactionPolicies}>
+      <PolicySettings />
+    </ServerFeatureGate>
+  );
+}
+
+function PolicySettings() {
   const { t } = useTranslation();
   const { data: policies, isLoading, error, refetch } = useDefaultPolicies();
   const [visibility, setVisibility] = useState<EditedVisibility>('public');

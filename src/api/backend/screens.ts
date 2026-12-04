@@ -8,6 +8,7 @@ export const CAPABILITY_SCREENS = {
   federated: (c) => c.localTimeline,
   'followed-tags': (c) => c.tags,
   'follow-requests': (c) => c.followRequests,
+  'interaction-requests': (c) => c.serverInfo,
   scheduled: (c) => c.scheduled,
   'instance/[domain]': (c) => c.localTimeline,
   'moderation/index': (c) => c.serverInfo,
