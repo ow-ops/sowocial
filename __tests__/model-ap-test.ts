@@ -270,7 +270,7 @@ describe('toNotification', () => {
   it('claims only the types it renders', () => {
     expect(RENDERED_NOTIFICATION_TYPES).toContain('admin.report');
     expect(RENDERED_NOTIFICATION_TYPES).not.toContain('added_to_collection');
-    expect(RENDERED_NOTIFICATION_TYPES).not.toContain('emoji_reaction');
+    expect(RENDERED_NOTIFICATION_TYPES).toEqual(expect.arrayContaining(['emoji_reaction', 'pleroma:emoji_reaction', 'pending.reply']));
   });
 });
 

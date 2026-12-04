@@ -232,9 +232,6 @@ const MASTODON_NOTIFICATION_TYPES = {
   moderation_warning: 'moderation_warning',
 } satisfies Partial<Record<mastodon.v1.NotificationType, NotificationType>>;
 
-// Sent as `supported_types`: anything else arrives with a fallback text from Mastodon 4.6.
-export const RENDERED_NOTIFICATION_TYPES = Object.keys(MASTODON_NOTIFICATION_TYPES) as mastodon.v1.NotificationType[];
-
 const NOTIFICATION_TYPES: Record<string, NotificationType> = {
   ...MASTODON_NOTIFICATION_TYPES,
   'pleroma:emoji_reaction': 'reaction',
@@ -243,6 +240,9 @@ const NOTIFICATION_TYPES: Record<string, NotificationType> = {
   'pending.reply': 'pending',
   'pending.reblog': 'pending',
 };
+
+// Sent as `supported_types`: anything else arrives with a fallback text from Mastodon 4.6, which ignores names it does not know.
+export const RENDERED_NOTIFICATION_TYPES = Object.keys(NOTIFICATION_TYPES) as mastodon.v1.NotificationType[];
 
 // GoToSocial asks for approval with these.
 const PENDING_INTERACTIONS: Record<string, Interaction> = {
