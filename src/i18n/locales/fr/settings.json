@@ -9,7 +9,10 @@
     "title": "Confidentialité",
     "muted": "Comptes masqués",
     "blocked": "Comptes bloqués",
-    "blockedServers": "Serveurs bloqués"
+    "blockedServers": "Serveurs bloqués",
+    "notificationsAndDiscovery": "Notifications et découverte",
+    "subscribers": "Qui peut être notifié de vos publications",
+    "mutuals": "Abonnés que vous suivez"
   },
   "interactions": {
     "title": "Qui peut interagir",

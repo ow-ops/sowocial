@@ -350,7 +350,7 @@
     "notifyReplies": "Me notifier de ses réponses",
     "stopNotifyReplies": "Ne plus me notifier de ses réponses",
     "notifiedTitle": "Notifications de publications",
-    "notifiedEmpty": "Vous n’êtes notifié des publications d’aucun compte.",
+    "notifiedEmpty": "Vous ne recevez les notifications de publication d’aucun compte.",
     "feature": "Mettre en avant sur mon profil",
     "unfeature": "Retirer de mes comptes mis en avant"
   },

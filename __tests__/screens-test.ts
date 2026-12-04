@@ -84,6 +84,7 @@ describe('app screens', () => {
       'starter-pack/[id]',
       'starter-pack/create',
       'notified-accounts',
+      'settings/privacy',
       'messages/new-group',
       'messages/group/[id]',
     ]);

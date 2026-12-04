@@ -87,6 +87,7 @@ export const keys = {
   tag: (account: string, name: string) => of(account, 'tag', name),
   followedTags: (account: string) => of(account, 'tag', 'followed'),
   bskyPreferences: (account: string) => of(account, 'bsky-preferences'),
+  bskyPrivacy: (account: string) => of(account, 'bsky-privacy'),
   moderationReports: (account: string) => of(account, 'moderation', 'reports'),
   moderationReport: (account: string, id: string) => of(account, 'moderation', 'report', id),
   bskyModeration: (account: string) => of(account, 'bsky-moderation'),

@@ -15,7 +15,7 @@ export const MAX_LINKS = 10;
 type LinkRecord = { uri: string; cid: string; value: AppBskyActorLink.Record };
 type LinkInput = { title: string; url: string };
 
-async function orMissing<T>(request: Promise<T>) {
+export async function orMissing<T>(request: Promise<T>) {
   try {
     return await request;
   } catch (error) {

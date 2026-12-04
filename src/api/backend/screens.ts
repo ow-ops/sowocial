@@ -41,6 +41,7 @@ export const CAPABILITY_SCREENS = {
   'starter-pack/[id]': (c) => c.starterPacks,
   'starter-pack/create': (c) => c.starterPacks,
   'notified-accounts': (c) => c.activitySubscriptions,
+  'settings/privacy': (c) => c.activitySubscriptions,
   'messages/new-group': (c) => c.chat,
   'messages/group/[id]': (c) => c.chat,
 } satisfies Record<string, Requirement>;

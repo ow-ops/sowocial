@@ -67,6 +67,7 @@ export default function SettingsScreenRoute() {
       {capabilities?.listPurposes && (
         <Section title={t('settings.privacy.title')}>
           <Row title={t('settings.moderationLists.title')} chevron href="/settings/moderation-lists" />
+          {capabilities.activitySubscriptions && <Row title={t('settings.privacy.notificationsAndDiscovery')} chevron href="/settings/privacy" />}
         </Section>
       )}
 

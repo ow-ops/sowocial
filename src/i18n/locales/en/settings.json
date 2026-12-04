@@ -9,7 +9,10 @@
     "title": "Privacy",
     "muted": "Muted accounts",
     "blocked": "Blocked accounts",
-    "blockedServers": "Blocked servers"
+    "blockedServers": "Blocked servers",
+    "notificationsAndDiscovery": "Notifications and discovery",
+    "subscribers": "Who can get notified of your posts",
+    "mutuals": "Followers you follow"
   },
   "interactions": {
     "title": "Who can interact",
