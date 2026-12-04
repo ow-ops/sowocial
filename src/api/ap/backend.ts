@@ -94,8 +94,12 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
       await masto.v1.statuses.$select(post.id).remove();
     },
     profile: async (id) => toAuthor(await masto.v1.accounts.$select(id).fetch()),
-    profilePosts: async (id, filter, cursor) =>
-      postPage((await masto.v1.accounts.$select(id).statuses.list({ limit: PAGE_SIZE, maxId: cursor, ...PROFILE_PARAMS[filter] })).map(toPost)),
+    profilePosts: async (id, filter, cursor) => {
+      // Mastodon 4.6 can leave private mentions out of profiles.
+      const excludeDirect = (await serverHasApiVersion(masto, MASTODON_4_6)) || undefined;
+      const statuses = await masto.v1.accounts.$select(id).statuses.list({ limit: PAGE_SIZE, maxId: cursor, excludeDirect, ...PROFILE_PARAMS[filter] });
+      return postPage(statuses.map(toPost));
+    },
     follows: (id, kind) => mapPages(masto.v1.accounts.$select(id)[kind].list({ limit: FOLLOW_PAGE_SIZE }), toAuthor),
     interactions: (id, kind) => {
       const status = masto.v1.statuses.$select(id);
