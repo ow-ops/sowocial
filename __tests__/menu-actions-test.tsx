@@ -20,6 +20,7 @@ const mockState = {
   acting: null as string | null,
   canWriteQuotes: false,
   relationship: undefined as Relationship | undefined,
+  feedback: null as ((event: string) => void) | null,
 };
 
 jest.mock('masto', () => ({ createRestAPIClient: jest.fn() }));
@@ -41,6 +42,7 @@ jest.mock('@/api/ap/profile-extras', () => ({
   useFollowOptions: () => ({ mutate: jest.fn() }),
 }));
 jest.mock('@/api/bsky/activity-subscriptions', () => ({ useActivitySubscription: () => ({ mutate: jest.fn() }) }));
+jest.mock('@/api/bsky/feeds', () => ({ useFeedFeedback: () => mockState.feedback }));
 jest.mock('@/api/ap/translate', () => ({
   hideTranslation: jest.fn(),
   useCanTranslate: () => false,
@@ -75,7 +77,7 @@ const accountMenu = async (post: Post, options?: { own?: boolean }) =>
   (await renderHook(() => useAccountActions(post.author, options))).result.current;
 
 beforeEach(() => {
-  Object.assign(mockState, { canWriteQuotes: false, relationship: undefined });
+  Object.assign(mockState, { canWriteQuotes: false, relationship: undefined, feedback: null });
   signIn(apSession);
 });
 
@@ -117,6 +119,14 @@ describe('post menu on Bluesky', () => {
     const groups = await statusMenu(bskyPost());
     expect(items(groups, 'own')).toEqual(['pin', 'delete']);
     expect(items(groups, 'post')).not.toContain('muteConversation');
+  });
+
+  it('asks for more or less like a post from a feed that takes feedback', async () => {
+    mockState.feedback = jest.fn();
+    const groups = await statusMenu(bskyPost());
+    expect(items(groups, 'post')?.slice(0, 2)).toEqual(['showMore', 'showLess']);
+    groups.find((g) => g.key === 'post')!.items[1].onPress();
+    expect(mockState.feedback).toHaveBeenCalledWith('requestLess', expect.anything());
   });
 
   it("offers someone else's post moderation without domain blocking", async () => {

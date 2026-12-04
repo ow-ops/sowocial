@@ -31,7 +31,8 @@ export function useOpenStatus() {
   return (status: Post, href: StatusPath) => {
     const owner = status.accountKey ?? acting;
     const cachedAs = owner ?? active;
-    if (cachedAs) queryClient.setQueryData(keys.status(cachedAs, status.id), status);
+    // The thread is not the feed the post came from, so feed feedback stays behind.
+    if (cachedAs) queryClient.setQueryData(keys.status(cachedAs, status.id), { ...status, feedItem: undefined });
     if (owner && owner !== active) router.push(statusHref(status, href));
     else if (openInDetail && href.startsWith('/post/')) openInDetail(status.id);
     else router.push(href);

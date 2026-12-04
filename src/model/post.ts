@@ -198,9 +198,13 @@ export type Post = PostFields &
         uri: string;
         cid: string;
         rootRef?: StrongRef;
+        // The custom feed that served the post, with what its generator asked to get back with feedback.
+        feedItem?: FeedItem;
         raw?: { bsky: AppBskyFeedDefs.PostView };
       }
   );
+
+export type FeedItem = { feed: string; context?: string; reqId?: string };
 
 // What the viewer may do with a post. An earlier boost or favourite can still be undone.
 export const canInteract = ({ viewer, capabilities }: Post): Record<Interaction, boolean> => ({

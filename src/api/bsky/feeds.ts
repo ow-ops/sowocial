@@ -2,7 +2,10 @@ import type { Agent } from '@atproto/api';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAccountScope } from '@/auth/session';
-import { bskySavedFeeds, bskyUpdateSavedFeed, type SavedFeedAction } from './feed-data';
+import { t } from '@/i18n';
+import type { Post } from '@/model/post';
+import { showToast } from '@/utils/toast';
+import { bskySavedFeeds, bskySendFeedFeedback, bskyUpdateSavedFeed, type FeedFeedback, type FeedFeedbackInput, type SavedFeedAction } from './feed-data';
 import { bskyPreferencesQuery } from './moderation';
 import { getAgent } from '../clients';
 import { keys } from '../keys';
@@ -33,12 +36,28 @@ export function useFeedTimeline(uri: string) {
   });
 }
 
-export function useFeedGenerator(uri: string) {
+export function useFeedGenerator(uri: string, enabled = true) {
   const account = useAccountScope();
   return useQuery({
     queryKey: keys.bskyFeed(account, uri),
     queryFn: async () => (await getAgent(account).app.bsky.feed.getFeedGenerator({ feed: uri })).data,
+    enabled,
   });
+}
+
+// "More like this" and "less like this", for a post from a custom feed that asks for them.
+export function useFeedFeedback(post: Post) {
+  const item = post.protocol === 'bsky' ? post.feedItem : undefined;
+  const account = useAccountScope();
+  const generator = useFeedGenerator(item?.feed ?? '', !!item).data?.view;
+  const send = useMutation({
+    meta: handlesError,
+    mutationFn: (input: FeedFeedbackInput) => bskySendFeedFeedback(getAgent(account), input),
+    onSuccess: () => showToast(t('status.menu.feedbackSent')),
+  });
+  if (post.protocol !== 'bsky' || !item || !generator?.acceptsInteractions) return null;
+  return (event: FeedFeedback, options?: Parameters<typeof send.mutate>[1]) =>
+    send.mutate({ generator: generator.did, uri: post.uri, item, event }, options);
 }
 
 export function useSuggestedFeeds() {

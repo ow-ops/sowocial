@@ -1,6 +1,6 @@
 import type { Agent, AppBskyActorDefs, AppBskyFeedDefs } from '@atproto/api';
 
-import { bskySavedFeeds, feedId, feedUri } from '@/api/bsky/feed-data';
+import { bskySavedFeeds, bskySendFeedFeedback, feedId, feedUri } from '@/api/bsky/feed-data';
 import { bskyFeedPage } from '@/api/bsky/feed-page';
 import { postgateRules, threadgateAllow } from '@/api/bsky/compose';
 import { byPage, PAGE_SIZE } from '@/api/pagination';
@@ -47,6 +47,25 @@ describe('bskyFeedPage', () => {
   it('stops paging on an empty page', async () => {
     const { agent: mock } = agent({ first: { feed: [] } });
     expect(byPage.getNextPageParam(await bskyFeedPage(mock, FEED))).toBeUndefined();
+  });
+  it('keeps with each post the feed and the context its generator sent', async () => {
+    const { agent: mock } = agent({ first: { feed: [{ ...view(1), feedContext: 'ctx1', reqId: 'r1' }] } });
+    const [post] = (await bskyFeedPage(mock, FEED)).items;
+    expect(post).toMatchObject({ feedItem: { feed: FEED, context: 'ctx1', reqId: 'r1' } });
+  });
+});
+
+describe('feed feedback', () => {
+  it('sends the request to the feed generator service with the post and its feed context', async () => {
+    const sendInteractions = jest.fn(async () => ({}));
+    const withProxy = jest.fn(() => ({ app: { bsky: { feed: { sendInteractions } } } }));
+    const item = { feed: FEED, context: 'ctx1', reqId: 'r1' };
+    await bskySendFeedFeedback({ withProxy } as unknown as Agent, { generator: 'did:web:cats.example', uri: 'at://did:plc:author/app.bsky.feed.post/1', item, event: 'requestLess' });
+    expect(withProxy).toHaveBeenCalledWith('bsky_fg', 'did:web:cats.example');
+    expect(sendInteractions).toHaveBeenCalledWith({
+      feed: FEED,
+      interactions: [{ item: 'at://did:plc:author/app.bsky.feed.post/1', event: 'app.bsky.feed.defs#requestLess', feedContext: 'ctx1', reqId: 'r1' }],
+    });
   });
 });
 

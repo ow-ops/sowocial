@@ -1,11 +1,15 @@
 import type { Agent, AppBskyActorDefs, AppBskyFeedDefs } from '@atproto/api';
 
+import type { FeedItem } from '@/model/post';
+
 const GENERATOR_COLLECTION = 'app.bsky.feed.generator';
 const GENERATORS_PER_REQUEST = 25;
 
 export type SavedFeedEntry = { saved: AppBskyActorDefs.SavedFeed; view: AppBskyFeedDefs.GeneratorView };
 
 export type SavedFeedAction = 'save' | 'remove' | 'pin' | 'unpin';
+
+export type FeedFeedback = 'requestMore' | 'requestLess';
 
 export const feedId = (uri: string) => {
   const [hostname, , rkey] = uri.replace('at://', '').split('/');
@@ -41,3 +45,11 @@ export async function bskyUpdateSavedFeed(agent: Agent, uri: string, action: Sav
   if (action === 'remove') return agent.removeSavedFeeds([current.id]);
   return agent.updateSavedFeeds([{ ...current, pinned: action === 'pin' }]);
 }
+
+export type FeedFeedbackInput = { generator: string; uri: string; item: FeedItem; event: FeedFeedback };
+
+// Feedback goes to the feed generator's own service, named by the generator view's DID, not to the appview.
+export const bskySendFeedFeedback = (agent: Agent, { generator, uri, item: { feed, context, reqId }, event }: FeedFeedbackInput) =>
+  agent
+    .withProxy('bsky_fg', generator)
+    .app.bsky.feed.sendInteractions({ feed, interactions: [{ item: uri, event: `app.bsky.feed.defs#${event}`, feedContext: context, reqId }] });

@@ -7,6 +7,7 @@ import { useInstance } from '@/api/ap/server';
 import { hideTranslation, useCanTranslate, useShownTranslation, useTranslatePost } from '@/api/ap/translate';
 import { useEndorseAccount, useFollowOptions } from '@/api/ap/profile-extras';
 import { useActivitySubscription } from '@/api/bsky/activity-subscriptions';
+import { useFeedFeedback } from '@/api/bsky/feeds';
 import { useCanWriteQuotes, useDeleteStatus, useRedraftStatus, useSeedStatus, useStatusToggle } from '@/api/statuses';
 import { capabilitiesFor } from '@/api/backend/capabilities';
 import { isForeign } from '@/api/clients';
@@ -148,6 +149,7 @@ export function useStatusActions(status: Post, options: MenuOptions = {}): MenuG
   const translation = useShownTranslation(status.uid);
   const translate = useTranslatePost();
   const quote = quoteParams(status, useCanWriteQuotes());
+  const feedback = useFeedFeedback(status);
 
   const foreign = isForeign(status, accountKey(session));
   const booster = status.repostedBy;
@@ -213,6 +215,12 @@ export function useStatusActions(status: Post, options: MenuOptions = {}): MenuG
   groups.push({
     key: 'post',
     items: [
+      ...(feedback
+        ? [
+            { key: 'showMore', title: t('status.menu.showMore'), icon: 'hand.thumbsup', onPress: () => feedback('requestMore', mutate) },
+            { key: 'showLess', title: t('status.menu.showLess'), icon: 'hand.thumbsdown', onPress: () => feedback('requestLess', mutate) },
+          ]
+        : []),
       ...(status.capabilities.muteThread && !foreign
         ? [
             {

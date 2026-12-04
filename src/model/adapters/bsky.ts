@@ -19,7 +19,7 @@ import { isWebUrl } from '@/utils/links';
 
 import type { RichContent, Segment } from '../content';
 import { pageOf } from '../page';
-import type { Author, Card, Hashtag, Media, Mention, Notification, NotificationType, Post, ProfileField, Relationship } from '../post';
+import type { Author, BskyPost, Card, Hashtag, Media, Mention, Notification, NotificationType, Post, ProfileField, Relationship } from '../post';
 
 type AnyProfile =
   | AppBskyActorDefs.ProfileViewBasic
@@ -238,7 +238,7 @@ function facetLists(facets: AppBskyRichtextFacet.Main[] = [], extraTags: string[
   return { tags, mentions };
 }
 
-export function toPost(view: AppBskyFeedDefs.PostView, reason?: AppBskyFeedDefs.FeedViewPost['reason'], parent?: AppBskyFeedDefs.ReplyRef['parent']): Post {
+export function toPost(view: AppBskyFeedDefs.PostView, reason?: AppBskyFeedDefs.FeedViewPost['reason'], parent?: AppBskyFeedDefs.ReplyRef['parent']): BskyPost {
   const record = AppBskyFeedPost.isRecord(view.record) ? (view.record as AppBskyFeedPost.Record) : undefined;
   const repost = reason && AppBskyFeedDefs.isReasonRepost(reason) ? (reason as AppBskyFeedDefs.ReasonRepost) : undefined;
   const uid = `bsky:${view.uri}`;
@@ -315,6 +315,9 @@ const bridgedOriginalUrl = (record: unknown) => {
 const toFeedPost = (item: AppBskyFeedDefs.FeedViewPost) => toPost(item.post, item.reason, item.reply?.parent);
 
 export const toPage = (items: AppBskyFeedDefs.FeedViewPost[], cursor?: string) => pageOf(items.map(toFeedPost), cursor);
+
+export const toCustomFeedPage = (feed: string, items: AppBskyFeedDefs.FeedViewPost[], cursor?: string) =>
+  pageOf(items.map((item) => ({ ...toFeedPost(item), feedItem: { feed, context: item.feedContext, reqId: item.reqId } })), cursor);
 
 export const toPostPage = (posts: AppBskyFeedDefs.PostView[], cursor?: string) => pageOf(posts.map((p) => toPost(p)), cursor);
 
