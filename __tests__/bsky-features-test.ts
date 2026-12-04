@@ -1,9 +1,9 @@
-import type { Agent } from '@atproto/api';
+import type { Agent, BlobRef } from '@atproto/api';
 
 import { createBskyBackend } from '@/api/bsky/backend';
 import { bskyBookmarksPage, bskySetBookmark } from '@/api/bsky/bookmarks';
 import { bskyCreateList, bskyDeleteList, bskyListMembers, bskyListTimelinePage, bskyLists, bskyRenameList, bskySetListMember, listId, listUri } from '@/api/bsky/lists';
-import { bskySetPinned, bskyUpdateProfile } from '@/api/bsky/profile-edit';
+import { bskySetPinned, bskyUpdateProfile, planLinks } from '@/api/bsky/profile-edit';
 import { bskySuggestedFollows } from '@/api/bsky/suggestions';
 import { isScopeMissing } from '@/auth/bsky-errors';
 import { capabilitiesFor } from '@/api/backend/capabilities';
@@ -176,6 +176,82 @@ describe('profile', () => {
     const unpinned = upsert({ displayName: 'Me', pinnedPost: { uri: view.uri, cid: view.cid } });
     await bskySetPinned(unpinned.agent, { uri: view.uri, cid: view.cid }, false);
     expect(unpinned.saved()).toEqual({ displayName: 'Me' });
+  });
+});
+
+describe('profile links', () => {
+  const record = (rkey: string, url: string, title?: string) => ({
+    uri: `at://${ME}/app.bsky.actor.link/${rkey}`,
+    cid: `cid-${rkey}`,
+    value: { $type: 'app.bsky.actor.link' as const, url, title, icon: { ref: rkey } as unknown as BlobRef, createdAt: '2026-01-01T00:00:00Z' },
+  });
+
+  it('reuses records by URL and leaves the rest to delete', () => {
+    const a = record('a', 'https://a.test');
+    const b = record('b', 'https://b.test');
+    const plan = planLinks([a, b], [{ title: 'B', url: 'https://b.test' }, { title: '', url: 'https://c.test' }]);
+    expect(plan.links).toEqual([
+      { title: 'B', url: 'https://b.test', record: b },
+      { title: '', url: 'https://c.test', record: undefined },
+    ]);
+    expect(plan.removed).toEqual([a]);
+  });
+
+  it('writes link records before the profile refs and deletes the dropped ones after', async () => {
+    const records = { a: record('a', 'https://a.test', 'A'), b: record('b', 'https://b.test'), gone: record('gone', 'https://gone.test') };
+    const calls: string[] = [];
+    let saved: { links?: unknown } | undefined;
+    const link = {
+      get: jest.fn(async ({ rkey }: { rkey: keyof typeof records }) => records[rkey]),
+      create: jest.fn(async () => (calls.push('create'), { uri: `at://${ME}/app.bsky.actor.link/new`, cid: 'cid-new' })),
+      put: jest.fn(async ({ rkey }: { rkey: string }) => (calls.push('put'), { uri: `at://${ME}/app.bsky.actor.link/${rkey}`, cid: `cid-${rkey}-2` })),
+      delete: jest.fn(async () => void calls.push('delete')),
+    };
+    const profileRecord = { value: { links: Object.values(records).map(({ uri, cid }) => ({ uri, cid })) } };
+    const agent = {
+      assertDid: ME,
+      app: { bsky: { actor: { link, profile: { get: jest.fn(async () => profileRecord) } } } },
+      upsertProfile: jest.fn(async (fn: (e: object) => { links?: unknown }) => {
+        calls.push('profile');
+        saved = fn({ displayName: 'Me' });
+      }),
+    } as unknown as Agent;
+
+    await bskyUpdateProfile(agent, {
+      displayName: 'Me',
+      note: '',
+      locked: false,
+      bot: false,
+      fields: [],
+      links: [
+        { name: 'A', value: 'https://a.test' },
+        { name: 'Bee', value: 'https://b.test' },
+        { name: '', value: 'new.test' },
+      ],
+    });
+
+    expect(link.put).toHaveBeenCalledWith({ repo: ME, rkey: 'b' }, { ...records.b.value, title: 'Bee' });
+    expect(link.create).toHaveBeenCalledWith({ repo: ME }, { url: 'https://new.test', createdAt: expect.any(String) });
+    expect(link.delete).toHaveBeenCalledWith({ repo: ME, rkey: 'gone' });
+    expect(saved?.links).toEqual([
+      { uri: records.a.uri, cid: 'cid-a' },
+      { uri: records.b.uri, cid: 'cid-b-2' },
+      { uri: `at://${ME}/app.bsky.actor.link/new`, cid: 'cid-new' },
+    ]);
+    expect(calls.indexOf('profile')).toBeGreaterThan(calls.lastIndexOf('create'));
+    expect(calls.at(-1)).toBe('delete');
+  });
+
+  it('rejects a link that is not https before writing anything', async () => {
+    const upsertProfile = jest.fn();
+    const agent = { upsertProfile } as unknown as Agent;
+    await expect(
+      bskyUpdateProfile(agent, { displayName: '', note: '', locked: false, bot: false, fields: [], links: [{ name: '', value: 'http://a.test' }] }),
+    ).rejects.toThrow();
+    await expect(
+      bskyUpdateProfile(agent, { displayName: '', note: '', locked: false, bot: false, fields: [], links: [{ name: 'Blog', value: ' ' }] }),
+    ).rejects.toThrow('Blog');
+    expect(upsertProfile).not.toHaveBeenCalled();
   });
 });
 

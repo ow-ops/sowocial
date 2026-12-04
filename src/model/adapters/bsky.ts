@@ -16,7 +16,7 @@ import {
 
 import type { RichContent, Segment } from '../content';
 import { pageOf } from '../page';
-import type { Author, Card, Hashtag, Media, Mention, Notification, NotificationType, Post, Relationship } from '../post';
+import type { Author, Card, Hashtag, Media, Mention, Notification, NotificationType, Post, ProfileField, Relationship } from '../post';
 
 type AnyProfile =
   | AppBskyActorDefs.ProfileViewBasic
@@ -68,6 +68,17 @@ function bio(description: string): RichContent {
   );
 }
 
+const linkField = (url: string, title?: string): ProfileField => ({
+  name: title || (hostnameOf(url) ?? url),
+  value: segmentsContent([{ type: 'link', text: url.replace(/^https?:\/\//i, '').replace(/\/$/, ''), url }]),
+});
+
+// `website` is the deprecated single link, kept for profiles that have no links yet.
+function profileFields({ links, website }: AppBskyActorDefs.ProfileViewDetailed) {
+  if (links?.length) return links.map((link) => linkField(link.url, link.title));
+  return website ? [linkField(website)] : undefined;
+}
+
 export function toAuthor(profile: AnyProfile): Author {
   const detailed = profile as AppBskyActorDefs.ProfileViewDetailed;
   const counts =
@@ -90,6 +101,7 @@ export function toAuthor(profile: AnyProfile): Author {
     pronouns: profile.pronouns?.trim() || undefined,
     createdAt: profile.createdAt,
     note: 'description' in profile && profile.description ? bio(profile.description) : undefined,
+    fields: profileFields(detailed),
     counts,
     url: profileUrl(profile.handle),
     raw: { bsky: profile },

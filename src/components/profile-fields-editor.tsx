@@ -13,15 +13,18 @@ type Props = {
   fields: ProfileField[];
   max: number;
   onChange: (fields: ProfileField[]) => void;
+  // Each row is a title and a URL.
+  links?: boolean;
 };
 
-export function ProfileFieldsEditor({ fields, max, onChange }: Props) {
+export function ProfileFieldsEditor({ fields, max, onChange, links = false }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
   const update = (index: number, patch: Partial<ProfileField>) =>
     onChange(fields.map((field, i) => (i === index ? { ...field, ...patch } : field)));
   const [focused, setFocused] = useState<string | null>(null);
   const canAdd = fields.length < max;
+  const addLabel = t(links ? 'profile.editProfile.addLink' : 'profile.editProfile.addField');
   const divider = { borderColor: theme.border };
   const focusProps = (id: string) => ({
     onFocus: () => setFocused(id),
@@ -39,27 +42,28 @@ export function ProfileFieldsEditor({ fields, max, onChange }: Props) {
             <TextInput
               value={field.name}
               onChangeText={(name) => update(i, { name })}
-              placeholder={t('profile.editProfile.fieldLabel')}
+              placeholder={t(links ? 'profile.editProfile.linkTitle' : 'profile.editProfile.fieldLabel')}
               placeholderTextColor={theme.muted}
               selectionColor={theme.primary}
-              accessibilityLabel={t('profile.editProfile.fieldLabelA11y', { n: i + 1 })}
+              accessibilityLabel={t(links ? 'profile.editProfile.linkTitleA11y' : 'profile.editProfile.fieldLabelA11y', { n: i + 1 })}
               {...focusProps(`${i}-name`)}
               style={[styles.input, styles.key, { color: theme.text }, divider, frameless, focusStyle(`${i}-name`)]}
             />
             <TextInput
               value={field.value}
               onChangeText={(value) => update(i, { value })}
-              placeholder={t('profile.editProfile.fieldContent')}
+              placeholder={t(links ? 'profile.editProfile.linkUrl' : 'profile.editProfile.fieldContent')}
               placeholderTextColor={theme.muted}
               selectionColor={theme.primary}
-              accessibilityLabel={t('profile.editProfile.fieldContentA11y', { n: i + 1 })}
+              accessibilityLabel={t(links ? 'profile.editProfile.linkUrlA11y' : 'profile.editProfile.fieldContentA11y', { n: i + 1 })}
               autoCapitalize="none"
+              keyboardType={links ? 'url' : 'default'}
               {...focusProps(`${i}-value`)}
               style={[styles.input, styles.value, { color: theme.heading }, frameless, focusStyle(`${i}-value`)]}
             />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t('profile.editProfile.removeFieldA11y', { n: i + 1 })}
+              accessibilityLabel={t(links ? 'profile.editProfile.removeLinkA11y' : 'profile.editProfile.removeFieldA11y', { n: i + 1 })}
               hitSlop={Spacing.one}
               onPress={() => onChange(fields.filter((_, j) => j !== i))}
               style={({ pressed }) => [styles.remove, pressed && { opacity: Press.opacity }]}>
@@ -76,13 +80,13 @@ export function ProfileFieldsEditor({ fields, max, onChange }: Props) {
       {canAdd && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('profile.editProfile.addField')}
+          accessibilityLabel={addLabel}
           accessibilityHint={t('profile.editProfile.fieldsCount', { count: fields.length, max })}
           onPress={() => onChange([...fields, { name: '', value: '' }])}
           style={({ pressed }) => [styles.row, styles.add, pressed && { opacity: Press.opacity }]}>
           <SymbolView name={{ ios: 'plus.circle.fill', android: 'add_circle', web: 'add_circle' }} size={20} tintColor={theme.primary} />
           <ThemedText type="label" themeColor="primary" style={styles.addLabel}>
-            {t('profile.editProfile.addField')}
+            {addLabel}
           </ThemedText>
           <ThemedText type="meta">{t('profile.editProfile.fieldsCount', { count: fields.length, max })}</ThemedText>
         </Pressable>

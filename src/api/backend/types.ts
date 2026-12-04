@@ -100,6 +100,8 @@ export type EditableProfile = {
   locked: boolean;
   bot: boolean;
   fields: { name: string; value: string }[];
+  // Bluesky's profile links: a title and a URL each.
+  links?: { name: string; value: string }[];
   avatarAlt?: string;
   headerAlt?: string;
   tabs?: ProfileTabs;

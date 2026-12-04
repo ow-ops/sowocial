@@ -16,6 +16,29 @@ describe('bsky ids', () => {
   });
 });
 
+describe('profile links', () => {
+  const detailed = (extra: Partial<AppBskyActorDefs.ProfileViewDetailed>) => toAuthor({ did: 'did:plc:a', handle: 'a.test', ...extra });
+
+  it('shows links as profile fields, named by title or domain', () => {
+    const author = detailed({
+      website: 'https://old.test',
+      links: [
+        { uri: 'at://did:plc:a/app.bsky.actor.link/1', cid: 'c1', url: 'https://example.com/me/', title: 'Blog' },
+        { uri: 'at://did:plc:a/app.bsky.actor.link/2', cid: 'c2', url: 'https://shop.test/a' },
+      ],
+    });
+    expect(author.fields).toEqual([
+      { name: 'Blog', value: { kind: 'segments', segments: [{ type: 'link', text: 'example.com/me', url: 'https://example.com/me/' }] } },
+      { name: 'shop.test', value: { kind: 'segments', segments: [{ type: 'link', text: 'shop.test/a', url: 'https://shop.test/a' }] } },
+    ]);
+  });
+
+  it('falls back to the deprecated website only without links', () => {
+    expect(detailed({ website: 'https://old.test' }).fields?.map((f) => f.name)).toEqual(['old.test']);
+    expect(detailed({}).fields).toBeUndefined();
+  });
+});
+
 describe('toSegments', () => {
   const post = toPost(view('rich'));
   const segments = post.content.kind === 'segments' ? post.content.segments : [];

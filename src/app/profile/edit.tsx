@@ -10,6 +10,7 @@ import { useInstance } from '@/api/ap/instance';
 import { useProfileThemes } from '@/api/ap/profile-extras';
 import { useCapabilities } from '@/api/backend';
 import type { EditableProfile, ProfileTabs, WebProfile } from '@/api/backend/types';
+import { MAX_LINKS } from '@/api/bsky/profile-edit';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ErrorView } from '@/components/error-view';
@@ -45,6 +46,8 @@ export default function EditProfile() {
   );
 }
 
+const filled = (field: { name: string; value: string }) => !!(field.name.trim() || field.value.trim());
+
 async function pickImage(aspect: [number, number]) {
   try {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -69,6 +72,7 @@ function EditForm({ account }: { account: EditableProfile }) {
   const [locked, setLocked] = useState(account.locked);
   const [bot, setBot] = useState(account.bot);
   const [fields, setFields] = useState(account.fields);
+  const [links, setLinks] = useState(account.links);
   const accountsConfig = useInstance().data?.configuration?.accounts as { maxProfileFields?: number } | undefined;
   const maxFields = Math.max(accountsConfig?.maxProfileFields ?? DEFAULT_MAX_FIELDS, fields.length);
   const [avatarUri, setAvatarUri] = useState<string>();
@@ -106,7 +110,8 @@ function EditForm({ account }: { account: EditableProfile }) {
         note,
         locked,
         bot,
-        fields: fields.filter((f) => f.name.trim() || f.value.trim()),
+        fields: fields.filter(filled),
+        links: links?.filter(filled),
         avatarUri,
         headerUri,
         removeAvatar,
@@ -205,6 +210,12 @@ function EditForm({ account }: { account: EditableProfile }) {
       {profileFields && (
         <Section title={t('profile.editProfile.fields')}>
           <ProfileFieldsEditor fields={fields} max={maxFields} onChange={setFields} />
+        </Section>
+      )}
+
+      {links && (
+        <Section title={t('profile.editProfile.links')}>
+          <ProfileFieldsEditor fields={links} max={MAX_LINKS} onChange={setLinks} links />
         </Section>
       )}
 
