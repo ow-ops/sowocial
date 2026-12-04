@@ -11,7 +11,7 @@ const EMOJI_SIZE = 18;
 
 export function ReactionGlyph({ name, url }: { name: string; url?: string }) {
   return url ? (
-    <Image source={url} recyclingKey={url} cachePolicy="memory-disk" style={styles.image} accessibilityLabel={name} />
+    <Image source={url} recyclingKey={url} cachePolicy="memory-disk" contentFit="contain" style={styles.image} accessibilityLabel={name} />
   ) : (
     <ThemedText style={styles.glyph}>{name}</ThemedText>
   );

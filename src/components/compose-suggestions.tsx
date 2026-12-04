@@ -86,7 +86,7 @@ export function EmojiSuggestions({ query, onPick }: { query: string; onPick: (sh
           accessibilityLabel={`:${e.shortcode}:`}
           accessibilityHint={t('compose.suggestions.emojiHint')}
           style={({ pressed }) => [styles.row, pressed && { backgroundColor: theme.border }]}>
-          <Image source={e.url} recyclingKey={e.url} cachePolicy="memory-disk" style={styles.emoji} />
+          <Image source={e.url} recyclingKey={e.url} cachePolicy="memory-disk" contentFit="contain" style={styles.emoji} />
           <ThemedText type="label" numberOfLines={1}>
             :{e.shortcode}:
           </ThemedText>

@@ -38,6 +38,7 @@ function EmojiImage({ tnode }: CustomRendererProps<TBlock>) {
       recyclingKey={src}
       cachePolicy="memory-disk"
       accessibilityLabel={alt}
+      contentFit="contain"
       style={inlineEmoji(Number(width) || EMOJI_SIZE)}
     />
   );
@@ -296,6 +297,7 @@ export function EmojiText({
               source={url}
               recyclingKey={url}
               cachePolicy="memory-disk"
+              contentFit="contain"
               style={inlineEmoji(EMOJI_SIZE * 0.85)}
             />
           );
