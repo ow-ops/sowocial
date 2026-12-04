@@ -11,10 +11,11 @@ export type SelectProps<T extends string> = {
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  // SF Symbol for the options that are not selected; the Android menu is text only.
+  icon?: string;
 };
 
-// The same trigger and menu as AccountSelect, for a plain list of values.
-export function Select<T extends string>({ label, value, options, onChange }: SelectProps<T>) {
+export function Select<T extends string>({ label, value, options, onChange, icon = 'circle' }: SelectProps<T>) {
   const theme = useTheme();
   const current = options.find((o) => o.value === value)?.label ?? value;
   return (
@@ -27,7 +28,7 @@ export function Select<T extends string>({ label, value, options, onChange }: Se
           items: options.map((o) => ({
             key: o.value,
             title: o.label,
-            icon: o.value === value ? 'checkmark' : 'circle',
+            icon: o.value === value ? 'checkmark' : icon,
             onPress: () => onChange(o.value),
           })),
         },
