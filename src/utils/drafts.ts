@@ -23,7 +23,7 @@ export type SavedDraft = {
   quote?: string;
   chain?: Chain;
   selfLabel?: SelfLabel;
-  interactions?: PostInteractions;
+  interactions?: Partial<PostInteractions>;
   // The Bluesky draft this copy was opened from or last moved to.
   serverId?: string;
 };

@@ -55,4 +55,16 @@ describe('useComposeState', () => {
     await rerender({ ...initial, visibility: 'direct', language: 'de', sensitive: true });
     expect(result.current.visibility).toBe('private');
   });
+
+  it('keeps only the changed interaction when the visibility or the defaults change', async () => {
+    const open = { replies: 'everyone', quotes: true } as const;
+    const defaultInteractions = { public: { ...open, favourites: 'followers' as const }, unlisted: { ...open, reblogs: 'nobody' as const } };
+    const { result, rerender } = await renderHook((props: typeof initial) => useComposeState(props), { initialProps: initial });
+    await act(async () => result.current.setInteractions({ replies: 'mentioned' }));
+    await rerender({ ...initial, defaultInteractions });
+    expect(result.current.interactions).toEqual({ ...open, replies: 'mentioned', favourites: 'followers' });
+    await act(async () => result.current.setVisibility('unlisted'));
+    expect(result.current.interactions).toEqual({ ...open, replies: 'mentioned', reblogs: 'nobody' });
+    expect(result.current.interactionsChoice).toEqual({ replies: 'mentioned' });
+  });
 });

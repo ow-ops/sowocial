@@ -354,7 +354,7 @@ function ComposerForm({
           : {
               localOnly: localOnly || undefined,
               contentType: markdown ? 'text/markdown' : undefined,
-              interactionPolicy: interactionsChoice ? toInteractionPolicy(interactionsChoice, visibility) : undefined,
+              interactionPolicy: interactionsChoice ? toInteractionPolicy(interactions, visibility) : undefined,
               scheduledAt: scheduledAt?.toISOString(),
             },
       },

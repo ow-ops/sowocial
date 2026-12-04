@@ -36,8 +36,8 @@ type Initial = {
   poll?: PollDraft | null;
   extras?: ThreadSegment[];
   selfLabel?: SelfLabel | null;
-  // A saved choice; without one, the account's defaults for the post's visibility apply.
-  interactions?: PostInteractions;
+  // What the user changed; the account's defaults for the post's visibility fill in the rest.
+  interactions?: Partial<PostInteractions>;
   defaultInteractions?: Partial<Record<mastodon.v1.StatusVisibility, PostInteractions>>;
   chain?: Chain;
 };
@@ -80,10 +80,10 @@ export function useComposeState(initial: Initial) {
   const [video, setVideo] = useState<VideoDraft | null>(initial.video ?? null);
   const [poll, setPoll] = useState<PollDraft | null>(initial.poll ?? null);
   const [extras, setExtras] = useState(initial.extras ?? []);
-  const [interactionsChoice, setInteractionsChoice] = useState<PostInteractions | null>(initial.interactions ?? null);
+  const [interactionsChoice, setInteractionsChoice] = useState<Partial<PostInteractions> | null>(initial.interactions ?? null);
   const interactionDefaults = initial.defaultInteractions?.[visibility] ?? OPEN_INTERACTIONS;
-  const interactions = interactionsChoice ?? interactionDefaults;
-  const setInteractions = (change: Partial<PostInteractions>) => setInteractionsChoice({ ...interactions, ...change });
+  const interactions = { ...interactionDefaults, ...interactionsChoice };
+  const setInteractions = (change: Partial<PostInteractions>) => setInteractionsChoice((current) => ({ ...current, ...change }));
   const [chain, setChain] = useState(initial.chain);
   const [altFocus, setAltFocus] = useState<string | null>(null);
 
