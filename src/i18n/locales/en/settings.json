@@ -25,7 +25,7 @@
     "replies": "Who can reply",
     "reblogs": "Who can boost",
     "favourites": "Who can favourite",
-    "saveFailed": "Couldn't save who can interact (error {{status}})"
+    "saveFailed": "Couldn't save who can interact"
   },
   "moderationLists": {
     "title": "Moderation lists",

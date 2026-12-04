@@ -193,7 +193,7 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
         imagesRemovable: !!features?.removableImages,
       };
     },
-    updateProfile: async (edit) => updateApProfile(session, edit, !!(await serverFeatures(masto))?.profileApi),
+    updateProfile: async (edit) => updateApProfile(masto, session, edit, !!(await serverFeatures(masto))?.profileApi),
     bookmarksPage: async () => {
       throw unavailable();
     },

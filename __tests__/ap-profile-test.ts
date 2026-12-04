@@ -7,9 +7,14 @@ import type { mastodon } from 'masto';
 
 import { toEditableProfile, toProfileSettings, updateApProfile } from '@/api/ap/profile';
 import { detectServer } from '@/api/ap/server-detect';
+import type { Masto } from '@/api/clients';
 import type { ApSession } from '@/auth/types';
 
 const session: ApSession = { protocol: 'ap', instance: 'https://m.test', token: 't', accountId: '1' };
+const removed: string[] = [];
+const masto = {
+  v1: { profile: { avatar: { remove: async () => void removed.push('avatar') }, header: { remove: async () => void removed.push('header') } } },
+} as unknown as Masto;
 
 const profile = {
   displayName: 'Me',
@@ -64,7 +69,7 @@ describe('updateApProfile', () => {
   beforeEach(() => (fetch as jest.Mock).mockResolvedValue({ ok: true }));
 
   it('saves through the Profile API with descriptions and tabs', async () => {
-    await updateApProfile(session, { ...toEditableProfile(profile, true), fields: [] }, true);
+    await updateApProfile(masto, session, { ...toEditableProfile(profile, true), fields: [] }, true);
     const { url, form } = sent();
     expect(url).toBe('https://m.test/api/v1/profile');
     expect(form.get('header_description')).toBe('Hills');
@@ -72,7 +77,7 @@ describe('updateApProfile', () => {
   });
 
   it('keeps update_credentials for older servers', async () => {
-    await updateApProfile(session, { displayName: 'Me', note: '', locked: false, bot: false, fields: [] }, false);
+    await updateApProfile(masto, session, { displayName: 'Me', note: '', locked: false, bot: false, fields: [] }, false);
     const { url, form } = sent();
     expect(url).toBe('https://m.test/api/v1/accounts/update_credentials');
     expect(form.get('show_media')).toBeNull();
@@ -80,7 +85,7 @@ describe('updateApProfile', () => {
   });
 
   it('sends image descriptions to update_credentials on GoToSocial', async () => {
-    await updateApProfile(session, { displayName: 'Me', note: '', locked: false, bot: false, fields: [], avatarAlt: 'A sloth', headerAlt: '' }, false);
+    await updateApProfile(masto, session, { displayName: 'Me', note: '', locked: false, bot: false, fields: [], avatarAlt: 'A sloth', headerAlt: '' }, false);
     const { url, form } = sent();
     expect(url).toBe('https://m.test/api/v1/accounts/update_credentials');
     expect(form.get('avatar_description')).toBe('A sloth');
@@ -123,7 +128,7 @@ describe('profile settings on save', () => {
   beforeEach(() => (fetch as jest.Mock).mockResolvedValue({ ok: true }));
 
   it('sends GoToSocial web settings', async () => {
-    await updateApProfile(session, { ...base, discoverable: true, hideCollections: true, web: { visibility: 'none', layout: 'microblog', theme: '', rss: true } }, false);
+    await updateApProfile(masto, session, { ...base, discoverable: true, hideCollections: true, web: { visibility: 'none', layout: 'microblog', theme: '', rss: true } }, false);
     expect(form().get('discoverable')).toBe('true');
     expect(form().get('hide_collections')).toBe('true');
     expect(form().get('web_visibility')).toBe('none');
@@ -134,7 +139,7 @@ describe('profile settings on save', () => {
   });
 
   it('sends no GoToSocial keys to Mastodon', async () => {
-    await updateApProfile(session, { ...base, discoverable: false, indexable: true, hideCollections: false }, true);
+    await updateApProfile(masto, session, { ...base, discoverable: false, indexable: true, hideCollections: false }, true);
     expect(form().get('indexable')).toBe('true');
     expect(form().get('hide_collections')).toBe('false');
     for (const key of ['web_visibility', 'web_layout', 'theme', 'enable_rss']) expect(form().get(key)).toBeNull();
@@ -155,9 +160,9 @@ describe('removing the avatar and header', () => {
 
   it('deletes the removed image once the rest is saved', async () => {
     (fetch as jest.Mock).mockClear();
-    await updateApProfile(session, { displayName: 'Me', note: '', locked: false, bot: false, fields: [], removeHeader: true }, false);
-    const calls = (fetch as jest.Mock).mock.calls.map(([url, init]) => `${init.method} ${url}`);
-    expect(calls).toEqual(['PATCH https://m.test/api/v1/accounts/update_credentials', 'DELETE https://m.test/api/v1/profile/header']);
+    await updateApProfile(masto, session, { displayName: 'Me', note: '', locked: false, bot: false, fields: [], removeHeader: true }, false);
+    expect((fetch as jest.Mock).mock.calls.map(([url, init]) => `${init.method} ${url}`)).toEqual(['PATCH https://m.test/api/v1/accounts/update_credentials']);
+    expect(removed).toEqual(['header']);
   });
 
   it('is offered on GoToSocial 0.16 and on Mastodon once it reports an API version', () => {

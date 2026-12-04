@@ -1,6 +1,6 @@
-import { fetch } from 'expo/fetch';
-import { MastoHttpError, type mastodon } from 'masto';
+import type { mastodon } from 'masto';
 
+import { requestJson } from '@/api/ap/request';
 import { loadServer, serverFeatures } from '@/api/ap/server-detect';
 import type { ApSession } from '@/auth/types';
 
@@ -71,13 +71,12 @@ async function subscribe(masto: mastodon.rest.Client, { instance, token }: PushA
     await masto.v1.push.subscription.create(params(endpoint, p256dh, auth));
     return;
   }
-  const res = await fetch(`${instance}/api/v1/push/subscription`, {
+  // Fails with a MastoHttpError, so a token without the push scope still asks to sign in again.
+  await requestJson(`${instance}/api/v1/push/subscription`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ subscription: { endpoint, keys: { p256dh, auth } }, data: { alerts: GTS_ALERTS, policy: 'all' } }),
+    token,
+    body: { subscription: { endpoint, keys: { p256dh, auth } }, data: { alerts: GTS_ALERTS, policy: 'all' } },
   });
-  // A MastoHttpError, so a token without the push scope still asks to sign in again.
-  if (!res.ok) throw new MastoHttpError({ statusCode: res.status, message: `${res.status} ${await res.text()}` });
 }
 
 async function vapidKey(masto: mastodon.rest.Client) {

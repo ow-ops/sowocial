@@ -20,6 +20,7 @@
   "loading": "Chargement…",
   "error": "Une erreur est survenue",
   "unknownError": "Erreur inconnue",
+  "requestFailed": "Erreur {{status}}",
   "time": {
     "now": "à l’instant",
     "minutes": "{{count}} min",

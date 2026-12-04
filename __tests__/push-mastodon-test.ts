@@ -165,7 +165,7 @@ describe('GoToSocial push', () => {
 
   beforeEach(() => {
     gts.v2.instance.fetch.mockResolvedValue({ version: '0.20.1', configuration: { vapid: { publicKey: 'vapid' } } });
-    (fetch as jest.Mock).mockResolvedValue({ ok: true });
+    (fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({}) });
   });
 
   it('asks for pending interaction alerts with their dotted names', async () => {

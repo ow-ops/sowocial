@@ -25,7 +25,7 @@
     "replies": "Qui peut répondre",
     "reblogs": "Qui peut booster",
     "favourites": "Qui peut mettre en favori",
-    "saveFailed": "Impossible d’enregistrer qui peut interagir (erreur {{status}})"
+    "saveFailed": "Impossible d’enregistrer qui peut interagir"
   },
   "moderationLists": {
     "title": "Listes de modération",

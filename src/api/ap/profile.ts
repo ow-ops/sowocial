@@ -5,6 +5,7 @@ import type { ApSession } from '@/auth/types';
 import { t } from '@/i18n';
 
 import type { EditableProfile, ProfileEdit, WebProfile } from '../backend/types';
+import type { Masto } from '../clients';
 import { formFile } from '../local-file';
 
 export const toEditableProfile = (profile: mastodon.v1.Profile, tabs: boolean): EditableProfile => ({
@@ -47,15 +48,9 @@ export function toProfileSettings(account: mastodon.v1.CredentialAccount): Pick<
   };
 }
 
-async function removeImage({ instance, token }: ApSession, image: 'avatar' | 'header') {
-  const res = await fetch(`${instance}/api/v1/profile/${image}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new Error(await profileErrorMessage(res));
-}
-
 // masto's multipart serializer can't send React Native files; expo/fetch with a File can.
 // Mastodon 4.6 edits through the Profile API, which also takes tab choices.
-export async function updateApProfile(session: ApSession, edit: ProfileEdit, profileApi: boolean) {
-  const { instance, token } = session;
+export async function updateApProfile(masto: Masto, { instance, token }: ApSession, edit: ProfileEdit, profileApi: boolean) {
   const form = new FormData();
   form.append('display_name', edit.displayName);
   form.append('note', edit.note);
@@ -92,8 +87,8 @@ export async function updateApProfile(session: ApSession, edit: ProfileEdit, pro
   });
   if (!res.ok) throw new Error(await profileErrorMessage(res));
   // After the rest is saved, so a failed save does not lose the image.
-  if (edit.removeAvatar) await removeImage(session, 'avatar');
-  if (edit.removeHeader) await removeImage(session, 'header');
+  if (edit.removeAvatar) await masto.v1.profile.avatar.remove();
+  if (edit.removeHeader) await masto.v1.profile.header.remove();
 }
 
 async function profileErrorMessage(res: { status: number; json(): Promise<unknown> }) {

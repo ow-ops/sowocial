@@ -1,3 +1,4 @@
+jest.mock('masto', () => ({ MastoHttpError: class extends Error {} }));
 jest.mock('@/auth/session', () => ({}));
 jest.mock('@/api/clients', () => ({}));
 jest.mock('@/utils/toast', () => ({}));

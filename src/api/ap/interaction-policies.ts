@@ -1,26 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetch } from 'expo/fetch';
 
-import { accountKey, useAccountScope, useAuthedSession } from '@/auth/session';
+import { useAccountScope } from '@/auth/session';
 import type { ApSession } from '@/auth/types';
-import { t } from '@/i18n';
 import { VISIBILITIES, type Visibility } from '@/model/post';
 
 import { fromInteractionPolicy, type InteractionPolicy, type PostInteractions } from '../backend/draft';
-import { getMasto } from '../clients';
+import { getApSession, getMasto } from '../clients';
 import { keys } from '../keys';
+import { handlesError, toastFailure } from '../mutation-meta';
+import { gts, type DefaultPolicies } from './gts';
+import { requestJson } from './request';
 import { useServerFeature } from './server';
-
-export type DefaultPolicies = Record<Visibility, InteractionPolicy>;
-
-// masto does not type this GoToSocial endpoint; its client turns the property chain into the path.
-type PoliciesClient = { interactionPolicies: { defaults: { fetch(): Promise<DefaultPolicies> } } };
 
 export function useDefaultPolicies<T = DefaultPolicies>(select?: (policies: DefaultPolicies) => T) {
   const account = useAccountScope();
   return useQuery({
     queryKey: keys.interactionPolicies(account),
-    queryFn: () => (getMasto(account).v1 as unknown as PoliciesClient).interactionPolicies.defaults.fetch(),
+    queryFn: () => gts(getMasto(account)).interactionPolicies.defaults.fetch(),
     enabled: !!useServerFeature('interactionPolicies'),
     select,
   });
@@ -43,29 +39,25 @@ const apiPolicy = (policy: InteractionPolicy) => ({
 });
 
 // masto has no PATCH for this endpoint. Every visibility is sent, since the server resets the ones left out.
-export async function updateDefaultPolicies({ instance, token }: ApSession, policies: DefaultPolicies) {
-  const res = await fetch(`${instance}/api/v1/interaction_policies/defaults`, {
+export const updateDefaultPolicies = ({ instance, token }: ApSession, policies: DefaultPolicies) =>
+  requestJson<DefaultPolicies>(`${instance}/api/v1/interaction_policies/defaults`, {
     method: 'PATCH',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.fromEntries(VISIBILITIES.map((v) => [v, apiPolicy(policies[v])]))),
+    token,
+    body: Object.fromEntries(VISIBILITIES.map((v) => [v, apiPolicy(policies[v])])),
   });
-  if (!res.ok) throw new Error(t('settings.interactions.saveFailed', { status: res.status }));
-}
 
 export function useUpdateDefaultPolicies() {
-  const session = useAuthedSession();
-  const account = accountKey(session);
+  const account = useAccountScope();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (policies: DefaultPolicies) => {
-      if (session.protocol !== 'ap') throw new Error(t('status.actions.unavailable'));
-      await updateDefaultPolicies(session, policies);
-    },
+    meta: handlesError,
+    mutationFn: (policies: DefaultPolicies) => updateDefaultPolicies(getApSession(account), policies),
     // A refetch still running from an earlier save would bring back what this one replaces.
     onMutate: async (policies) => {
       await queryClient.cancelQueries({ queryKey: keys.interactionPolicies(account) });
       queryClient.setQueryData(keys.interactionPolicies(account), policies);
     },
+    onError: (error) => toastFailure('settings.interactions.saveFailed', error),
     onSettled: () => queryClient.invalidateQueries({ queryKey: keys.interactionPolicies(account) }),
   });
 }

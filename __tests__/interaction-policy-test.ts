@@ -1,7 +1,9 @@
 jest.mock('expo/fetch', () => ({ fetch: jest.fn() }));
+jest.mock('masto', () => ({ MastoHttpError: class extends Error {} }));
 jest.mock('@/auth/session', () => ({}));
 jest.mock('@/api/clients', () => ({}));
 jest.mock('@/api/ap/server', () => ({}));
+jest.mock('@/utils/toast', () => ({}));
 
 import { fetch } from 'expo/fetch';
 import type { mastodon } from 'masto';
@@ -106,7 +108,7 @@ describe('a post’s policy for the viewer', () => {
 
 describe('updateDefaultPolicies', () => {
   it('sends every visibility with GoToSocial’s field names', async () => {
-    const send = jest.mocked(fetch).mockResolvedValue({ ok: true } as Awaited<ReturnType<typeof fetch>>);
+    const send = jest.mocked(fetch).mockResolvedValue({ ok: true, json: async () => ({}) } as unknown as Awaited<ReturnType<typeof fetch>>);
     const open: InteractionPolicy = { canReply: rules(['public']), canReblog: rules(['public']), canFavourite: rules(['public']) };
     const direct: InteractionPolicy = { canReply: rules(['author', 'mentioned']), canReblog: rules(['author']), canFavourite: rules(['author', 'mentioned']) };
     await updateDefaultPolicies(

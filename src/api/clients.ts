@@ -21,11 +21,13 @@ export function mastoFor(session: ApSession): Masto {
 
 export const forgetMasto = (key: string) => mastos.delete(key);
 
-export function getMasto(account: string): Masto {
+export function getApSession(account: string): ApSession {
   const session = findSession(account);
   if (session?.protocol !== 'ap') throw new Error(t('status.actions.unavailable'));
-  return mastoFor(session);
+  return session;
 }
+
+export const getMasto = (account: string): Masto => mastoFor(getApSession(account));
 
 export function getBskySession(account: string): BskySession {
   const session = findSession(account);

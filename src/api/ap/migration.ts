@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { mastodon } from 'masto';
 
 import { useAccountScope } from '@/auth/session';
 import { t } from '@/i18n';
@@ -8,27 +7,15 @@ import { showToast } from '@/utils/toast';
 import { getMasto, type Masto } from '../clients';
 import { keys } from '../keys';
 import { handlesError, toastFailure } from '../mutation-meta';
-
-// GoToSocial reports aliases in `source`, and leaves them out when there are none.
-type AliasedAccount = mastodon.v1.CredentialAccount & { source: { alsoKnownAsUris?: string[] } };
-
-// masto does not type these GoToSocial endpoints; its client turns the call into POST /api/v1/accounts/<name>
-// and sends the params as JSON with snake_case keys.
-type MigrationClient = {
-  accounts: {
-    alias(params: { alsoKnownAsUris: string[] }): Promise<AliasedAccount>;
-    move(params: { password: string; movedToUri: string }): Promise<unknown>;
-  };
-};
-
-const client = (masto: Masto) => masto.v1 as unknown as MigrationClient;
+import { gts, type AliasedAccount } from './gts';
+import { requestJson } from './request';
 
 // The server replaces the whole list; an empty one clears it. It returns the list it kept, without this account.
 export const setAliases = async (masto: Masto, uris: string[]) =>
-  (await client(masto).accounts.alias({ alsoKnownAsUris: uris })).source.alsoKnownAsUris ?? [];
+  (await gts(masto).accounts.alias({ alsoKnownAsUris: uris })).source.alsoKnownAsUris ?? [];
 
 export const moveAccount = async (masto: Masto, target: string, password: string) => {
-  await client(masto).accounts.move({ password, movedToUri: target });
+  await gts(masto).accounts.move({ password, movedToUri: target });
 };
 
 type WebFinger = { links?: { rel: string; type?: string; href?: string }[] };
@@ -44,9 +31,8 @@ export function useActorUri() {
     queryFn: async () => {
       const { username, url } = await getMasto(account).v1.accounts.verifyCredentials();
       const { origin, host } = new URL(url);
-      const res = await fetch(`${origin}/.well-known/webfinger?resource=${encodeURIComponent(`acct:${username}@${host}`)}`);
-      if (!res.ok) throw new Error(`WebFinger ${res.status}`);
-      return actorUri(await res.json()) ?? null;
+      const jrd = await requestJson<WebFinger>(`${origin}/.well-known/webfinger?resource=${encodeURIComponent(`acct:${username}@${host}`)}`);
+      return actorUri(jrd) ?? null;
     },
     staleTime: Infinity,
   });

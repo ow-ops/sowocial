@@ -11,6 +11,7 @@ import { keys } from '../keys';
 import { usePagedList } from '../paged-list';
 import { handlesError } from '../mutation-meta';
 import { PAGE_SIZE } from '../pagination';
+import { gts } from './gts';
 import { isUnsupported } from './unsupported';
 
 const EXTRAS_LIMIT = 20;
@@ -35,14 +36,11 @@ export function useFollowRequests() {
   );
 }
 
-// masto does not type this GoToSocial endpoint; its client turns the property chain into the path.
-type OutgoingClient = { followRequests: { outgoing: { list(params: { limit: number }): AsyncIterable<mastodon.v1.Account[]> } } };
-
 export function useOutgoingFollowRequests() {
   const account = useAccountScope();
   return usePagedList(
     keys.accountList(account, 'outgoing-follow-requests'),
-    () => (getMasto(account).v1 as unknown as OutgoingClient).followRequests.outgoing.list({ limit: PAGE_SIZE }),
+    () => gts(getMasto(account)).followRequests.outgoing.list({ limit: PAGE_SIZE }),
     toAuthor,
   );
 }
@@ -58,16 +56,11 @@ export function useFollowRequestCount() {
   }).data;
 }
 
-type Theme = { title: string; fileName: string };
-
-// masto does not type this GoToSocial endpoint; its client turns the property chain into the path.
-type ThemesClient = { accounts: { themes: { list(): PromiseLike<Theme[]> } } };
-
 export function useProfileThemes(enabled: boolean) {
   const account = useAccountScope();
   return useQuery({
     queryKey: keys.profileThemes(account),
-    queryFn: async () => await (getMasto(account).v1 as unknown as ThemesClient).accounts.themes.list(),
+    queryFn: async () => gts(getMasto(account)).accounts.themes.list(),
     enabled,
   });
 }

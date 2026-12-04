@@ -20,6 +20,7 @@
   "loading": "Loading…",
   "error": "Something went wrong",
   "unknownError": "Unknown error",
+  "requestFailed": "Error {{status}}",
   "time": {
     "now": "now",
     "minutes": "{{count}}m",

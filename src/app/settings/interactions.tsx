@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useDefaultPolicies, useUpdateDefaultPolicies, type DefaultPolicies } from '@/api/ap/interaction-policies';
+import type { DefaultPolicies } from '@/api/ap/gts';
+import { useDefaultPolicies, useUpdateDefaultPolicies } from '@/api/ap/interaction-policies';
 import { GTS_INTERACTION_CONTROLS } from '@/api/backend/capabilities';
 import {
   audiencesFor,

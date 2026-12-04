@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 
 import { useAccountScope } from '@/auth/session';
-import { toInteractionRequest, type ApInteractionRequest } from '@/model/adapters/ap';
+import { toInteractionRequest } from '@/model/adapters/ap';
 import type { InteractionRequest, Notification, RequestedInteraction } from '@/model/post';
 
 import { getMasto } from '../clients';
@@ -9,22 +9,13 @@ import { keys } from '../keys';
 import { handlesError, toastFailure } from '../mutation-meta';
 import { usePagedList } from '../paged-list';
 import { PAGE_SIZE } from '../pagination';
+import { gts } from './gts';
 import { useServerFeature } from './server';
-
-type ListParams = { statusId?: string; favourites?: boolean; replies?: boolean; reblogs?: boolean; limit: number };
-
-// masto does not type these GoToSocial endpoints; its client turns the property chain into the path.
-type RequestsClient = {
-  interactionRequests: {
-    list(params: ListParams): AsyncIterable<ApInteractionRequest[]> & PromiseLike<ApInteractionRequest[]>;
-    $select(id: string): { authorize(): Promise<ApInteractionRequest>; reject(): Promise<ApInteractionRequest> };
-  };
-};
 
 // The most GoToSocial returns in one page.
 const LOOKUP_LIMIT = 80;
 
-const requestsOf = (account: string) => (getMasto(account).v1 as unknown as RequestsClient).interactionRequests;
+const requestsOf = (account: string) => gts(getMasto(account)).interactionRequests;
 
 const listKey = (account: string) => keys.accountList(account, 'interaction-requests');
 const lookupsKey = (account: string) => keys.accountList(account, 'interaction-request');
