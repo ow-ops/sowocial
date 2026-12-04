@@ -7,21 +7,18 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useCredentialAccount, useUpdateProfile } from '@/api/accounts';
 import { useCapabilities } from '@/api/backend';
-import type { EditableProfile, ProfileTabs, WebProfile } from '@/api/backend/types';
+import type { EditableProfile, ProfileTabs } from '@/api/backend/types';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ErrorView } from '@/components/error-view';
+import { HeaderSubmit } from '@/components/header-submit';
 import { ProfileFieldsEditor } from '@/components/profile-fields-editor';
-import { Select } from '@/components/select';
 import { Row, Section, SettingsScreen, ToggleRow } from '@/components/settings';
 import { TextField } from '@/components/text-field';
 import { Radius, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
 import { showError } from '@/utils/toast';
-
-const WEB_VISIBILITIES = ['public', 'unlisted', 'none'] as const satisfies WebProfile['visibility'][];
-const WEB_LAYOUTS = ['microblog', 'gallery'] as const satisfies NonNullable<WebProfile['layout']>[];
 
 export default function EditProfile() {
   const { t } = useTranslation();
@@ -78,12 +75,7 @@ function EditForm({ account }: { account: EditableProfile }) {
   const [headerAlt, setHeaderAlt] = useState(account.headerAlt);
   const [tabs, setTabs] = useState(account.tabs);
   const setTab = (tab: keyof ProfileTabs) => (on: boolean) => setTabs((current) => current && { ...current, [tab]: on });
-  const [discoverable, setDiscoverable] = useState(account.discoverable);
-  const [indexable, setIndexable] = useState(account.indexable);
   const [hideCollections, setHideCollections] = useState(account.hideCollections);
-  const [web, setWeb] = useState(account.web);
-  const setWebValue = <K extends keyof WebProfile>(key: K) => (value: WebProfile[K]) => setWeb((current) => current && { ...current, [key]: value });
-  const themes = account.webThemes ?? [];
 
   const changeHeader = async () => {
     const uri = await pickImage([3, 1]);
@@ -114,17 +106,48 @@ function EditForm({ account }: { account: EditableProfile }) {
         avatarAlt,
         headerAlt,
         tabs,
-        discoverable,
-        indexable,
         hideCollections,
-        web,
       },
       { onSuccess: () => router.back() },
     );
 
   return (
     <SettingsScreen>
-      <View>
+      <Stack.Screen
+        options={{ headerRight: () => <HeaderSubmit label={t('common.save')} loading={save.isPending} onPress={submit} /> }}
+      />
+      <Section title={t('profile.editProfile.avatar')}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('profile.editProfile.changeAvatar')}
+          style={styles.start}
+          onPress={changeAvatar}>
+          <Avatar uri={removeAvatar ? '' : (avatarUri ?? account.avatar)} size={80} />
+        </Pressable>
+        {avatarAlt !== undefined && (
+          <TextField
+            value={avatarAlt}
+            onChangeText={setAvatarAlt}
+            placeholder={t('profile.editProfile.avatarAlt')}
+            accessibilityLabel={t('profile.editProfile.avatarAlt')}
+          />
+        )}
+        {account.imagesRemovable && !removeAvatar && (
+          <View style={styles.start}>
+            <Button
+              label={t('profile.editProfile.removeAvatar')}
+              variant="outline"
+              size="small"
+              onPress={() => {
+                setRemoveAvatar(true);
+                setAvatarUri(undefined);
+              }}
+            />
+          </View>
+        )}
+      </Section>
+
+      <Section title={t('profile.editProfile.header')}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('profile.editProfile.changeHeader')} onPress={changeHeader}>
           <Image
             source={removeHeader ? null : (headerUri ?? account.header)}
@@ -132,40 +155,28 @@ function EditForm({ account }: { account: EditableProfile }) {
             contentFit="cover"
           />
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('profile.editProfile.changeAvatar')}
-          style={[styles.avatar, { backgroundColor: theme.page }]}
-          onPress={changeAvatar}>
-          <Avatar uri={removeAvatar ? '' : (avatarUri ?? account.avatar)} size={80} />
-        </Pressable>
-        {account.imagesRemovable && (
-          <View style={styles.removeImages}>
-            {!removeAvatar && (
-              <Button
-                label={t('profile.editProfile.removeAvatar')}
-                variant="outline"
-                size="small"
-                onPress={() => {
-                  setRemoveAvatar(true);
-                  setAvatarUri(undefined);
-                }}
-              />
-            )}
-            {!removeHeader && (
-              <Button
-                label={t('profile.editProfile.removeHeader')}
-                variant="outline"
-                size="small"
-                onPress={() => {
-                  setRemoveHeader(true);
-                  setHeaderUri(undefined);
-                }}
-              />
-            )}
+        {headerAlt !== undefined && (
+          <TextField
+            value={headerAlt}
+            onChangeText={setHeaderAlt}
+            placeholder={t('profile.editProfile.headerAlt')}
+            accessibilityLabel={t('profile.editProfile.headerAlt')}
+          />
+        )}
+        {account.imagesRemovable && !removeHeader && (
+          <View style={styles.start}>
+            <Button
+              label={t('profile.editProfile.removeHeader')}
+              variant="outline"
+              size="small"
+              onPress={() => {
+                setRemoveHeader(true);
+                setHeaderUri(undefined);
+              }}
+            />
           </View>
         )}
-      </View>
+      </Section>
 
       <Section title={t('profile.editProfile.displayName')}>
         <TextField
@@ -184,23 +195,6 @@ function EditForm({ account }: { account: EditableProfile }) {
           style={styles.note}
         />
       </Section>
-
-      {avatarAlt !== undefined && headerAlt !== undefined && (
-        <Section title={t('profile.editProfile.altText')}>
-          <TextField
-            value={avatarAlt}
-            onChangeText={setAvatarAlt}
-            placeholder={t('profile.editProfile.avatarAlt')}
-            accessibilityLabel={t('profile.editProfile.avatarAlt')}
-          />
-          <TextField
-            value={headerAlt}
-            onChangeText={setHeaderAlt}
-            placeholder={t('profile.editProfile.headerAlt')}
-            accessibilityLabel={t('profile.editProfile.headerAlt')}
-          />
-        </Section>
-      )}
 
       {profileFields && (
         <Section title={t('profile.editProfile.fields')}>
@@ -226,76 +220,9 @@ function EditForm({ account }: { account: EditableProfile }) {
               onChange={setHideCollections}
             />
           )}
-        </Section>
-      )}
-
-      {(discoverable !== undefined || indexable !== undefined) && (
-        <Section title={t('profile.editProfile.discovery')}>
-          {discoverable !== undefined && (
-            <ToggleRow
-              title={t('profile.editProfile.discoverable')}
-              detail={t(account.discoverableOnWeb ? 'profile.editProfile.discoverableWebDetail' : 'profile.editProfile.discoverableDetail')}
-              value={discoverable}
-              onChange={setDiscoverable}
-            />
+          {(account.discoverable !== undefined || account.indexable !== undefined || account.web) && (
+            <Row title={t('profile.editProfile.visibility')} chevron href="/profile/visibility" />
           )}
-          {indexable !== undefined && (
-            <ToggleRow
-              title={t('profile.editProfile.indexable')}
-              detail={t('profile.editProfile.indexableDetail')}
-              value={indexable}
-              onChange={setIndexable}
-            />
-          )}
-        </Section>
-      )}
-
-      {web && (
-        <Section title={t('profile.editProfile.web')}>
-          <Row
-            title={t('profile.editProfile.webPosts')}
-            trailing={
-              <Select
-                label={t('profile.editProfile.webPosts')}
-                value={web.visibility}
-                options={WEB_VISIBILITIES.map((value) => ({ value, label: t(`profile.editProfile.webVisibilities.${value}`) }))}
-                onChange={setWebValue('visibility')}
-              />
-            }
-          />
-          {web.layout && (
-            <Row
-              title={t('profile.editProfile.webLayout')}
-              trailing={
-                <Select
-                  label={t('profile.editProfile.webLayout')}
-                  value={web.layout}
-                  options={WEB_LAYOUTS.map((value) => ({ value, label: t(`profile.editProfile.webLayouts.${value}`) }))}
-                  onChange={setWebValue('layout')}
-                />
-              }
-            />
-          )}
-          {web.boosts !== undefined && (
-            <ToggleRow title={t('profile.editProfile.webBoosts')} value={web.boosts} onChange={setWebValue('boosts')} />
-          )}
-          {themes.length > 0 && (
-            <Row
-              title={t('profile.editProfile.theme')}
-              trailing={
-                <Select
-                  label={t('profile.editProfile.theme')}
-                  value={web.theme}
-                  options={[
-                    { value: '', label: t('profile.editProfile.defaultTheme') },
-                    ...themes.map((theme) => ({ value: theme.fileName, label: theme.title })),
-                  ]}
-                  onChange={setWebValue('theme')}
-                />
-              }
-            />
-          )}
-          <ToggleRow title={t('profile.editProfile.rss')} detail={t('profile.editProfile.rssDetail')} value={web.rss} onChange={setWebValue('rss')} />
         </Section>
       )}
 
@@ -318,8 +245,6 @@ function EditForm({ account }: { account: EditableProfile }) {
           />
         </Section>
       )}
-
-      <Button label={t('common.save')} loading={save.isPending} onPress={submit} />
     </SettingsScreen>
   );
 }
@@ -333,18 +258,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderCurve: 'continuous',
   },
-  avatar: {
+  start: {
     alignSelf: 'flex-start',
-    marginLeft: Spacing.three,
-    marginTop: -40,
-    padding: 4,
-    borderRadius: 44,
-  },
-  removeImages: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-    marginTop: Spacing.two,
   },
   note: {
     minHeight: 100,

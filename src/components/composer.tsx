@@ -20,7 +20,6 @@ import { charactersLeft, postLimits } from '@/api/compose-limits';
 import type { Chain } from '@/api/compose-thread';
 import { accountKey, useAuthedSession } from '@/auth/session';
 import { Avatar } from '@/components/avatar';
-import { Button } from '@/components/button';
 import { ComposeAttachments, KeptAttachments } from '@/components/compose-attachments';
 import { ComposeCross, useCrossPost } from '@/components/compose-cross';
 import { ComposeContext, useComposeState } from '@/components/compose-state';
@@ -30,6 +29,7 @@ import { ComposeOptions, VisibilityPill } from '@/components/compose-options';
 import { ComposePoll } from '@/components/compose-poll';
 import { ComposeThread } from '@/components/compose-thread';
 import { EmojiSuggestions, RecipientField, SuggestionList } from '@/components/compose-suggestions';
+import { HeaderSubmit } from '@/components/header-submit';
 import { QuotedPost } from '@/components/quoted-post';
 import { useAccountSource } from '@/components/source-badge';
 import { StatusCard } from '@/components/status-card';
@@ -402,30 +402,14 @@ function ComposerForm({
               )}
             </Pressable>
           ),
-          headerRight: () =>
-            Platform.OS === 'android' ? (
-              <Button
-                label={editing ? t('common.save') : parent ? t('compose.submitReply') : t('compose.submitPost')}
-                onPress={submit}
-                disabled={!canPost}
-                loading={pending}
-                size="small"
-              />
-            ) : pending ? (
-              <ActivityIndicator color={theme.primary} />
-            ) : (
-              <Pressable
-                onPress={submit}
-                disabled={!canPost}
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !canPost }}
-                style={styles.headerButton}>
-                <ThemedText type="label" themeColor={canPost ? 'primary' : 'muted'}>
-                  {editing ? t('common.save') : parent ? t('compose.submitReply') : t('compose.submitPost')}
-                </ThemedText>
-              </Pressable>
-            ),
+          headerRight: () => (
+            <HeaderSubmit
+              label={editing ? t('common.save') : parent ? t('compose.submitReply') : t('compose.submitPost')}
+              onPress={submit}
+              disabled={!canPost}
+              loading={pending}
+            />
+          ),
         }}
       />
       <View style={styles.screen}>

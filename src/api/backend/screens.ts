@@ -32,6 +32,7 @@ export const CAPABILITY_SCREENS = {
   'lists/manage/[id]': (c) => c.lists,
   'saved/[kind]': (c) => c.bookmarks || c.favourites,
   'profile/edit': (c) => c.editProfile,
+  'profile/visibility': (c) => c.profileFields,
   trending: (c) => c.trends || c.trendingTopics,
   'feeds/index': (c) => c.feeds,
   'feeds/[id]': (c) => c.feeds,

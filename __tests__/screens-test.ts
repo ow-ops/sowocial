@@ -63,6 +63,7 @@ describe('app screens', () => {
       'lists/manage/[id]',
       'saved/[kind]',
       'profile/edit',
+      'profile/visibility',
       'trending',
       'starter-pack/edit/[id]',
     ]);
