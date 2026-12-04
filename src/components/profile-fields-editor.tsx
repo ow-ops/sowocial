@@ -13,7 +13,6 @@ type Props = {
   fields: ProfileField[];
   max: number;
   onChange: (fields: ProfileField[]) => void;
-  // Each row is a title and a URL.
   links?: boolean;
 };
 

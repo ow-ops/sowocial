@@ -45,7 +45,6 @@ export function useFeedGenerator(uri: string, enabled = true) {
   });
 }
 
-// "More like this" and "less like this", for a post from a custom feed that asks for them.
 export function useFeedFeedback(post: Post) {
   const item = post.protocol === 'bsky' ? post.feedItem : undefined;
   const account = useAccountScope();

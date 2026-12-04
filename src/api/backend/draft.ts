@@ -40,7 +40,6 @@ export type PostInteractions = {
 
 export const OPEN_INTERACTIONS: PostInteractions = { replies: 'everyone', quotes: true };
 
-// Where each interaction's audience is kept in PostInteractions.
 export const AUDIENCE_FIELDS = { reply: 'replies', reblog: 'reblogs', favourite: 'favourites' } as const satisfies Record<Interaction, keyof PostInteractions>;
 
 // What the author of a new post can limit, and for whom.

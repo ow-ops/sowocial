@@ -71,7 +71,6 @@ export type StarterPackCapabilities = {
   strings: 'starterPacks' | 'collections';
   // Graphemes where graphemeLimit says so, characters otherwise.
   limits: { name: number; description: number };
-  // A hashtag and a language describe the pack.
   topic: boolean;
   // Accounts can take themselves out of someone else's pack.
   revocable: boolean;

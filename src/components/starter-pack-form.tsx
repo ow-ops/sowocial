@@ -13,7 +13,7 @@ import { TextField } from '@/components/text-field';
 import { Radius, Spacing } from '@/constants/theme';
 import { charactersLeft, graphemesLeft } from '@/utils/graphemes';
 
-// Name and description, and on servers with topics a hashtag and a language. Saving is offered once something changed.
+// Saving is offered once something changed.
 export function StarterPackForm({
   initial,
   submitLabel,

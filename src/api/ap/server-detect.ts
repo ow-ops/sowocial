@@ -36,7 +36,6 @@ type LooseInstance = {
   fedibirdCapabilities?: string[];
 };
 
-// Forks report their own version, so a plain Mastodon version is what counts.
 const atLeast = (version: string, major: number, minor: number) => {
   const [a, b] = version.split('.').map((part) => parseInt(part, 10));
   return a > major || (a === major && b >= minor);
@@ -60,7 +59,6 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
   const mastodon50 = apiVersion(instance) >= MASTODON_5_0;
   const features: ServerFeatures = {
     software: gotosocial ? 'gotosocial' : 'other',
-    // Mastodon 4.5 added quote posts.
     quotes: !gotosocial && atLeast(instance.version, 4, 5),
     // GoToSocial 0.20 named the policy rules automatic_approval and manual_approval.
     interactionPolicies: gts(20),

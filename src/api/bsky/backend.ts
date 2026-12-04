@@ -122,7 +122,6 @@ export function createBskyBackend(session: BskySession, agent: Agent): Backend {
       if (!pack.list) throw unavailable();
       return bskyFollowMembers(agent, pack.list, onProgress);
     },
-    // Bluesky packs keep their people in a list, edited on the list screens, and nobody can leave one.
     updateStarterPack: async () => {
       throw unavailable();
     },

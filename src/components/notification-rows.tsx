@@ -144,7 +144,6 @@ export function RowShell({ summary, hint, expanded, onPress, href, icon, childre
   );
 }
 
-// The author's avatar, which opens their profile, then their name and what they did.
 export function RowAuthor({ author, action }: { author: Author; action: string }) {
   const { t } = useTranslation();
   const router = useRouter();
