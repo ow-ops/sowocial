@@ -12,7 +12,11 @@
     "blockedServers": "Serveurs bloqués",
     "notificationsAndDiscovery": "Notifications et découverte",
     "subscribers": "Qui peut être notifié de vos publications",
-    "mutuals": "Abonnés que vous suivez"
+    "mutuals": "Abonnés que vous suivez",
+    "hideFromRecommendations": "Masquer des recommandations",
+    "hideFromRecommendationsDetail": "Demander aux apps de ne pas suggérer vos publications dans les fils algorithmiques.",
+    "hideFromLoggedOut": "Masquer aux visiteurs non connectés",
+    "hideFromLoggedOutDetail": "Demander aux apps de ne pas montrer votre profil et vos publications aux personnes non connectées."
   },
   "interactions": {
     "title": "Qui peut interagir",

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useBskyPrivacy, useSetBskyPrivacy } from '@/api/bsky/privacy';
 import { QueryState } from '@/components/query-state';
-import { Row, Section, SettingsScreen } from '@/components/settings';
+import { Row, Section, SettingsScreen, ToggleRow } from '@/components/settings';
 
 const SUBSCRIBERS = {
   followers: 'compose.options.audiences.followers',
@@ -29,6 +29,22 @@ export default function PrivacyScreen() {
             />
           ))}
       </Section>
+      {data && (
+        <Section title={t('profile.editProfile.discovery')}>
+          <ToggleRow
+            title={t('settings.privacy.hideFromRecommendations')}
+            detail={t('settings.privacy.hideFromRecommendationsDetail')}
+            value={data.hideFromRecommendations}
+            onChange={(hideFromRecommendations) => update.mutate({ hideFromRecommendations })}
+          />
+          <ToggleRow
+            title={t('settings.privacy.hideFromLoggedOut')}
+            detail={t('settings.privacy.hideFromLoggedOutDetail')}
+            value={data.hideFromLoggedOut}
+            onChange={(hideFromLoggedOut) => update.mutate({ hideFromLoggedOut })}
+          />
+        </Section>
+      )}
     </SettingsScreen>
   );
 }

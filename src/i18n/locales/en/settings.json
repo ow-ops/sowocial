@@ -12,7 +12,11 @@
     "blockedServers": "Blocked servers",
     "notificationsAndDiscovery": "Notifications and discovery",
     "subscribers": "Who can get notified of your posts",
-    "mutuals": "Followers you follow"
+    "mutuals": "Followers you follow",
+    "hideFromRecommendations": "Hide from recommendations",
+    "hideFromRecommendationsDetail": "Ask apps not to suggest your posts in algorithmic feeds.",
+    "hideFromLoggedOut": "Hide from logged-out visitors",
+    "hideFromLoggedOutDetail": "Ask apps not to show your profile and posts to people who are not signed in."
   },
   "interactions": {
     "title": "Who can interact",
