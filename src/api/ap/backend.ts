@@ -16,7 +16,7 @@ import type { NotificationFilter, Timeline } from '../keys';
 import { PAGE_SIZE } from '../pagination';
 import { hasApiVersion, MASTODON_4_6, PROFILE_DESCRIPTIONS, serverHasApiVersion, serverInstance } from './api-version';
 import { toPollParams } from './poll';
-import { toEditableProfile, updateApProfile } from './profile';
+import { toEditableProfile, toProfileSettings, updateApProfile } from './profile';
 import { isScheduled } from './scheduled';
 import { fediverseSearchQuery, hasPostFilters } from './search-query';
 import { describesProfileImages } from './server-detect';
@@ -190,6 +190,7 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
         locked: !!locked,
         bot: !!bot,
         fields: source.fields.map(({ name, value }) => ({ name, value })),
+        ...toProfileSettings(credentials),
       };
     },
     updateProfile: async (edit) => updateApProfile(session, edit, await serverHasApiVersion(masto, PROFILE_DESCRIPTIONS)),

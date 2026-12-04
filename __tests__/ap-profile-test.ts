@@ -4,7 +4,7 @@ jest.mock('@/api/local-file', () => ({ formFile: jest.fn() }));
 import { fetch } from 'expo/fetch';
 import type { mastodon } from 'masto';
 
-import { toEditableProfile, updateApProfile } from '@/api/ap/profile';
+import { toEditableProfile, toProfileSettings, updateApProfile } from '@/api/ap/profile';
 import { describesProfileImages } from '@/api/ap/server-detect';
 import type { ApSession } from '@/auth/types';
 
@@ -23,6 +23,8 @@ const profile = {
   showMedia: true,
   showMediaReplies: false,
   showFeatured: true,
+  discoverable: null,
+  indexable: true,
 } as unknown as mastodon.v1.Profile;
 
 describe('toEditableProfile', () => {
@@ -38,6 +40,8 @@ describe('toEditableProfile', () => {
       avatarAlt: '',
       headerAlt: 'Hills',
       tabs: { media: true, mediaReplies: false, featured: true },
+      discoverable: false,
+      indexable: true,
     });
   });
 
@@ -78,6 +82,53 @@ describe('updateApProfile', () => {
     expect(url).toBe('https://m.test/api/v1/accounts/update_credentials');
     expect(form.get('avatar_description')).toBe('A sloth');
     expect(form.get('header_description')).toBe('');
+  });
+});
+
+describe('toProfileSettings', () => {
+  const credentials = (extra: object) => ({ source: {}, ...extra }) as unknown as mastodon.v1.CredentialAccount;
+
+  it('reads GoToSocial web settings, where false flags and an unset theme are left out', () => {
+    expect(toProfileSettings(credentials({ discoverable: true, indexable: false, source: { webVisibility: 'unlisted', webLayout: 'gallery', webIncludeBoosts: true } }))).toEqual({
+      discoverable: true,
+      indexable: false,
+      hideCollections: false,
+      web: { visibility: 'unlisted', layout: 'gallery', boosts: true, theme: '', rss: false },
+    });
+  });
+
+  it('leaves layout and boosts out on GoToSocial before 0.19 and 0.21', () => {
+    const { web } = toProfileSettings(credentials({ discoverable: false, theme: 'dark.css', enableRss: true, source: { webVisibility: 'public' } }));
+    expect(web).toEqual({ visibility: 'public', layout: undefined, boosts: undefined, theme: 'dark.css', rss: true });
+  });
+
+  it('offers only discovery on Mastodon, and only what it reports', () => {
+    expect(toProfileSettings(credentials({ discoverable: null, indexable: true, hideCollections: true }))).toEqual({ discoverable: false, indexable: true });
+    expect(toProfileSettings(credentials({}))).toEqual({});
+  });
+});
+
+describe('profile settings on save', () => {
+  const base = { displayName: 'Me', note: '', locked: false, bot: false, fields: [] };
+  const form = () => (fetch as jest.Mock).mock.calls.at(-1)[1].body as FormData;
+
+  beforeEach(() => (fetch as jest.Mock).mockResolvedValue({ ok: true }));
+
+  it('sends GoToSocial web settings', async () => {
+    await updateApProfile(session, { ...base, discoverable: true, hideCollections: true, web: { visibility: 'none', layout: 'microblog', theme: '', rss: true } }, false);
+    expect(form().get('discoverable')).toBe('true');
+    expect(form().get('hide_collections')).toBe('true');
+    expect(form().get('web_visibility')).toBe('none');
+    expect(form().get('web_layout')).toBe('microblog');
+    expect(form().get('web_include_boosts')).toBeNull();
+    expect(form().get('theme')).toBe('');
+    expect(form().get('enable_rss')).toBe('true');
+  });
+
+  it('sends no GoToSocial keys to Mastodon', async () => {
+    await updateApProfile(session, { ...base, discoverable: false, indexable: true }, true);
+    expect(form().get('indexable')).toBe('true');
+    for (const key of ['hide_collections', 'web_visibility', 'web_layout', 'theme', 'enable_rss']) expect(form().get(key)).toBeNull();
   });
 });
 

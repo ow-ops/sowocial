@@ -109,7 +109,32 @@
     "mediaReplies": "Médias des réponses",
     "mediaRepliesDetail": "Inclure les réponses dans l’onglet Médias.",
     "showFeatured": "Onglet Mis en avant",
-    "showFeaturedDetail": "Afficher vos hashtags et comptes mis en avant."
+    "showFeaturedDetail": "Afficher vos hashtags et comptes mis en avant.",
+    "hideCollections": "Masquer les abonnements",
+    "hideCollectionsDetail": "Masquer qui vous suivez et qui vous suit.",
+    "discovery": "Découverte",
+    "discoverable": "Afficher dans l’annuaire",
+    "discoverableDetail": "Inscrire votre profil dans l’annuaire du serveur.",
+    "discoverableWebDetail": "Inscrire votre profil dans l’annuaire du serveur. Avec les publications trouvables, les moteurs de recherche peuvent aussi l’indexer.",
+    "indexable": "Publications trouvables",
+    "indexableDetail": "Permettre à tous de trouver vos publications publiques par la recherche.",
+    "web": "Profil web",
+    "webPosts": "Publications affichées",
+    "webVisibilities": {
+      "public": "Publiques",
+      "unlisted": "Publiques et non listées",
+      "none": "Aucune"
+    },
+    "webLayout": "Mise en page",
+    "webLayouts": {
+      "microblog": "Microblog",
+      "gallery": "Galerie"
+    },
+    "webBoosts": "Inclure les boosts",
+    "theme": "Thème",
+    "defaultTheme": "Par défaut",
+    "rss": "Flux RSS",
+    "rssDetail": "Publier vos publications publiques dans un flux."
   },
   "follows": {
     "followers": "Abonnés",

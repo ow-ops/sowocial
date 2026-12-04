@@ -109,7 +109,32 @@
     "mediaReplies": "Media from replies",
     "mediaRepliesDetail": "Include replies in the Media tab.",
     "showFeatured": "Featured tab",
-    "showFeaturedDetail": "Show your featured hashtags and accounts."
+    "showFeaturedDetail": "Show your featured hashtags and accounts.",
+    "hideCollections": "Hide follows",
+    "hideCollectionsDetail": "Hide who you follow and who follows you.",
+    "discovery": "Discovery",
+    "discoverable": "Show in directory",
+    "discoverableDetail": "List your profile in the server directory.",
+    "discoverableWebDetail": "List your profile in the server directory. With searchable posts on, search engines can index it too.",
+    "indexable": "Searchable posts",
+    "indexableDetail": "Let anyone find your public posts in search.",
+    "web": "Web profile",
+    "webPosts": "Posts shown",
+    "webVisibilities": {
+      "public": "Public",
+      "unlisted": "Public and unlisted",
+      "none": "None"
+    },
+    "webLayout": "Layout",
+    "webLayouts": {
+      "microblog": "Microblog",
+      "gallery": "Gallery"
+    },
+    "webBoosts": "Include boosts",
+    "theme": "Theme",
+    "defaultTheme": "Default",
+    "rss": "RSS feed",
+    "rssDetail": "Publish your public posts as a feed."
   },
   "follows": {
     "followers": "Followers",

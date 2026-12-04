@@ -7,13 +7,15 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useCredentialAccount, useUpdateProfile } from '@/api/accounts';
 import { useInstance } from '@/api/ap/instance';
+import { useProfileThemes } from '@/api/ap/profile-extras';
 import { useCapabilities } from '@/api/backend';
-import type { EditableProfile, ProfileTabs } from '@/api/backend/types';
+import type { EditableProfile, ProfileTabs, WebProfile } from '@/api/backend/types';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ErrorView } from '@/components/error-view';
 import { ProfileFieldsEditor } from '@/components/profile-fields-editor';
-import { Section, SettingsScreen, ToggleRow } from '@/components/settings';
+import { Select } from '@/components/select';
+import { Row, Section, SettingsScreen, ToggleRow } from '@/components/settings';
 import { TextField } from '@/components/text-field';
 import { Radius, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
@@ -21,6 +23,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { showError } from '@/utils/toast';
 
 const DEFAULT_MAX_FIELDS = 4;
+const WEB_VISIBILITIES = ['public', 'unlisted', 'none'] as const satisfies WebProfile['visibility'][];
+const WEB_LAYOUTS = ['microblog', 'gallery'] as const satisfies NonNullable<WebProfile['layout']>[];
 
 export default function EditProfile() {
   const { t } = useTranslation();
@@ -73,7 +77,12 @@ function EditForm({ account }: { account: EditableProfile }) {
   const [headerAlt, setHeaderAlt] = useState(account.headerAlt);
   const [tabs, setTabs] = useState(account.tabs);
   const setTab = (tab: keyof ProfileTabs) => (on: boolean) => setTabs((current) => current && { ...current, [tab]: on });
-
+  const [discoverable, setDiscoverable] = useState(account.discoverable);
+  const [indexable, setIndexable] = useState(account.indexable);
+  const [hideCollections, setHideCollections] = useState(account.hideCollections);
+  const [web, setWeb] = useState(account.web);
+  const setWebValue = <K extends keyof WebProfile>(key: K) => (value: WebProfile[K]) => setWeb((current) => current && { ...current, [key]: value });
+  const themes = useProfileThemes(!!account.web).data ?? [];
 
   const submit = () =>
     save.mutate(
@@ -88,6 +97,10 @@ function EditForm({ account }: { account: EditableProfile }) {
         avatarAlt,
         headerAlt,
         tabs,
+        discoverable,
+        indexable,
+        hideCollections,
+        web,
       },
       { onSuccess: () => router.back() },
     );
@@ -156,6 +169,83 @@ function EditForm({ account }: { account: EditableProfile }) {
         <Section title={t('profile.editProfile.account')}>
           <ToggleRow title={t('profile.editProfile.lock')} detail={t('profile.editProfile.lockDetail')} value={locked} onChange={setLocked} />
           <ToggleRow title={t('profile.editProfile.bot')} detail={t('profile.editProfile.botDetail')} value={bot} onChange={setBot} />
+          {hideCollections !== undefined && (
+            <ToggleRow
+              title={t('profile.editProfile.hideCollections')}
+              detail={t('profile.editProfile.hideCollectionsDetail')}
+              value={hideCollections}
+              onChange={setHideCollections}
+            />
+          )}
+        </Section>
+      )}
+
+      {(discoverable !== undefined || indexable !== undefined) && (
+        <Section title={t('profile.editProfile.discovery')}>
+          {discoverable !== undefined && (
+            <ToggleRow
+              title={t('profile.editProfile.discoverable')}
+              // GoToSocial's discoverable flag, which comes with its web settings, also opens the web profile to search engines.
+              detail={t(web ? 'profile.editProfile.discoverableWebDetail' : 'profile.editProfile.discoverableDetail')}
+              value={discoverable}
+              onChange={setDiscoverable}
+            />
+          )}
+          {indexable !== undefined && (
+            <ToggleRow
+              title={t('profile.editProfile.indexable')}
+              detail={t('profile.editProfile.indexableDetail')}
+              value={indexable}
+              onChange={setIndexable}
+            />
+          )}
+        </Section>
+      )}
+
+      {web && (
+        <Section title={t('profile.editProfile.web')}>
+          <Row
+            title={t('profile.editProfile.webPosts')}
+            trailing={
+              <Select
+                label={t('profile.editProfile.webPosts')}
+                value={web.visibility}
+                options={WEB_VISIBILITIES.map((value) => ({ value, label: t(`profile.editProfile.webVisibilities.${value}`) }))}
+                onChange={setWebValue('visibility')}
+              />
+            }
+          />
+          {web.layout && (
+            <Row
+              title={t('profile.editProfile.webLayout')}
+              trailing={
+                <Select
+                  label={t('profile.editProfile.webLayout')}
+                  value={web.layout}
+                  options={WEB_LAYOUTS.map((value) => ({ value, label: t(`profile.editProfile.webLayouts.${value}`) }))}
+                  onChange={setWebValue('layout')}
+                />
+              }
+            />
+          )}
+          {web.boosts !== undefined && (
+            <ToggleRow title={t('profile.editProfile.webBoosts')} value={web.boosts} onChange={setWebValue('boosts')} />
+          )}
+          <Row
+            title={t('profile.editProfile.theme')}
+            trailing={
+              <Select
+                label={t('profile.editProfile.theme')}
+                value={web.theme}
+                options={[
+                  { value: '', label: t('profile.editProfile.defaultTheme') },
+                  ...themes.map((theme) => ({ value: theme.fileName, label: theme.title })),
+                ]}
+                onChange={setWebValue('theme')}
+              />
+            }
+          />
+          <ToggleRow title={t('profile.editProfile.rss')} detail={t('profile.editProfile.rssDetail')} value={web.rss} onChange={setWebValue('rss')} />
         </Section>
       )}
 

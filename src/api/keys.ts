@@ -93,6 +93,7 @@ export const keys = {
   bskyFeeds: (account: string) => of(account, 'bsky-feeds'),
   suggestedFollows: (account: string) => of(account, 'suggested-follows'),
   editableProfile: (account: string) => of(account, 'editable-profile'),
+  profileThemes: (account: string) => of(account, 'profile-themes'),
   bskyFeed: (account: string, uri: string) => of(account, 'bsky-feeds', 'generator', uri),
   bskySuggestedFeeds: (account: string) => of(account, 'bsky-feeds', 'suggested'),
   bskyFeedSearch: (account: string, q: string) => of(account, 'bsky-feeds', 'search', q),

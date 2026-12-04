@@ -103,9 +103,22 @@ export type EditableProfile = {
   avatarAlt?: string;
   headerAlt?: string;
   tabs?: ProfileTabs;
+  discoverable?: boolean;
+  indexable?: boolean;
+  hideCollections?: boolean;
+  web?: WebProfile;
 };
 
 export type ProfileTabs = { media: boolean; mediaReplies: boolean; featured: boolean };
+
+// How the server's own web page shows the profile. `layout` and `boosts` are left out by servers that predate them.
+export type WebProfile = {
+  visibility: 'public' | 'unlisted' | 'none';
+  layout?: 'microblog' | 'gallery';
+  boosts?: boolean;
+  theme: string;
+  rss: boolean;
+};
 
 export type ProfileEdit = Omit<EditableProfile, 'avatar' | 'header'> & { avatarUri?: string; headerUri?: string };
 

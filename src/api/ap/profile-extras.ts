@@ -46,6 +46,20 @@ export function useFollowRequestCount() {
   }).data;
 }
 
+type Theme = { title: string; fileName: string };
+
+// masto does not type this GoToSocial endpoint; its client turns the property chain into the path.
+type ThemesClient = { accounts: { themes: { list(): PromiseLike<Theme[]> } } };
+
+export function useProfileThemes(enabled: boolean) {
+  const account = useAccountScope();
+  return useQuery({
+    queryKey: keys.profileThemes(account),
+    queryFn: async () => await (getMasto(account).v1 as unknown as ThemesClient).accounts.themes.list(),
+    enabled,
+  });
+}
+
 export function useFeaturedTags(id: string, enabled: boolean) {
   const scope = useAccountScope();
   return useQuery({
