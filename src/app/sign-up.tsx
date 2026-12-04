@@ -11,6 +11,7 @@ import {
   signUpParams,
   webSignUpUrl,
   type FieldError,
+  type WaitingOutcome,
 } from '@/auth/sign-up-plan';
 import { useSignUpInfo } from '@/auth/use-sign-up-info';
 import { Button } from '@/components/button';
@@ -27,6 +28,12 @@ const defaultBirthDate = (minAge: number) => {
   const now = new Date();
   return new Date(now.getFullYear() - Math.max(minAge, 18), now.getMonth(), now.getDate());
 };
+
+const WAITING_TEXT = {
+  confirm: 'auth.signUp.confirmSent',
+  pending: 'auth.signUp.pendingSent',
+  approval: 'auth.signUp.approval',
+} as const satisfies Record<WaitingOutcome, string>;
 
 function Field({ label, error, ...input }: TextInputProps & { label: string; error?: FieldError }) {
   return (
@@ -53,7 +60,7 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState('');
   const [reason, setReason] = useState('');
   const [birthDate, setBirthDate] = useState<Date | null>(null);
-  const { pending, errors, needsWeb, register, check, resend } = useSignUp();
+  const { pending, waiting, errors, needsWeb, register, oauth, check, resend } = useSignUp();
   const openWeb = () => openLink(webSignUpUrl(data!.instance, data!.sourceUrl));
 
   if (isPending || error || !data) {
@@ -101,12 +108,16 @@ export default function SignUpScreen() {
   }
 
   if (pending) {
-    const approval = signUpOutcome(registrations.approvalRequired, false) === 'pending';
+    const approval = (waiting ?? signUpOutcome(registrations.approvalRequired, false)) !== 'confirm';
     return (
       <SettingsScreen title={t('auth.signUp.title')}>
         <View style={styles.block}>
           <ThemedText type="display">{t(approval ? 'auth.signUp.pendingTitle' : 'auth.signUp.confirmTitle')}</ThemedText>
-          <ThemedText>{t(approval ? 'auth.signUp.pending' : 'auth.signUp.confirm', { email: email.trim(), server: name })}</ThemedText>
+          <ThemedText>
+            {waiting
+              ? t(WAITING_TEXT[waiting], { server: name })
+              : t(approval ? 'auth.signUp.pending' : 'auth.signUp.confirm', { email: email.trim(), server: name })}
+          </ThemedText>
           <Button label={t('auth.signUp.continue')} loading={check.isPending} onPress={() => check.mutate()} />
           {!approval && canResendConfirmation(data.sourceUrl) && (
             <Button
@@ -116,6 +127,19 @@ export default function SignUpScreen() {
               onPress={() => resend.mutate()}
             />
           )}
+          <Button label={t('auth.oauth.backToSignIn')} variant="outline" onPress={() => router.back()} />
+        </View>
+      </SettingsScreen>
+    );
+  }
+
+  if (data.oauthSignUp) {
+    return (
+      <SettingsScreen title={t('auth.signUp.title')}>
+        <View style={styles.block}>
+          <ThemedText type="display">{t('auth.signUp.headline', { server: name })}</ThemedText>
+          <ThemedText>{t('auth.signUp.oauth', { server: name })}</ThemedText>
+          <Button label={t('auth.login.continue')} loading={oauth.isPending} onPress={() => oauth.mutate(data.instance)} />
           <Button label={t('auth.oauth.backToSignIn')} variant="outline" onPress={() => router.back()} />
         </View>
       </SettingsScreen>

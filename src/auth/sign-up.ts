@@ -1,27 +1,33 @@
 import * as AuthSession from 'expo-auth-session';
 import { createOAuthAPIClient, createRestAPIClient, MastoHttpError } from 'masto';
 
+import { detectServer } from '@/api/ap/server-detect';
 import i18n, { t } from '@/i18n';
 
 import { discoverInstance } from './instance';
 import { SCOPES } from './oauth';
+import type { PendingAccount, SignUpParams, WaitingSignUp } from './sign-up-plan';
 import type { ApSession } from './types';
-
-export type PendingAccount = { instance: string; token: string; clientId: string; clientSecret: string };
-
-export type SignUpParams = {
-  username: string;
-  email: string;
-  password: string;
-  reason?: string;
-  dateOfBirth?: string;
-};
 
 export async function loadSignUpInfo(input: string) {
   const instance = await discoverInstance(input);
-  const { title, domain, rules, registrations, sourceUrl } = await createRestAPIClient({ url: instance }).v2.instance.fetch();
-  return { instance, title, domain, rules, registrations, sourceUrl };
+  const info = await createRestAPIClient({ url: instance }).v2.instance.fetch();
+  const { title, domain, rules, registrations, sourceUrl } = info;
+  return { instance, title, domain, rules, registrations, sourceUrl, oauthSignUp: detectServer(info).oauthSignUp };
 }
+
+// Web sign-up comes back through the /oauth route, which hands a waiting account to the sign-up screen.
+let handedOver: WaitingSignUp | null = null;
+
+export const handOverSignUp = (waiting: WaitingSignUp) => {
+  handedOver = waiting;
+};
+
+export const takeSignUp = () => {
+  const waiting = handedOver;
+  handedOver = null;
+  return waiting;
+};
 
 export async function createAccount(instance: string, params: SignUpParams): Promise<PendingAccount> {
   const redirectUri = AuthSession.makeRedirectUri({ path: 'oauth', scheme: 'sowocial' });

@@ -1,9 +1,11 @@
 import * as AuthSession from 'expo-auth-session';
 import { createOAuthAPIClient, createRestAPIClient } from 'masto';
 
+import { requestJson } from '@/api/ap/request';
 import { t } from '@/i18n';
 
 import { discoverInstance } from './instance';
+import { waitingOutcome, type AccountState, type WaitingSignUp } from './sign-up-plan';
 import * as storage from './storage';
 import type { ApSession } from './types';
 
@@ -20,7 +22,7 @@ type Client = {
   scope: string;
 };
 
-type PendingSignIn = Client & { state: string; codeVerifier?: string };
+type PendingSignIn = Client & { state: string; codeVerifier?: string; signUp?: boolean };
 
 // Mastodon 4.3+ advertises PKCE in its OAuth metadata; GoToSocial currently doesn't.
 async function supportsPkce(instance: string) {
@@ -34,7 +36,7 @@ async function supportsPkce(instance: string) {
   }
 }
 
-async function prepare(instanceInput: string, forceLogin = false, scopes = SCOPES) {
+async function prepare(instanceInput: string, extraParams?: Record<string, string>, scopes = SCOPES) {
   const instance = await discoverInstance(instanceInput);
   const redirectUri = AuthSession.makeRedirectUri({ path: 'oauth', scheme: 'sowocial' });
 
@@ -55,15 +57,18 @@ async function prepare(instanceInput: string, forceLogin = false, scopes = SCOPE
     redirectUri,
     scopes,
     usePKCE,
-    // Lets a second account sign in when the browser is still logged in as the first.
-    extraParams: forceLogin ? { force_login: 'true' } : undefined,
+    extraParams,
   });
   const discovery = { authorizationEndpoint: `${instance}/oauth/authorize` };
   const client: Client = { instance, clientId: app.clientId, clientSecret: app.clientSecret, redirectUri, scope: scopes.join(' ') };
   return { request, discovery, client };
 }
 
-async function exchange(client: Client, code: string, codeVerifier?: string): Promise<ApSession> {
+// Lets a second account sign in when the browser is still logged in as the first.
+const signInParams = (forceLogin: boolean) => (forceLogin ? { force_login: 'true' } : undefined);
+const SIGN_UP_PARAMS = { prompt: 'create' };
+
+async function requestToken(client: Client, code: string, codeVerifier?: string) {
   // masto's types omit code_verifier; it serializes extra keys to snake_case.
   const params = {
     grantType: 'authorization_code' as const,
@@ -74,45 +79,77 @@ async function exchange(client: Client, code: string, codeVerifier?: string): Pr
     scope: client.scope,
     ...(codeVerifier ? { codeVerifier } : {}),
   };
-  const token = await createOAuthAPIClient({ url: client.instance }).token.create(params);
-
-  const me = await createRestAPIClient({
-    url: client.instance,
-    accessToken: token.accessToken,
-  }).v1.accounts.verifyCredentials();
-
-  return {
-    protocol: 'ap',
-    instance: client.instance,
-    token: token.accessToken,
-    accountId: me.id,
-    acct: me.acct,
-    clientId: client.clientId,
-    clientSecret: client.clientSecret,
-  };
+  return (await createOAuthAPIClient({ url: client.instance }).token.create(params)).accessToken;
 }
 
-export async function signIn(instanceInput: string, forceLogin = false, scopes = SCOPES): Promise<ApSession | null> {
-  const { request, discovery, client } = await prepare(instanceInput, forceLogin, scopes);
+const toSession = (client: Client, token: string, me: { id: string; acct: string }): ApSession => ({
+  protocol: 'ap',
+  instance: client.instance,
+  token,
+  accountId: me.id,
+  acct: me.acct,
+  clientId: client.clientId,
+  clientSecret: client.clientSecret,
+});
+
+async function exchange(client: Client, code: string, codeVerifier?: string): Promise<ApSession> {
+  const token = await requestToken(client, code, codeVerifier);
+  const me = await createRestAPIClient({ url: client.instance, accessToken: token }).v1.accounts.verifyCredentials();
+  return toSession(client, token, me);
+}
+
+// A new account can wait on its email or a moderator; allow_nonfunctional answers with its state instead of a 403.
+async function exchangeSignUp(client: Client, code: string, codeVerifier?: string): Promise<ApSession | WaitingSignUp> {
+  const token = await requestToken(client, code, codeVerifier);
+  const me = await requestJson<{ id: string; acct: string; state: AccountState }>(
+    `${client.instance}/api/v1/accounts/verify_credentials?allow_nonfunctional=true`,
+    { token },
+  );
+  if (me.state.functional) return toSession(client, token, me);
+  const { instance, clientId, clientSecret } = client;
+  return { account: { instance, token, clientId, clientSecret }, outcome: waitingOutcome(me.state) };
+}
+
+type Prepared = Awaited<ReturnType<typeof prepare>>;
+
+async function authorize({ request, discovery }: Prepared) {
   const result = await request.promptAsync(discovery);
   if (result.type === 'error') {
     throw new Error(result.error?.message ?? t('auth.errors.notApproved'));
   }
-  if (result.type !== 'success') return null;
-  return exchange(client, result.params.code, request.codeVerifier);
+  return result.type === 'success' ? result.params.code : null;
+}
+
+export async function signIn(instanceInput: string, forceLogin = false, scopes = SCOPES): Promise<ApSession | null> {
+  const prepared = await prepare(instanceInput, signInParams(forceLogin), scopes);
+  const code = await authorize(prepared);
+  return code === null ? null : exchange(prepared.client, code, prepared.request.codeVerifier);
+}
+
+export async function signUp(instanceInput: string): Promise<ApSession | WaitingSignUp | null> {
+  const prepared = await prepare(instanceInput, SIGN_UP_PARAMS);
+  const code = await authorize(prepared);
+  return code === null ? null : exchangeSignUp(prepared.client, code, prepared.request.codeVerifier);
 }
 
 // Web uses a full-page redirect: a popup loses `window.opener` when the server sends
 // Cross-Origin-Opener-Policy, so the /oauth route finishes the flow.
-export async function startRedirectSignIn(instanceInput: string, forceLogin = false, scopes = SCOPES): Promise<void> {
-  const { request, discovery, client } = await prepare(instanceInput, forceLogin, scopes);
+async function redirect({ request, discovery, client }: Prepared, signUp?: boolean) {
   const url = await request.makeAuthUrlAsync(discovery);
-  const pending: PendingSignIn = { ...client, state: request.state, codeVerifier: request.codeVerifier };
+  const pending: PendingSignIn = { ...client, state: request.state, codeVerifier: request.codeVerifier, signUp };
   await storage.setItem(PENDING_KEY, JSON.stringify(pending));
   window.location.assign(url);
 }
 
-export async function completeRedirectSignIn(code: string, state: string): Promise<ApSession> {
+export async function startRedirectSignIn(instanceInput: string, forceLogin = false, scopes = SCOPES): Promise<void> {
+  await redirect(await prepare(instanceInput, signInParams(forceLogin), scopes));
+}
+
+export async function startRedirectSignUp(instanceInput: string): Promise<void> {
+  await redirect(await prepare(instanceInput, SIGN_UP_PARAMS), true);
+}
+
+export async function completeRedirectSignIn(code: string, state: string): Promise<ApSession | WaitingSignUp> {
   const raw = await storage.getItem(PENDING_KEY);
   if (!raw) throw new Error(t('auth.errors.linkExpired'));
 
@@ -121,7 +158,7 @@ export async function completeRedirectSignIn(code: string, state: string): Promi
     throw new Error(t('auth.errors.notVerified'));
   }
   await storage.removeItem(PENDING_KEY);
-  return exchange(pending, code, pending.codeVerifier);
+  return pending.signUp ? exchangeSignUp(pending, code, pending.codeVerifier) : exchange(pending, code, pending.codeVerifier);
 }
 
 // Best effort: GoToSocial has no revocation endpoint, Mastodon does.

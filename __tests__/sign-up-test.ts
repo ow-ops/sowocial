@@ -9,6 +9,7 @@ import {
   signUpOutcome,
   signUpParams,
   toIsoDate,
+  waitingOutcome,
   webSignUpUrl,
 } from '@/auth/sign-up-plan';
 
@@ -119,5 +120,21 @@ describe('signUpParams', () => {
     const params = signUpParams(form, signUpFields({ approvalRequired: true, minAge: 16 }));
     expect(params.reason).toBe('hello');
     expect(params.dateOfBirth).toBe('2000-01-05');
+  });
+});
+
+describe('waitingOutcome', () => {
+  const state = { functional: false, confirmed: false, approved: true, error: null, error_code: 'pending_confirmation' };
+
+  it('waits on the email, then on a moderator', () => {
+    expect(waitingOutcome(state)).toBe('confirm');
+    expect(waitingOutcome({ ...state, approved: false })).toBe('pending');
+    expect(waitingOutcome({ ...state, confirmed: true, approved: false, error_code: 'pending_approval' })).toBe('approval');
+  });
+
+  it("fails with the server's reason for anything else", () => {
+    expect(() => waitingOutcome({ ...state, error: 'Your account has been suspended', error_code: 'account_suspended' })).toThrow(
+      'Your account has been suspended',
+    );
   });
 });

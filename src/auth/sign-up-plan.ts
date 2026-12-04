@@ -1,6 +1,14 @@
 import { MastoHttpError, type MastoHttpErrorDetails } from 'masto';
 
-import type { SignUpParams } from './sign-up';
+export type PendingAccount = { instance: string; token: string; clientId: string; clientSecret: string };
+
+export type SignUpParams = {
+  username: string;
+  email: string;
+  password: string;
+  reason?: string;
+  dateOfBirth?: string;
+};
 
 type SignUpField = 'username' | 'email' | 'password' | 'reason' | 'dateOfBirth' | 'agreement';
 export type SignUpOutcome = 'ready' | 'pending' | 'confirm';
@@ -19,6 +27,23 @@ export function signUpFields({ approvalRequired, reasonRequired, minAge }: Regis
 
 export const signUpOutcome = (approvalRequired: boolean, active: boolean): SignUpOutcome =>
   active ? 'ready' : approvalRequired ? 'pending' : 'confirm';
+
+// Mastodon 5.0's AccountState, on the account returned with allow_nonfunctional.
+export type AccountState = { functional: boolean; confirmed: boolean; approved: boolean; error: string | null; error_code: string | null };
+
+// Waiting on the email or on a moderator; 'approval' is a confirmed email still waiting on a moderator.
+export type WaitingOutcome = 'confirm' | 'pending' | 'approval';
+
+// A new account that the server does not let in yet, and what it waits on.
+export type WaitingSignUp = { account: PendingAccount; outcome: WaitingOutcome };
+
+export function waitingOutcome(state: AccountState): WaitingOutcome {
+  if (state.error_code !== 'pending_confirmation' && state.error_code !== 'pending_approval') {
+    throw new Error(state.error ?? '');
+  }
+  if (state.approved) return 'confirm';
+  return state.confirmed ? 'approval' : 'pending';
+}
 
 const FIELD_KEYS: Record<string, SignUpField> = {
   username: 'username',

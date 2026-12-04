@@ -17,6 +17,7 @@ export type ServerFeatures = {
   collections: boolean;
   excludeDirect: boolean;
   homeFilters: boolean;
+  oauthSignUp: boolean;
   notificationFallback: boolean;
   imageDescriptions: boolean;
   removableImages: boolean;
@@ -72,6 +73,8 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
     collections: mastodon46,
     excludeDirect: mastodon46,
     homeFilters: mastodon50,
+    // Mastodon 5.0 signs up through OAuth with prompt=create and deprecates POST /api/v1/accounts.
+    oauthSignUp: mastodon50,
     // Mastodon 4.6 sends a fallback text for notification types the app does not list as supported.
     notificationFallback: mastodon46,
     // GoToSocial 0.20 added avatar and header descriptions to update_credentials.

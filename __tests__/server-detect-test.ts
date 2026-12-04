@@ -33,6 +33,12 @@ describe('detectServer from the Mastodon API version', () => {
     expect(detectServer({ version: '0.23.0' }).homeFilters).toBe(false);
   });
 
+  it('signs up through OAuth from version 12', () => {
+    expect(detectServer({ version: '4.6.0', apiVersions: { mastodon: '10' } }).oauthSignUp).toBe(false);
+    expect(detectServer({ version: '5.0.0', apiVersions: { mastodon: '12' } }).oauthSignUp).toBe(true);
+    expect(detectServer({ version: '0.23.0' }).oauthSignUp).toBe(false);
+  });
+
   it('treats a missing version as none', () => {
     expect(detectServer({ version: '4.2.0' })).toMatchObject({ profileApi: false, excludeDirect: false, notificationFallback: false });
   });
