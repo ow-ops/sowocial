@@ -24,40 +24,92 @@ export const SELF_LABELS = ['sexual', 'nudity', 'porn', 'graphic-media'] as cons
 
 export type SelfLabel = (typeof SELF_LABELS)[number];
 
-export const REPLY_AUDIENCES = ['everyone', 'following', 'mentioned', 'nobody'] as const;
+export const AUDIENCES = ['everyone', 'followers', 'following', 'mentioned', 'nobody'] as const;
 
-export type ReplyAudience = (typeof REPLY_AUDIENCES)[number];
+export type Audience = (typeof AUDIENCES)[number];
 
-export type PostInteractions = { replies: ReplyAudience; quotes: boolean };
+export const INTERACTIONS = ['replies', 'reblogs', 'favourites'] as const;
+
+export type Interaction = (typeof INTERACTIONS)[number];
+
+// Who can reply, boost or favourite without asking. Anyone else who can see the post may ask the author for the
+// interactions in `approval`.
+export type PostInteractions = {
+  replies: Audience;
+  quotes: boolean;
+  reblogs?: Audience;
+  favourites?: Audience;
+  approval?: Interaction[];
+};
 
 export const OPEN_INTERACTIONS: PostInteractions = { replies: 'everyone', quotes: true };
 
-export type Audience = 'everyone' | 'followers' | 'mentioned';
+// What the author of a new post can limit, and for whom.
+export type InteractionControls = {
+  audiences: Partial<Record<Interaction, readonly Audience[]>>;
+  quotes: boolean;
+  approval: boolean;
+  // Only the first post of a thread can limit its replies.
+  rootOnly: boolean;
+};
 
-export type InteractionAudiences = { reply: Audience; reblog: Audience; favourite: Audience };
+// GoToSocial refuses a policy wider than the post's visibility, and only the author can boost a followers-only post.
+export function audiencesFor({ audiences }: InteractionControls, interaction: Interaction, visibility: Visibility) {
+  const offered = audiences[interaction] ?? [];
+  if (visibility === 'direct' || (visibility === 'private' && interaction === 'reblogs')) return [];
+  return visibility === 'private' ? offered.filter((a) => a !== 'everyone') : offered;
+}
 
-export const OPEN_AUDIENCES: InteractionAudiences = { reply: 'everyone', reblog: 'everyone', favourite: 'everyone' };
+// Everyone who can see a followers-only post is a follower.
+export const shownAudience = (audience: Audience, visibility: Visibility): Audience =>
+  visibility === 'private' && audience === 'everyone' ? 'followers' : audience;
+
+type PolicyRules = { automaticApproval: string[]; manualApproval: string[] };
+
+export type InteractionPolicy = Record<'canReply' | 'canReblog' | 'canFavourite', PolicyRules>;
+
+const POLICY_KEYS = { replies: 'canReply', reblogs: 'canReblog', favourites: 'canFavourite' } as const;
+
+const widest = (visibility: Visibility) => (visibility === 'private' ? 'followers' : 'public');
+
+// Every rule is sent: GoToSocial reads a missing one as "only the author".
+export function toInteractionPolicy(interactions: PostInteractions, visibility: Visibility): InteractionPolicy | undefined {
+  if (visibility === 'direct') return undefined;
+  const everyone = widest(visibility);
+  const rules = (interaction: Interaction): PolicyRules => {
+    if (interaction === 'reblogs' && visibility === 'private') return { automaticApproval: ['author'], manualApproval: [] };
+    const audience = interactions[interaction] ?? 'everyone';
+    if (audience === 'everyone') return { automaticApproval: [everyone], manualApproval: [] };
+    return {
+      automaticApproval: audience === 'nobody' ? ['author'] : ['author', audience],
+      manualApproval: interactions.approval?.includes(interaction) ? [everyone] : [],
+    };
+  };
+  return { canReply: rules('replies'), canReblog: rules('reblogs'), canFavourite: rules('favourites') };
+}
+
+export function fromInteractionPolicy(policy: InteractionPolicy, visibility: Visibility): PostInteractions {
+  const everyone = widest(visibility);
+  const audience = (interaction: Interaction): Audience => {
+    const { automaticApproval } = policy[POLICY_KEYS[interaction]];
+    if (automaticApproval.includes(everyone)) return 'everyone';
+    return (['followers', 'following', 'mentioned'] as const).find((a) => automaticApproval.includes(a)) ?? 'nobody';
+  };
+  return {
+    replies: audience('replies'),
+    reblogs: audience('reblogs'),
+    favourites: audience('favourites'),
+    quotes: true,
+    approval: INTERACTIONS.filter((i) => audience(i) !== 'everyone' && policy[POLICY_KEYS[i]].manualApproval.includes(everyone)),
+  };
+}
 
 export type GtsPostParams = {
   localOnly?: boolean;
   contentType?: 'text/plain' | 'text/markdown';
-  interactionPolicy?: Partial<Record<'canReply' | 'canReblog' | 'canFavourite', { automaticApproval: string[] }>>;
+  interactionPolicy?: InteractionPolicy;
   scheduledAt?: string;
 };
-
-const APPROVAL: Record<Audience, string[]> = {
-  everyone: ['public'],
-  followers: ['author', 'followers'],
-  mentioned: ['author', 'mentioned'],
-};
-
-export function toInteractionPolicy({ reply, reblog, favourite }: InteractionAudiences): GtsPostParams['interactionPolicy'] {
-  const policy: NonNullable<GtsPostParams['interactionPolicy']> = {};
-  if (reply !== 'everyone') policy.canReply = { automaticApproval: APPROVAL[reply] };
-  if (reblog !== 'everyone') policy.canReblog = { automaticApproval: APPROVAL[reblog] };
-  if (favourite !== 'everyone') policy.canFavourite = { automaticApproval: APPROVAL[favourite] };
-  return Object.keys(policy).length ? policy : undefined;
-}
 
 type ApDraftExtras = {
   gts?: GtsPostParams;

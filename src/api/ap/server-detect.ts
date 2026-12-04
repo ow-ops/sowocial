@@ -2,7 +2,7 @@ import type { mastodon } from 'masto';
 
 export type ReactionApi = 'pleroma' | 'fedibird';
 
-export type ServerFeatures = { software: 'gotosocial' | 'other'; quotes: boolean; reactions?: ReactionApi };
+export type ServerFeatures = { software: 'gotosocial' | 'other'; quotes: boolean; interactionPolicies: boolean; reactions?: ReactionApi };
 
 type LooseInstance = mastodon.v1.Instance & {
   pleroma?: { metadata?: { features?: string[] } };
@@ -19,9 +19,11 @@ const atLeast = (version: string, major: number, minor: number) => {
 export function detectServer(instance: LooseInstance): ServerFeatures {
   const software = /^0\./.test(instance.version) ? 'gotosocial' : 'other';
   const quotes = software === 'other' && atLeast(instance.version, 4, 5);
-  if (instance.pleroma?.metadata?.features?.includes('pleroma_emoji_reactions')) return { software, quotes, reactions: 'pleroma' };
-  if (instance.fedibirdCapabilities?.includes('emoji_reaction')) return { software, quotes, reactions: 'fedibird' };
-  return { software, quotes };
+  // GoToSocial 0.20 named the policy rules automatic_approval and manual_approval.
+  const interactionPolicies = software === 'gotosocial' && atLeast(instance.version, 0, 20);
+  if (instance.pleroma?.metadata?.features?.includes('pleroma_emoji_reactions')) return { software, quotes, interactionPolicies, reactions: 'pleroma' };
+  if (instance.fedibirdCapabilities?.includes('emoji_reaction')) return { software, quotes, interactionPolicies, reactions: 'fedibird' };
+  return { software, quotes, interactionPolicies };
 }
 
 // GoToSocial 0.20 added avatar and header descriptions to update_credentials.

@@ -23,6 +23,7 @@
     "undoBoost": "Undo boost",
     "favourite": "Favourite",
     "removeFavourite": "Remove favourite",
+    "sentForApproval": "Sent for the author's approval",
     "bookmark": "Bookmark",
     "removeBookmark": "Remove bookmark",
     "reply": "Reply",
@@ -162,6 +163,7 @@
     }
   },
   "repliesLimited": "Replies limited",
+  "needsApproval": "Needs the author's approval",
   "reactions": {
     "react": "React",
     "chipOn_one": "{{name}}, {{count}} reaction, including yours. Removes your reaction",

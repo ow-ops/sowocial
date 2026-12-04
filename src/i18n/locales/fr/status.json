@@ -23,6 +23,7 @@
     "undoBoost": "Annuler le boost",
     "favourite": "Favori",
     "removeFavourite": "Retirer des favoris",
+    "sentForApproval": "Envoyé pour approbation à l’auteur",
     "bookmark": "Signet",
     "removeBookmark": "Retirer le signet",
     "reply": "Répondre",
@@ -162,6 +163,7 @@
     }
   },
   "repliesLimited": "Réponses limitées",
+  "needsApproval": "Demande l’accord de l’auteur",
   "reactions": {
     "react": "Réagir",
     "chipOn_one": "{{name}}, {{count}} réaction, dont la vôtre. Retire votre réaction",

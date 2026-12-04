@@ -34,7 +34,7 @@ export function useDoubleTapLike(
       timer.current = undefined;
       lastDouble.current = now;
       // On web a double-click selects text, so it does not like the post.
-      if (Platform.OS === 'web') return;
+      if (Platform.OS === 'web' || status.viewer.likeDisabled) return;
       tapHaptic();
       if (!status.viewer.liked) like();
       if (typeof pageX === 'number' && typeof pageY === 'number' && ref.current) {

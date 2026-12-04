@@ -117,6 +117,30 @@ function statusReactions(status: mastodon.v1.Status) {
   return toReactions(emojiReactions ?? pleroma?.emojiReactions);
 }
 
+type PolicyRules = { automaticApproval?: string[]; manualApproval?: string[] };
+
+const POLICY_RULES = { reply: 'canReply', reblog: 'canReblog', favourite: 'canFavourite' } as const;
+
+type PolicyAction = keyof typeof POLICY_RULES;
+
+// GoToSocial puts "me" in the rules that let the viewer act, automatically or once the author approves.
+// Mastodon sends no policy, and GoToSocial before 0.20 named its rules differently; both leave every action open.
+function policyViewer(status: mastodon.v1.Status) {
+  const policy = (status as { interactionPolicy?: Partial<Record<(typeof POLICY_RULES)[PolicyAction], PolicyRules>> }).interactionPolicy;
+  const permission = (action: PolicyAction) => {
+    const rules = policy?.[POLICY_RULES[action]];
+    if (!rules?.automaticApproval || rules.automaticApproval.includes('me')) return 'automatic';
+    return rules.manualApproval?.includes('me') ? 'manual' : 'forbidden';
+  };
+  const approval = (Object.keys(POLICY_RULES) as PolicyAction[]).filter((action) => permission(action) === 'manual');
+  return {
+    replyDisabled: permission('reply') === 'forbidden' || undefined,
+    reblogDisabled: permission('reblog') === 'forbidden' || undefined,
+    likeDisabled: permission('favourite') === 'forbidden' || undefined,
+    approval: approval.length ? approval : undefined,
+  };
+}
+
 export function toPost(status: mastodon.v1.Status): Post {
   const inner = status.reblog ?? status;
   const wrapperId = status.reblog ? status.id : undefined;
@@ -160,6 +184,7 @@ export function toPost(status: mastodon.v1.Status): Post {
       pinned: !!inner.pinned,
       muted: !!inner.muted,
       quotable: inner.quoteApproval?.currentUser === 'automatic' || inner.quoteApproval?.currentUser === 'manual',
+      ...policyViewer(inner),
     },
     visibility: inner.visibility,
     poll: inner.poll ? toPoll(inner.poll) : undefined,

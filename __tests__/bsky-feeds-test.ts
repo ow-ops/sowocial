@@ -83,6 +83,7 @@ describe('bskySavedFeeds', () => {
 describe('reply and quote controls', () => {
   it('maps audiences to threadgate rules', () => {
     expect(threadgateAllow('everyone')).toBeUndefined();
+    expect(threadgateAllow('followers')).toEqual([{ $type: 'app.bsky.feed.threadgate#followerRule' }]);
     expect(threadgateAllow('following')).toEqual([{ $type: 'app.bsky.feed.threadgate#followingRule' }]);
     expect(threadgateAllow('mentioned')).toEqual([{ $type: 'app.bsky.feed.threadgate#mentionRule' }]);
     expect(threadgateAllow('nobody')).toEqual([]);

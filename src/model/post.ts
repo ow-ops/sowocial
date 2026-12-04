@@ -123,6 +123,10 @@ type Viewer = {
   likeUri?: string;
   repostUri?: string;
   replyDisabled?: boolean;
+  reblogDisabled?: boolean;
+  likeDisabled?: boolean;
+  // Held until the author approves them.
+  approval?: ('reply' | 'reblog' | 'favourite')[];
   quotable?: boolean;
 };
 

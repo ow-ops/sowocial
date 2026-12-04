@@ -2,7 +2,7 @@ import type { Page } from '@/model/page';
 import type { Author, Notification, Post, Protocol, Relationship, StrongRef } from '@/model/post';
 
 import type { NotificationFilter, Timeline } from '../keys';
-import type { PostDraft, VideoDraft } from './draft';
+import type { InteractionControls, PostDraft, VideoDraft } from './draft';
 
 export type StatusAction = 'favourite' | 'reblog' | 'bookmark';
 
@@ -42,7 +42,8 @@ export type BackendCapabilities = {
   tags: boolean;
   visibility: boolean;
   mentionRecipients: boolean;
-  interactionControls: boolean;
+  // A server can add its own, see useInteractionControls.
+  interactionControls: InteractionControls | null;
   services: boolean;
   chat: boolean;
   video: boolean;

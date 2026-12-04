@@ -10,7 +10,7 @@ import { countGraphemes } from 'unicode-segmenter/grapheme';
 
 import type { BskyPost, StrongRef } from '@/model/post';
 
-import type { ReplyAudience, SelfLabel } from '../backend/draft';
+import type { Audience, SelfLabel } from '../backend/draft';
 import type { PostVideo } from './video';
 
 export const MAX_GRAPHEMES = 300;
@@ -47,10 +47,12 @@ export function buildEmbed(
 export const buildLabels = (label?: SelfLabel): AppBskyFeedPost.Record['labels'] =>
   label ? { $type: 'com.atproto.label.defs#selfLabels', values: [{ val: label }] } : undefined;
 
-export function threadgateAllow(audience: ReplyAudience): AppBskyFeedThreadgate.Record['allow'] {
+export function threadgateAllow(audience: Audience): AppBskyFeedThreadgate.Record['allow'] {
   switch (audience) {
     case 'everyone':
       return undefined;
+    case 'followers':
+      return [{ $type: 'app.bsky.feed.threadgate#followerRule' }];
     case 'following':
       return [{ $type: 'app.bsky.feed.threadgate#followingRule' }];
     case 'mentioned':

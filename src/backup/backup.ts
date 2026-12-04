@@ -1,4 +1,4 @@
-import { REPLY_AUDIENCES, SELF_LABELS, type PollDraft, type PostInteractions } from '@/api/backend/draft';
+import { AUDIENCES, INTERACTIONS, SELF_LABELS, type PollDraft, type PostInteractions } from '@/api/backend/draft';
 import { isHomeSource, VISIBILITIES, type HomeSource } from '@/model/post';
 import { PREF_DEFAULTS, PREF_OPTIONS, type Prefs } from '@/prefs/store';
 import { APPEARANCES, type CustomTheme, type CustomTweak, type ThemeState } from '@/theme/store';
@@ -235,7 +235,15 @@ const DRAFT_PARSERS: Parsers<BackupDraft> = {
   replyTo: optional(text(200, 1)),
   quote: optional(text(200, 1)),
   selfLabel: optional(oneOf(SELF_LABELS)),
-  interactions: optional(shape<PostInteractions>({ replies: oneOf(REPLY_AUDIENCES), quotes: bool })),
+  interactions: optional(
+    shape<PostInteractions>({
+      replies: oneOf(AUDIENCES),
+      quotes: bool,
+      reblogs: optional(oneOf(AUDIENCES)),
+      favourites: optional(oneOf(AUDIENCES)),
+      approval: optional(array(oneOf(INTERACTIONS))),
+    }),
+  ),
 };
 
 const readDrafts = byOwner(array(shape(DRAFT_PARSERS)));

@@ -7,6 +7,7 @@
   "submitPost": "Post",
   "submitReply": "Reply",
   "replyingTo": "Replying to <handle>@{{acct}}</handle>",
+  "replyNeedsApproval": "Your reply shows once they approve it.",
   "contentWarningPlaceholder": "Content warning",
   "placeholderPost": "Your post",
   "placeholderReply": "Your reply",
@@ -44,12 +45,17 @@
     },
     "sensitiveMediaValue": "Sensitive media: {{value}}",
     "whoCanReplyValue": "Who can reply: {{value}}",
-    "replyAudiences": {
+    "whoCanBoostValue": "Who can boost: {{value}}",
+    "whoCanFavouriteValue": "Who can favourite: {{value}}",
+    "audiences": {
       "everyone": "Everyone",
+      "followers": "Followers",
       "following": "People you follow",
       "mentioned": "Mentioned",
       "nobody": "Nobody"
     },
+    "othersWithApproval": "Others with your approval",
+    "withApproval": "{{value}}, others with approval",
     "allowQuotes": "Allow quotes",
     "poll": "Poll",
     "visibilityValue": "Visibility: {{value}}"
@@ -62,23 +68,7 @@
     "markdown": "Markdown",
     "schedule": "Schedule",
     "scheduledPosts": "Scheduled posts",
-    "scheduledAt": "Scheduled {{date}}",
-    "audiences": {
-      "everyone": "Everyone",
-      "followers": "Followers",
-      "mentioned": "Mentioned"
-    },
-    "interactions": {
-      "reply": "Who can reply",
-      "reblog": "Who can boost",
-      "favourite": "Who can favourite"
-    },
-    "interactionsShort": {
-      "reply": "reply",
-      "reblog": "boost",
-      "favourite": "favourite"
-    },
-    "changedInteraction": "{{what}}: {{audience}}"
+    "scheduledAt": "Scheduled {{date}}"
   },
   "altReminder": {
     "title": "Some attachments have no description",

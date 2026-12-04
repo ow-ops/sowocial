@@ -92,7 +92,13 @@ describe('detectServer', () => {
 
   it('shows nothing on vanilla Mastodon and GoToSocial', () => {
     expect(detectServer(instance({})).reactions).toBeUndefined();
-    expect(detectServer(instance({ version: '0.19.0 git-abc' }))).toEqual({ software: 'gotosocial', quotes: false });
+    expect(detectServer(instance({ version: '0.19.0 git-abc' }))).toEqual({ software: 'gotosocial', quotes: false, interactionPolicies: false });
+  });
+
+  it('sets interaction policies on GoToSocial 0.20 and later only', () => {
+    expect(detectServer(instance({ version: '0.20.0 git-abc' })).interactionPolicies).toBe(true);
+    expect(detectServer(instance({ version: '0.22.3' })).interactionPolicies).toBe(true);
+    expect(detectServer(instance({ version: '4.5.0' })).interactionPolicies).toBe(false);
   });
 
   it('enables quote posts from Mastodon 4.5 on', () => {

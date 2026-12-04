@@ -70,7 +70,9 @@ export function useStatusActions(status: Post) {
   return {
     isActive,
     canReply: !status.viewer.replyDisabled,
-    canReblog: status.capabilities.reblog,
+    // An earlier boost or favourite can still be undone.
+    canReblog: status.capabilities.reblog && (!status.viewer.reblogDisabled || status.viewer.reposted),
+    canFavourite: !status.viewer.likeDisabled || status.viewer.liked,
     reply: () => {
       seed(status);
       router.push({ pathname: '/compose', params: { replyTo: status.id, account: status.accountKey } });
@@ -97,8 +99,8 @@ export function useStatusActions(status: Post) {
 // offered as accessibility actions on the row (VoiceOver rotor, TalkBack actions menu).
 export function useStatusAccessibilityActions(status: Post, actions: StatusActions) {
   const { t } = useTranslation();
-  const { isActive, canReply, canReblog, reply, toggle, more } = actions;
-  const toggles = TOGGLES.filter((a) => (a !== 'reblog' || canReblog) && toggleAvailable(status, a));
+  const { isActive, canReply, canReblog, canFavourite, reply, toggle, more } = actions;
+  const toggles = TOGGLES.filter((a) => (a !== 'reblog' || canReblog) && (a !== 'favourite' || canFavourite) && toggleAvailable(status, a));
   return {
     accessibilityActions: [
       ...(canReply ? [{ name: 'reply', label: t('status.actions.reply') }] : []),
@@ -143,7 +145,9 @@ export function SharedActionBar({
   useFonts(FILLED_FONT_MAP);
   const { t } = useTranslation();
   const theme = useTheme();
-  const { isActive, canReply, canReblog, reply, toggle, canQuote, quote } = actions;
+  const { isActive, canReply, canReblog, canFavourite, reply, toggle, canQuote, quote } = actions;
+  const approvalHint = (action: 'reply' | StatusAction) =>
+    action !== 'bookmark' && status.viewer.approval?.includes(action) ? t('status.needsApproval') : undefined;
   const counts = {
     reply: showCounts ? status.counts.replies : null,
     reblog: showCounts ? status.counts.reposts : null,
@@ -169,7 +173,7 @@ export function SharedActionBar({
           icon={{ ios: 'bubble.left', android: 'chat_bubble', web: 'chat_bubble' }}
           label={t('status.actions.reply')}
           count={counts.reply}
-          hint={canReply ? undefined : t('status.repliesLimited')}
+          hint={canReply ? approvalHint('reply') : t('status.repliesLimited')}
           color={theme.muted}
           iconSize={iconSize}
           inset={compact ? undefined : inset}
@@ -186,11 +190,12 @@ export function SharedActionBar({
             icon={isActive[action] ? ICONS[action].on : ICONS[action].off}
             weight={isActive[action] ? ACTIVE_WEIGHT[action] : undefined}
             label={t(LABELS[action][0])}
+            hint={isActive[action] ? undefined : approvalHint(action)}
             count={counts[action]}
             color={isActive[action] ? theme.primary : theme.muted}
             iconSize={iconSize}
             inset={compact ? undefined : inset}
-            disabled={action === 'reblog' && !canReblog}
+            disabled={(action === 'reblog' && !canReblog) || (action === 'favourite' && !canFavourite)}
             onPress={onPress}
           />
         );

@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAccount, usePostingDefaults } from '@/api/accounts';
 import { useInstance } from '@/api/ap/instance';
+import { useDefaultInteractions } from '@/api/ap/interaction-policies';
 import type { Suggestion } from '@/api/ap/suggestions';
 import { useCapabilities } from '@/api/backend';
 import { toInteractionPolicy, type PostDraft } from '@/api/backend/draft';
@@ -159,6 +160,7 @@ function ComposerForm({
   const capabilities = useCapabilities();
   const source = useAccountSource(true, draftOwner);
   const defaults = usePostingDefaults();
+  const defaultInteractions = useDefaultInteractions();
 
   const isNew = !parent && !editing;
   const { visibility: initialVisibility, text: prefillText, quoteLink } = prefill;
@@ -183,6 +185,7 @@ function ComposerForm({
     extras: rest.map(({ text, media }) => ({ text, media })),
     selfLabel: saved?.selfLabel,
     interactions: saved?.interactions,
+    defaultInteractions,
     chain: saved?.chain,
   });
   const {
@@ -200,7 +203,6 @@ function ComposerForm({
     sensitive,
     localOnly,
     markdown,
-    audiences,
     scheduledAt,
     recipients,
     setRecipients,
@@ -209,6 +211,7 @@ function ComposerForm({
     keptAttributes,
     selfLabel,
     interactions,
+    interactionsChoice,
     video,
     poll,
     setPoll,
@@ -266,7 +269,7 @@ function ComposerForm({
           quote: quoted?.id,
           chain,
           selfLabel: selfLabel ?? undefined,
-          interactions: capabilities.interactionControls ? interactions : undefined,
+          interactions: interactionsChoice ?? undefined,
         }
       : null,
     // A re-draft's text exists nowhere else once its post is deleted, so it is kept even unchanged.
@@ -349,7 +352,7 @@ function ComposerForm({
           : {
               localOnly: localOnly || undefined,
               contentType: markdown ? 'text/markdown' : undefined,
-              interactionPolicy: toInteractionPolicy(audiences),
+              interactionPolicy: interactionsChoice ? toInteractionPolicy(interactionsChoice, visibility) : undefined,
               scheduledAt: scheduledAt?.toISOString(),
             },
       },
@@ -489,6 +492,9 @@ function ComposerForm({
                     )}
                   </ThemedText>
                 )}
+                {parent?.viewer.approval?.includes('reply') && (
+                  <ThemedText type="meta">{t('compose.replyNeedsApproval')}</ThemedText>
+                )}
 
                 {pickRecipients && <RecipientField recipients={recipients} onChange={setRecipients} />}
 
@@ -560,7 +566,7 @@ function ComposerForm({
         <KeyboardStickyView offset={{ opened: insets.bottom }}>
           <View style={[column.listStyle, { paddingBottom: insets.bottom }]}>
             <View style={styles.footer} onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}>
-              <ComposeOptions remaining={remaining} canGateReplies={!parent} canAddPost={threadable} />
+              <ComposeOptions remaining={remaining} isReply={!!parent} canAddPost={threadable} />
             </View>
           </View>
         </KeyboardStickyView>

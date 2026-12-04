@@ -3,9 +3,7 @@ import type { mastodon } from 'masto';
 import { createContext, use, useState } from 'react';
 
 import {
-  OPEN_AUDIENCES,
   OPEN_INTERACTIONS,
-  type InteractionAudiences,
   type PollDraft,
   type PostInteractions,
   type SelfLabel,
@@ -38,7 +36,9 @@ type Initial = {
   poll?: PollDraft | null;
   extras?: ThreadSegment[];
   selfLabel?: SelfLabel | null;
+  // A saved choice; without one, the account's defaults for the post's visibility apply.
   interactions?: PostInteractions;
+  defaultInteractions?: Partial<Record<mastodon.v1.StatusVisibility, PostInteractions>>;
   chain?: Chain;
 };
 
@@ -73,7 +73,6 @@ export function useComposeState(initial: Initial) {
   const sensitive = sensitiveChoice ?? initial.sensitive;
   const [localOnly, setLocalOnly] = useState(false);
   const [markdown, setMarkdown] = useState(false);
-  const [audiences, setAudiences] = useState<InteractionAudiences>(OPEN_AUDIENCES);
   const [scheduledAt, setScheduledAt] = useState<Date | null>(null);
   const [recipients, setRecipients] = useState<Author[]>([]);
   const [media, setMedia] = useState<Draft['media']>(initial.media ?? []);
@@ -81,7 +80,9 @@ export function useComposeState(initial: Initial) {
   const [video, setVideo] = useState<VideoDraft | null>(initial.video ?? null);
   const [poll, setPoll] = useState<PollDraft | null>(initial.poll ?? null);
   const [extras, setExtras] = useState(initial.extras ?? []);
-  const [interactions, setInteractions] = useState<PostInteractions>(initial.interactions ?? OPEN_INTERACTIONS);
+  const [interactionsChoice, setInteractionsChoice] = useState<PostInteractions | null>(initial.interactions ?? null);
+  const interactions = interactionsChoice ?? initial.defaultInteractions?.[visibility] ?? OPEN_INTERACTIONS;
+  const setInteractions = (change: Partial<PostInteractions>) => setInteractionsChoice({ ...interactions, ...change });
   const [chain, setChain] = useState(initial.chain);
   const [altFocus, setAltFocus] = useState<string | null>(null);
 
@@ -166,8 +167,6 @@ export function useComposeState(initial: Initial) {
     setLocalOnly,
     markdown,
     setMarkdown,
-    audiences,
-    setAudiences,
     scheduledAt,
     setScheduledAt,
     recipients,
@@ -184,6 +183,7 @@ export function useComposeState(initial: Initial) {
     video,
     setVideo,
     interactions,
+    interactionsChoice,
     setInteractions,
     chain,
     altFocus,

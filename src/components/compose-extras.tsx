@@ -7,15 +7,12 @@ import { ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCapabilities } from '@/api/backend';
-import { OPEN_AUDIENCES, type Audience, type InteractionAudiences } from '@/api/backend/draft';
 import { deviceLanguage } from '@/api/compose-defaults';
 import { Button } from '@/components/button';
 import { useCompose, type ComposeState } from '@/components/compose-state';
 import { DateTimeField } from '@/components/date-time-field';
-import { SegmentedControl } from '@/components/segmented-control';
 import { Row } from '@/components/settings';
 import { Sheet } from '@/components/sheet';
-import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { intlLocale } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
@@ -25,10 +22,6 @@ export const LANGUAGES = [
   'tr', 'el', 'he', 'ar', 'fa', 'hi', 'bn', 'id', 'vi', 'th', 'zh', 'ja', 'ko', 'eo', 'ca',
 ];
 
-const AUDIENCES: Audience[] = ['everyone', 'followers', 'mentioned'];
-
-const INTERACTIONS: (keyof InteractionAudiences)[] = ['reply', 'reblog', 'favourite'];
-
 const DEFAULT_LEAD_MS = 60 * 60 * 1000;
 
 // Drag handle plus bottom padding.
@@ -37,23 +30,13 @@ const SHEET_CHROME = 24 + Spacing.five;
 const displayNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(intlLocale(), { type: 'language' }) : null;
 export const languageName = (code: string) => displayNames?.of(code) ?? code;
 
-type Settings = Pick<ComposeState, 'localOnly' | 'markdown' | 'language' | 'audiences' | 'scheduledAt'>;
+type Settings = Pick<ComposeState, 'localOnly' | 'markdown' | 'language' | 'scheduledAt'>;
 
 export function changedSettings(state: Settings, t: TFunction) {
   const parts: string[] = [];
   if (state.localOnly) parts.push(t('compose.extras.localOnly'));
   if (state.markdown) parts.push(t('compose.extras.markdown'));
   if (state.language !== deviceLanguage()) parts.push(languageName(state.language));
-  for (const key of INTERACTIONS) {
-    if (state.audiences[key] !== OPEN_AUDIENCES[key]) {
-      parts.push(
-        t('compose.extras.changedInteraction', {
-          what: t(`compose.extras.interactionsShort.${key}`),
-          audience: t(`compose.extras.audiences.${state.audiences[key]}`),
-        }),
-      );
-    }
-  }
   if (state.scheduledAt) {
     const date = state.scheduledAt.toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' });
     parts.push(t('compose.extras.scheduledAt', { date }));
@@ -143,19 +126,6 @@ export function ComposeMoreSheet({ open, onClose }: { open: boolean; onClose: ()
                 />
               }
             />
-            {INTERACTIONS.map((key) => (
-              <View key={key} style={styles.group}>
-                <ThemedText type="meta" accessibilityRole="header">
-                  {t(`compose.extras.interactions.${key}`)}
-                </ThemedText>
-                <SegmentedControl
-                  label={t(`compose.extras.interactions.${key}`)}
-                  options={AUDIENCES.map((a) => ({ value: a, label: t(`compose.extras.audiences.${a}`) }))}
-                  value={state.audiences[key]}
-                  onChange={(a) => state.setAudiences({ ...state.audiences, [key]: a })}
-                />
-              </View>
-            ))}
           </>
         )}
 
@@ -190,10 +160,6 @@ const styles = StyleSheet.create({
   body: {
     gap: Spacing.two,
     paddingTop: Spacing.two,
-  },
-  group: {
-    gap: Spacing.two,
-    paddingVertical: Spacing.one,
   },
   languages: {
     maxHeight: 176,

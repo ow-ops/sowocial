@@ -70,6 +70,7 @@ export const keys = {
   instanceTimeline: (domain: string) => ['instance-timeline', domain] as const,
   publicPost: (domain: string, id: string) => ['public-post', domain, id] as const,
   serverFeatures: (account: string) => of(account, 'server-features'),
+  interactionPolicies: (account: string) => of(account, 'interaction-policies'),
   announcements: (account: string) => of(account, 'announcements'),
   reactors: (account: string, id: string) => of(account, 'reactors', id),
   pushOn: (account: string) => of(account, 'push-on'),

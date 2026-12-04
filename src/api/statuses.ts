@@ -4,12 +4,16 @@ import type { mastodon } from 'masto';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { accountKey, useAccountScope, useActingKey, useAuthedSession, useSession } from '@/auth/session';
+import { t } from '@/i18n';
 import { toPoll, toPost } from '@/model/adapters/ap';
 import type { Media, Poll, Post } from '@/model/post';
+import { showToast } from '@/utils/toast';
 
+import { useInteractionPolicies } from './ap/interaction-policies';
 import { useInvalidateScheduled } from './ap/scheduled-posts';
 import { useServerFeatures } from './ap/server';
 import { backendForPost, getBackend, useBackend, useCapabilities } from './backend';
+import { GTS_INTERACTION_CONTROLS } from './backend/capabilities';
 import type { PostDraft } from './backend/draft';
 import type { StatusAction } from './backend/types';
 import { applyAction, patchStatus, removeStatus, revertAction } from './cache';
@@ -28,6 +32,12 @@ export function useCanWriteQuotes() {
   const { quotes } = useCapabilities();
   const supported = useServerFeatures((features) => features.quotes).data;
   return quotes === 'always' || !!supported;
+}
+
+export function useInteractionControls() {
+  const { interactionControls } = useCapabilities();
+  const policies = useInteractionPolicies();
+  return interactionControls ?? (policies ? GTS_INTERACTION_CONTROLS : null);
 }
 
 // The post a link points at, looked up through the account's server; null when the link is not a post.
@@ -116,9 +126,10 @@ export function useStatusAction() {
       patchStatus(queryClient, ownerOf(status, activeKey), status.id, (s) => applyAction(s, action, on)),
     onError: (_error, { status, action, active: on }) =>
       patchStatus(queryClient, ownerOf(status, activeKey), status.id, (s) => revertAction(s, action, on, status)),
-    onSuccess: (update, { status, action }) => {
+    onSuccess: (update, { status, action, active: on }) => {
       const owner = ownerOf(status, activeKey);
       patchStatus(queryClient, owner, status.id, update);
+      if (on && action !== 'bookmark' && status.viewer.approval?.includes(action)) showToast(t('status.actions.sentForApproval'));
       if (action === 'bookmark') queryClient.invalidateQueries({ queryKey: keys.saved(owner, 'bookmarks') });
     },
   });

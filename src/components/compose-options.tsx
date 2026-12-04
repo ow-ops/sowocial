@@ -8,7 +8,8 @@ import { useInstance } from '@/api/ap/instance';
 import { newPoll } from '@/api/ap/poll';
 import { useCapabilities } from '@/api/backend';
 import { downloadGif, gifsAvailable, type Gif } from '@/api/gifs';
-import { REPLY_AUDIENCES, SELF_LABELS } from '@/api/backend/draft';
+import { audiencesFor, INTERACTIONS, SELF_LABELS, shownAudience, type Interaction } from '@/api/backend/draft';
+import { useInteractionControls } from '@/api/statuses';
 import { changedSettings } from '@/components/compose-extras';
 import { MAX_MEDIA, useCompose } from '@/components/compose-state';
 import { EmojiPicker } from '@/components/emoji-picker';
@@ -33,6 +34,12 @@ const VISIBILITY_COLORS: Record<mastodon.v1.StatusVisibility, ThemeColor> = {
   private: 'primary',
   direct: 'danger',
 };
+
+const INTERACTION_CHIPS = {
+  replies: { label: 'compose.options.whoCanReplyValue', icon: { ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' } },
+  reblogs: { label: 'compose.options.whoCanBoostValue', icon: { ios: 'arrow.2.squarepath', android: 'repeat', web: 'repeat' } },
+  favourites: { label: 'compose.options.whoCanFavouriteValue', icon: { ios: 'star', android: 'star', web: 'star' } },
+} as const satisfies Record<Interaction, { label: string; icon: SymbolViewProps['name'] }>;
 
 function ToolButton({
   icon,
@@ -154,22 +161,22 @@ export function VisibilityPill() {
 
 export function ComposeOptions({
   remaining,
-  canGateReplies,
+  isReply,
   canAddPost,
 }: {
   remaining: number;
-  canGateReplies: boolean;
+  isReply: boolean;
   canAddPost: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const state = useCompose();
-  const { editing, kept, media, setMedia, video, setVideo, poll, setPoll, pickImages, showWarning, setShowWarning, emojiOpen, setEmojiOpen, moreOpen, setMoreOpen, sensitive, setSensitive, selfLabel, setSelfLabel, interactions, setInteractions, setExtras, insertEmoji } =
+  const { editing, kept, media, setMedia, video, setVideo, poll, setPoll, pickImages, showWarning, setShowWarning, emojiOpen, setEmojiOpen, moreOpen, setMoreOpen, sensitive, setSensitive, selfLabel, setSelfLabel, visibility, interactions, setInteractions, setExtras, insertEmoji } =
     state;
   const capabilities = useCapabilities();
+  const controls = useInteractionControls();
   const pollLimits = useInstance().data?.configuration.polls;
   const currentLabel = t(`compose.options.labels.${selfLabel ?? 'none'}`);
-  const currentReplies = t(`compose.options.replyAudiences.${interactions.replies}`);
   const mediaCount = media.length + kept.length;
   const [gifOpen, setGifOpen] = useState(false);
   const [addingGif, setAddingGif] = useState(false);
@@ -240,44 +247,66 @@ export function ComposeOptions({
     />
   );
 
-  const gates = capabilities.interactionControls && !editing;
-  const replyChip = gates && canGateReplies && (
-    <NativeMenu
-      label={t('compose.options.whoCanReplyValue', { value: currentReplies })}
-      trigger="custom"
-      groups={[
-        {
-          key: 'replies',
-          items: REPLY_AUDIENCES.map((replies) => ({
-            key: replies,
-            title: t(`compose.options.replyAudiences.${replies}`),
-            icon: interactions.replies === replies ? 'checkmark' : 'circle',
-            onPress: () => setInteractions((current) => ({ ...current, replies })),
-          })),
-        },
-      ]}
-      renderTrigger={(open) => (
-        <Chip
-          icon={{ ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' }}
-          label={t('compose.options.whoCanReplyValue', { value: currentReplies })}
-          onPress={open}
-        />
-      )}
-    />
-  );
+  const gates = editing ? null : controls;
 
-  const quoteChip = gates && (
+  const interactionChips = gates
+    ? INTERACTIONS.map((key) => {
+        const audiences = key === 'replies' && isReply && gates.rootOnly ? [] : audiencesFor(gates, key, visibility);
+        if (!audiences.length) return null;
+        const current = shownAudience(interactions[key] ?? 'everyone', visibility);
+        const approval = interactions.approval ?? [];
+        const asking = current !== 'everyone' && approval.includes(key);
+        const audience = t(`compose.options.audiences.${current}`);
+        const label = t(INTERACTION_CHIPS[key].label, { value: asking ? t('compose.options.withApproval', { value: audience }) : audience });
+        return (
+          <NativeMenu
+            key={key}
+            label={label}
+            trigger="custom"
+            groups={[
+              {
+                key: 'post',
+                items: audiences.map((a) => ({
+                  key: a,
+                  title: t(`compose.options.audiences.${a}`),
+                  icon: current === a ? 'checkmark' : 'circle',
+                  onPress: () => setInteractions({ [key]: a }),
+                })),
+              },
+              ...(gates.approval && current !== 'everyone'
+                ? [
+                    {
+                      key: 'approval' as const,
+                      items: [
+                        {
+                          key: 'approval',
+                          title: t('compose.options.othersWithApproval'),
+                          icon: asking ? 'checkmark' : 'circle',
+                          onPress: () => setInteractions({ approval: asking ? approval.filter((i) => i !== key) : [...approval, key] }),
+                        },
+                      ],
+                    },
+                  ]
+                : []),
+            ]}
+            renderTrigger={(open) => <Chip icon={INTERACTION_CHIPS[key].icon} label={label} onPress={open} />}
+          />
+        );
+      }).filter(Boolean)
+    : [];
+
+  const quoteChip = gates?.quotes && (
     <Chip
       icon={{ ios: 'quote.opening', android: 'format_quote', web: 'format_quote' }}
       label={t('compose.options.allowQuotes')}
       role="switch"
       selected={interactions.quotes}
-      onPress={() => setInteractions((current) => ({ ...current, quotes: !current.quotes }))}
+      onPress={() => setInteractions({ quotes: !interactions.quotes })}
     />
   );
 
   const changed = editing ? [] : changedSettings(state, t);
-  const hasChips = !!(sensitiveChip || labelChip || replyChip || quoteChip || changed.length);
+  const hasChips = !!(sensitiveChip || labelChip || interactionChips.length || quoteChip || changed.length);
 
   return (
     <View style={[styles.footer, { backgroundColor: theme.page, borderTopColor: theme.border }]}>
@@ -287,7 +316,7 @@ export function ComposeOptions({
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="always"
           contentContainerStyle={styles.chips}>
-          {replyChip}
+          {interactionChips}
           {quoteChip}
           {sensitiveChip}
           {labelChip}

@@ -32,7 +32,7 @@ export type MenuAction = {
   onPress: () => void;
 };
 
-export type MenuGroup = { key: 'own' | 'post' | 'account' | 'share' | 'moderation' | 'replies'; items: MenuAction[] };
+export type MenuGroup = { key: 'own' | 'post' | 'account' | 'share' | 'moderation' | 'replies' | 'approval'; items: MenuAction[] };
 
 type MenuOptions = { sheet?: boolean };
 

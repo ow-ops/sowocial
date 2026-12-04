@@ -1,5 +1,6 @@
 import type { Protocol } from '@/model/post';
 
+import { AUDIENCES, type InteractionControls } from './draft';
 import type { BackendCapabilities } from './types';
 
 export const AP_CAPABILITIES: BackendCapabilities = {
@@ -38,7 +39,7 @@ export const AP_CAPABILITIES: BackendCapabilities = {
   tags: true,
   visibility: true,
   mentionRecipients: true,
-  interactionControls: false,
+  interactionControls: null,
   services: false,
   chat: false,
   video: false,
@@ -92,7 +93,12 @@ export const BSKY_CAPABILITIES: BackendCapabilities = {
   tags: false,
   visibility: false,
   mentionRecipients: false,
-  interactionControls: true,
+  interactionControls: {
+    audiences: { replies: ['everyone', 'following', 'mentioned', 'nobody'] },
+    quotes: true,
+    approval: false,
+    rootOnly: true,
+  },
   services: true,
   chat: true,
   video: true,
@@ -108,6 +114,14 @@ export const BSKY_CAPABILITIES: BackendCapabilities = {
   suggestedFollows: true,
   favourites: false,
   starterPacks: true,
+};
+
+// GoToSocial always lets mentioned accounts reply, so "Nobody" would mean "Mentioned".
+export const GTS_INTERACTION_CONTROLS: InteractionControls = {
+  audiences: { replies: ['everyone', 'followers', 'following', 'mentioned'], reblogs: AUDIENCES, favourites: AUDIENCES },
+  quotes: false,
+  approval: true,
+  rootOnly: false,
 };
 
 export const capabilitiesFor = (protocol: Protocol) => (protocol === 'ap' ? AP_CAPABILITIES : BSKY_CAPABILITIES);

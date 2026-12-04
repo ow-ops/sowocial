@@ -7,6 +7,7 @@
   "submitPost": "Publier",
   "submitReply": "Répondre",
   "replyingTo": "En réponse à <handle>@{{acct}}</handle>",
+  "replyNeedsApproval": "Votre réponse s’affichera une fois approuvée.",
   "contentWarningPlaceholder": "Avertissement de contenu",
   "placeholderPost": "Votre publication",
   "placeholderReply": "Votre réponse",
@@ -44,12 +45,17 @@
     },
     "sensitiveMediaValue": "Médias sensibles : {{value}}",
     "whoCanReplyValue": "Qui peut répondre : {{value}}",
-    "replyAudiences": {
+    "whoCanBoostValue": "Qui peut booster : {{value}}",
+    "whoCanFavouriteValue": "Qui peut mettre en favori : {{value}}",
+    "audiences": {
       "everyone": "Tout le monde",
+      "followers": "Abonnés",
       "following": "Personnes que vous suivez",
       "mentioned": "Mentionnés",
       "nobody": "Personne"
     },
+    "othersWithApproval": "Les autres avec votre accord",
+    "withApproval": "{{value}}, les autres avec votre accord",
     "allowQuotes": "Autoriser les citations",
     "poll": "Sondage",
     "visibilityValue": "Visibilité : {{value}}"
@@ -62,23 +68,7 @@
     "markdown": "Markdown",
     "schedule": "Programmer",
     "scheduledPosts": "Publications programmées",
-    "scheduledAt": "Programmée le {{date}}",
-    "audiences": {
-      "everyone": "Tout le monde",
-      "followers": "Abonnés",
-      "mentioned": "Mentionnés"
-    },
-    "interactions": {
-      "reply": "Qui peut répondre",
-      "reblog": "Qui peut booster",
-      "favourite": "Qui peut mettre en favori"
-    },
-    "interactionsShort": {
-      "reply": "réponses",
-      "reblog": "boosts",
-      "favourite": "favoris"
-    },
-    "changedInteraction": "{{what}} : {{audience}}"
+    "scheduledAt": "Programmée le {{date}}"
   },
   "altReminder": {
     "title": "Certaines pièces jointes n’ont pas de description",
