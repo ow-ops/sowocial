@@ -19,7 +19,7 @@ import { toPollParams } from './poll';
 import { toEditableProfile, toProfileSettings, updateApProfile } from './profile';
 import { isScheduled } from './scheduled';
 import { fediverseSearchQuery, hasPostFilters } from './search-query';
-import { describesProfileImages } from './server-detect';
+import { describesProfileImages, removesProfileImages } from './server-detect';
 import { uploadMedia } from './upload';
 
 const FOLLOW_PAGE_SIZE = 40;
@@ -175,7 +175,7 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
     editableProfile: async () => {
       const instance = await serverInstance(masto);
       if (hasApiVersion(instance, PROFILE_DESCRIPTIONS)) {
-        return toEditableProfile(await masto.v1.profile.fetch(), hasApiVersion(instance, MASTODON_4_6));
+        return { ...toEditableProfile(await masto.v1.profile.fetch(), hasApiVersion(instance, MASTODON_4_6)), imagesRemovable: true };
       }
       const credentials = await masto.v1.accounts.verifyCredentials();
       const { displayName, source, avatar, header, locked, bot } = credentials;
@@ -191,6 +191,7 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
         bot: !!bot,
         fields: source.fields.map(({ name, value }) => ({ name, value })),
         ...toProfileSettings(credentials),
+        imagesRemovable: !!instance && removesProfileImages(instance),
       };
     },
     updateProfile: async (edit) => updateApProfile(session, edit, await serverHasApiVersion(masto, PROFILE_DESCRIPTIONS)),

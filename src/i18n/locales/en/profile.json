@@ -81,6 +81,8 @@
     "title": "Edit profile",
     "changeHeader": "Change header",
     "changeAvatar": "Change avatar",
+    "removeAvatar": "Remove avatar",
+    "removeHeader": "Remove header",
     "displayName": "Display name",
     "bio": "Bio",
     "fields": "Profile fields",

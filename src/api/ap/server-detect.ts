@@ -31,6 +31,11 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
 // GoToSocial 0.20 added avatar and header descriptions to update_credentials.
 export const describesProfileImages = (version: string) => isGoToSocial(version) && atLeast(version, 0, 20);
 
+// GoToSocial 0.16 and Mastodon 4.2 can delete the avatar and header. Forks report Mastodon-like versions,
+// so Mastodon counts once it reports an API version (4.3), which leaves out 4.2.
+export const removesProfileImages = ({ version, apiVersions }: { version: string; apiVersions?: { mastodon?: string } }) =>
+  isGoToSocial(version) ? atLeast(version, 0, 16) : !!apiVersions?.mastodon;
+
 const ADMINISTRATOR = 0x1;
 const MANAGE_REPORTS = 0x10;
 

@@ -5,7 +5,7 @@ import { fetch } from 'expo/fetch';
 import type { mastodon } from 'masto';
 
 import { toEditableProfile, toProfileSettings, updateApProfile } from '@/api/ap/profile';
-import { describesProfileImages } from '@/api/ap/server-detect';
+import { describesProfileImages, removesProfileImages } from '@/api/ap/server-detect';
 import type { ApSession } from '@/auth/types';
 
 const session: ApSession = { protocol: 'ap', instance: 'https://m.test', token: 't', accountId: '1' };
@@ -137,5 +137,23 @@ describe('describesProfileImages', () => {
     expect(describesProfileImages('0.20.0+git-abc')).toBe(true);
     expect(describesProfileImages('0.19.2')).toBe(false);
     expect(describesProfileImages('4.5.0')).toBe(false);
+  });
+});
+
+describe('removing the avatar and header', () => {
+  beforeEach(() => (fetch as jest.Mock).mockResolvedValue({ ok: true }));
+
+  it('deletes the removed image once the rest is saved', async () => {
+    (fetch as jest.Mock).mockClear();
+    await updateApProfile(session, { displayName: 'Me', note: '', locked: false, bot: false, fields: [], removeHeader: true }, false);
+    const calls = (fetch as jest.Mock).mock.calls.map(([url, init]) => `${init.method} ${url}`);
+    expect(calls).toEqual(['PATCH https://m.test/api/v1/accounts/update_credentials', 'DELETE https://m.test/api/v1/profile/header']);
+  });
+
+  it('is offered on GoToSocial 0.16 and on Mastodon once it reports an API version', () => {
+    expect(removesProfileImages({ version: '0.16.0' })).toBe(true);
+    expect(removesProfileImages({ version: '0.15.2' })).toBe(false);
+    expect(removesProfileImages({ version: '4.3.0', apiVersions: { mastodon: '2' } })).toBe(true);
+    expect(removesProfileImages({ version: '4.2.10' })).toBe(false);
   });
 });

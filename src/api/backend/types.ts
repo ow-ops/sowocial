@@ -107,6 +107,7 @@ export type EditableProfile = {
   indexable?: boolean;
   hideCollections?: boolean;
   web?: WebProfile;
+  imagesRemovable?: boolean;
 };
 
 export type ProfileTabs = { media: boolean; mediaReplies: boolean; featured: boolean };
@@ -120,7 +121,12 @@ export type WebProfile = {
   rss: boolean;
 };
 
-export type ProfileEdit = Omit<EditableProfile, 'avatar' | 'header'> & { avatarUri?: string; headerUri?: string };
+export type ProfileEdit = Omit<EditableProfile, 'avatar' | 'header' | 'imagesRemovable'> & {
+  avatarUri?: string;
+  headerUri?: string;
+  removeAvatar?: boolean;
+  removeHeader?: boolean;
+};
 
 export type ListPurpose = 'curate' | 'mod';
 

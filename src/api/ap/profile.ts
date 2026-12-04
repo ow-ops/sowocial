@@ -22,7 +22,7 @@ export const toEditableProfile = (profile: mastodon.v1.Profile, tabs: boolean): 
   indexable: profile.indexable,
 });
 
-// Mastodon also reports these flags top-level, where masto's types leave them out; GoToSocial reports them only there.
+// Mastodon 4.3 reports `indexable` on the account, where masto's types leave it out. GoToSocial reports its flags only there.
 type LooseCredentials = mastodon.v1.CredentialAccount & {
   indexable?: boolean;
   hideCollections?: boolean;
@@ -45,9 +45,15 @@ export function toProfileSettings(account: mastodon.v1.CredentialAccount): Pick<
   };
 }
 
+async function removeImage({ instance, token }: ApSession, image: 'avatar' | 'header') {
+  const res = await fetch(`${instance}/api/v1/profile/${image}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error(await profileErrorMessage(res));
+}
+
 // masto's multipart serializer can't send React Native files; expo/fetch with a File can.
 // Mastodon 4.6 edits through the Profile API, which also takes tab choices.
-export async function updateApProfile({ instance, token }: ApSession, edit: ProfileEdit, profileApi: boolean) {
+export async function updateApProfile(session: ApSession, edit: ProfileEdit, profileApi: boolean) {
+  const { instance, token } = session;
   const form = new FormData();
   form.append('display_name', edit.displayName);
   form.append('note', edit.note);
@@ -83,6 +89,9 @@ export async function updateApProfile({ instance, token }: ApSession, edit: Prof
     body: form,
   });
   if (!res.ok) throw new Error(await profileErrorMessage(res));
+  // After the rest is saved, so a failed save does not lose the image.
+  if (edit.removeAvatar) await removeImage(session, 'avatar');
+  if (edit.removeHeader) await removeImage(session, 'header');
 }
 
 async function profileErrorMessage(res: { status: number; json(): Promise<unknown> }) {

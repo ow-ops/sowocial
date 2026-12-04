@@ -81,6 +81,8 @@
     "title": "Modifier le profil",
     "changeHeader": "Changer la bannière",
     "changeAvatar": "Changer l’avatar",
+    "removeAvatar": "Retirer l’avatar",
+    "removeHeader": "Retirer la bannière",
     "displayName": "Nom affiché",
     "bio": "Bio",
     "fields": "Champs du profil",

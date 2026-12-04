@@ -73,6 +73,8 @@ function EditForm({ account }: { account: EditableProfile }) {
   const maxFields = Math.max(accountsConfig?.maxProfileFields ?? DEFAULT_MAX_FIELDS, fields.length);
   const [avatarUri, setAvatarUri] = useState<string>();
   const [headerUri, setHeaderUri] = useState<string>();
+  const [removeAvatar, setRemoveAvatar] = useState(false);
+  const [removeHeader, setRemoveHeader] = useState(false);
   const [avatarAlt, setAvatarAlt] = useState(account.avatarAlt);
   const [headerAlt, setHeaderAlt] = useState(account.headerAlt);
   const [tabs, setTabs] = useState(account.tabs);
@@ -84,6 +86,19 @@ function EditForm({ account }: { account: EditableProfile }) {
   const setWebValue = <K extends keyof WebProfile>(key: K) => (value: WebProfile[K]) => setWeb((current) => current && { ...current, [key]: value });
   const themes = useProfileThemes(!!account.web).data ?? [];
 
+  const changeHeader = async () => {
+    const uri = await pickImage([3, 1]);
+    if (!uri) return;
+    setHeaderUri(uri);
+    setRemoveHeader(false);
+  };
+  const changeAvatar = async () => {
+    const uri = await pickImage([1, 1]);
+    if (!uri) return;
+    setAvatarUri(uri);
+    setRemoveAvatar(false);
+  };
+
   const submit = () =>
     save.mutate(
       {
@@ -94,6 +109,8 @@ function EditForm({ account }: { account: EditableProfile }) {
         fields: fields.filter((f) => f.name.trim() || f.value.trim()),
         avatarUri,
         headerUri,
+        removeAvatar,
+        removeHeader,
         avatarAlt,
         headerAlt,
         tabs,
@@ -108,9 +125,9 @@ function EditForm({ account }: { account: EditableProfile }) {
   return (
     <SettingsScreen>
       <View>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('profile.editProfile.changeHeader')} onPress={async () => setHeaderUri((await pickImage([3, 1])) ?? headerUri)}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('profile.editProfile.changeHeader')} onPress={changeHeader}>
           <Image
-            source={headerUri ?? account.header}
+            source={removeHeader ? null : (headerUri ?? account.header)}
             style={[styles.header, { backgroundColor: theme.surface }]}
             contentFit="cover"
           />
@@ -119,9 +136,35 @@ function EditForm({ account }: { account: EditableProfile }) {
           accessibilityRole="button"
           accessibilityLabel={t('profile.editProfile.changeAvatar')}
           style={[styles.avatar, { backgroundColor: theme.page }]}
-          onPress={async () => setAvatarUri((await pickImage([1, 1])) ?? avatarUri)}>
-          <Avatar uri={avatarUri ?? account.avatar} size={80} />
+          onPress={changeAvatar}>
+          <Avatar uri={removeAvatar ? '' : (avatarUri ?? account.avatar)} size={80} />
         </Pressable>
+        {account.imagesRemovable && (
+          <View style={styles.removeImages}>
+            {!removeAvatar && (
+              <Button
+                label={t('profile.editProfile.removeAvatar')}
+                variant="outline"
+                size="small"
+                onPress={() => {
+                  setRemoveAvatar(true);
+                  setAvatarUri(undefined);
+                }}
+              />
+            )}
+            {!removeHeader && (
+              <Button
+                label={t('profile.editProfile.removeHeader')}
+                variant="outline"
+                size="small"
+                onPress={() => {
+                  setRemoveHeader(true);
+                  setHeaderUri(undefined);
+                }}
+              />
+            )}
+          </View>
+        )}
       </View>
 
       <Section title={t('profile.editProfile.displayName')}>
@@ -231,20 +274,22 @@ function EditForm({ account }: { account: EditableProfile }) {
           {web.boosts !== undefined && (
             <ToggleRow title={t('profile.editProfile.webBoosts')} value={web.boosts} onChange={setWebValue('boosts')} />
           )}
-          <Row
-            title={t('profile.editProfile.theme')}
-            trailing={
-              <Select
-                label={t('profile.editProfile.theme')}
-                value={web.theme}
-                options={[
-                  { value: '', label: t('profile.editProfile.defaultTheme') },
-                  ...themes.map((theme) => ({ value: theme.fileName, label: theme.title })),
-                ]}
-                onChange={setWebValue('theme')}
-              />
-            }
-          />
+          {themes.length > 0 && (
+            <Row
+              title={t('profile.editProfile.theme')}
+              trailing={
+                <Select
+                  label={t('profile.editProfile.theme')}
+                  value={web.theme}
+                  options={[
+                    { value: '', label: t('profile.editProfile.defaultTheme') },
+                    ...themes.map((theme) => ({ value: theme.fileName, label: theme.title })),
+                  ]}
+                  onChange={setWebValue('theme')}
+                />
+              }
+            />
+          )}
           <ToggleRow title={t('profile.editProfile.rss')} detail={t('profile.editProfile.rssDetail')} value={web.rss} onChange={setWebValue('rss')} />
         </Section>
       )}
@@ -289,6 +334,12 @@ const styles = StyleSheet.create({
     marginTop: -40,
     padding: 4,
     borderRadius: 44,
+  },
+  removeImages: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+    marginTop: Spacing.two,
   },
   note: {
     minHeight: 100,
