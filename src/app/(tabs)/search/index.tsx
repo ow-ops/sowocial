@@ -7,7 +7,7 @@ import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, ScrollView, 
 import { useServerFeature } from '@/api/ap/server';
 import { useCapabilities } from '@/api/backend';
 import type { SearchFilters } from '@/api/backend/types';
-import { useSearch, useSuggestedFollows } from '@/api/search';
+import { useSearch, useSearchFilterSupport, useSuggestedFollows } from '@/api/search';
 import { AccountRow } from '@/components/account-row';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
@@ -38,6 +38,7 @@ export default function SearchScreen() {
   const [filters, setFilters] = useState<SearchFilters>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { localTimeline, searchSort } = useCapabilities();
+  const { byDate, byLanguage } = useSearchFilterSupport();
   const browseDomain = localTimeline ? bareDomain(query) : null;
   const openUrl = useOpenUrl();
   const recent = useRecentSearches();
@@ -148,6 +149,8 @@ export default function SearchScreen() {
               setFiltersOpen(false);
             }}
             sortable={searchSort}
+            byDate={byDate}
+            byLanguage={byLanguage}
           />
 
           {search.isFetching && <ActivityIndicator color={theme.primary} accessibilityLabel={t('timeline.search.searching')} />}

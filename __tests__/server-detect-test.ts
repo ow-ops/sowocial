@@ -43,6 +43,12 @@ describe('detectServer from the Mastodon API version', () => {
     expect(detectServer({ version: '4.2.0' })).toMatchObject({ profileApi: false, excludeDirect: false, notificationFallback: false });
   });
 
+  it('searches by date on GoToSocial from 0.23, and by language only off GoToSocial', () => {
+    expect(detectServer({ version: '0.22.3+git-abc' })).toMatchObject({ searchDates: false, searchLanguage: false });
+    expect(detectServer({ version: '0.23.0' })).toMatchObject({ searchDates: true, searchLanguage: false });
+    expect(detectServer({ version: '4.6.0', apiVersions: { mastodon: '10' } })).toMatchObject({ searchDates: true, searchLanguage: true });
+  });
+
   it('leaves collections out on GoToSocial', () => {
     expect(detectServer({ version: '0.22.3+git' }).collections).toBe(false);
   });

@@ -15,6 +15,14 @@ describe('fediverseSearchQuery', () => {
       'cats from:alice after:2026-01-01 before:2026-02-01 language:fr',
     );
   });
+
+  it('leaves out the operators GoToSocial does not read', () => {
+    const filters = { from: 'alice', since: '2026-01-01', until: '2026-02-01', lang: 'fr' };
+    expect(fediverseSearchQuery('cats', filters, { searchDates: true, searchLanguage: false })).toBe(
+      'cats from:alice after:2026-01-01 before:2026-02-01',
+    );
+    expect(fediverseSearchQuery('cats', filters, { searchDates: false, searchLanguage: false })).toBe('cats from:alice');
+  });
 });
 
 describe('bskyPostSearch', () => {

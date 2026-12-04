@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useAccountScope } from '@/auth/session';
 
+import { useServerFeatures } from './ap/server';
 import { getBackend, useBackend, useCapabilities } from './backend';
 import type { SearchFilters } from './backend/types';
 import { keys } from './keys';
@@ -15,6 +16,12 @@ export function useSearch(q: string, filters?: SearchFilters) {
     enabled: q.length > 0,
     staleTime: 60_000,
   });
+}
+
+// Every filter shows until the server says which it reads, and where there are no server details (Bluesky).
+export function useSearchFilterSupport() {
+  const features = useServerFeatures().data;
+  return { byDate: features?.searchDates !== false, byLanguage: features?.searchLanguage !== false };
 }
 
 export function useSuggestedFollows() {

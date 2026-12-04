@@ -1,13 +1,13 @@
 import { BottomSheetScrollView } from '@expo/ui/community/bottom-sheet';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { SearchFilters } from '@/api/backend/types';
 import { Button } from '@/components/button';
-import { LANGUAGES, languageName } from '@/components/compose-extras';
+import { LanguagePicker } from '@/components/compose-extras';
 import { OptionalDateField } from '@/components/optional-date-field';
 import { SegmentedControl } from '@/components/segmented-control';
 import { Sheet } from '@/components/sheet';
@@ -22,6 +22,8 @@ type Props = {
   filters: SearchFilters;
   onApply: (filters: SearchFilters) => void;
   sortable: boolean;
+  byDate: boolean;
+  byLanguage: boolean;
 };
 
 // Native sheets size to their content and clip what does not fit, so the body gets its own height cap:
@@ -30,10 +32,9 @@ type Props = {
 const SHEET_CHROME = 24 + Spacing.three + Spacing.five;
 const MIN_BODY = 160;
 
-export function SearchFilterSheet({ open, onClose, filters, onApply, sortable }: Props) {
+export function SearchFilterSheet({ open, onClose, filters, onApply, sortable, byDate, byLanguage }: Props) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(filters);
-  const [languageOpen, setLanguageOpen] = useState(false);
   const { height: windowHeight } = useWindowDimensions();
   const keyboardHeight = useKeyboardState((state) => state.height);
   const insets = useSafeAreaInsets();
@@ -42,14 +43,9 @@ export function SearchFilterSheet({ open, onClose, filters, onApply, sortable }:
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) {
-      setDraft(filters);
-      setLanguageOpen(false);
-    }
+    if (open) setDraft(filters);
   }
   const rangeValid = isDateRangeValid(draft.since, draft.until);
-  const languages = draft.lang && !LANGUAGES.includes(draft.lang) ? [draft.lang, ...LANGUAGES] : LANGUAGES;
-  const language = draft.lang ? languageName(draft.lang) : t('timeline.search.anyLanguage');
   return (
     <Sheet open={open} onClose={onClose}>
       <BottomSheetScrollView
@@ -81,65 +77,31 @@ export function SearchFilterSheet({ open, onClose, filters, onApply, sortable }:
           autoCapitalize="none"
           autoCorrect={false}
         />
-        <ThemedText type="meta">{t('timeline.search.since')}</ThemedText>
-        <OptionalDateField
-          label={t('timeline.search.since')}
-          value={draft.since}
-          max={draft.until}
-          onChange={(since) => setDraft({ ...draft, since })}
-        />
-        <ThemedText type="meta">{t('timeline.search.until')}</ThemedText>
-        <OptionalDateField
-          label={t('timeline.search.until')}
-          value={draft.until}
-          min={draft.since}
-          onChange={(until) => setDraft({ ...draft, until })}
-        />
-        {!rangeValid && (
-          <ThemedText type="meta" themeColor="danger" accessibilityRole="alert">
-            {t('timeline.search.dateRangeInvalid')}
-          </ThemedText>
+        {byDate && (
+          <>
+            <ThemedText type="meta">{t('timeline.search.since')}</ThemedText>
+            <OptionalDateField
+              label={t('timeline.search.since')}
+              value={draft.since}
+              max={draft.until}
+              onChange={(since) => setDraft({ ...draft, since })}
+            />
+            <ThemedText type="meta">{t('timeline.search.until')}</ThemedText>
+            <OptionalDateField
+              label={t('timeline.search.until')}
+              value={draft.until}
+              min={draft.since}
+              onChange={(until) => setDraft({ ...draft, until })}
+            />
+            {!rangeValid && (
+              <ThemedText type="meta" themeColor="danger" accessibilityRole="alert">
+                {t('timeline.search.dateRangeInvalid')}
+              </ThemedText>
+            )}
+          </>
         )}
-        <ThemedText type="meta">{t('timeline.search.language')}</ThemedText>
-        <View style={styles.row}>
-          <Button
-            label={language}
-            accessibilityLabel={t('timeline.search.languageValue', { value: language })}
-            variant="outline"
-            size="small"
-            role="togglebutton"
-            selected={languageOpen}
-            onPress={() => setLanguageOpen((v) => !v)}
-          />
-        </View>
-        {languageOpen && (
-          <ScrollView nestedScrollEnabled style={styles.languages}>
-            <View style={styles.options} accessibilityRole="radiogroup">
-              <Button
-                label={t('timeline.search.anyLanguage')}
-                size="small"
-                role="radio"
-                selected={!draft.lang}
-                onPress={() => {
-                  setDraft({ ...draft, lang: undefined });
-                  setLanguageOpen(false);
-                }}
-              />
-              {languages.map((code) => (
-                <Button
-                  key={code}
-                  label={languageName(code)}
-                  size="small"
-                  role="radio"
-                  selected={draft.lang === code}
-                  onPress={() => {
-                    setDraft({ ...draft, lang: code });
-                    setLanguageOpen(false);
-                  }}
-                />
-              ))}
-            </View>
-          </ScrollView>
+        {byLanguage && (
+          <LanguagePicker value={draft.lang} onChange={(lang?: string) => setDraft({ ...draft, lang })} noneLabel={t('timeline.search.anyLanguage')} />
         )}
       </BottomSheetScrollView>
       <View style={styles.actions} onLayout={(event) => setActionsHeight(event.nativeEvent.layout.height)}>
@@ -162,22 +124,11 @@ const styles = StyleSheet.create({
   body: {
     gap: Spacing.three,
   },
-  row: {
-    flexDirection: 'row',
-  },
   actions: {
     gap: Spacing.three,
   },
   secondary: {
     flexDirection: 'row',
     justifyContent: 'center',
-  },
-  options: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  languages: {
-    maxHeight: 176,
   },
 });

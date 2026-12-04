@@ -133,10 +133,11 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
       return change === 'mute' && options ? account.mute(options) : account[change]();
     },
     search: async (q, filters) => {
+      const server = await serverFeatures(masto);
       const [people, posts] = await Promise.all([
         masto.v2.search.list({ q, resolve: true, limit: 20 }),
         hasPostFilters(filters)
-          ? masto.v2.search.list({ q: fediverseSearchQuery(q, filters), type: 'statuses', resolve: true, limit: 20 })
+          ? masto.v2.search.list({ q: fediverseSearchQuery(q, filters, server), type: 'statuses', resolve: true, limit: 20 })
           : undefined,
       ]);
       return { accounts: people.accounts.map(toAuthor), hashtags: people.hashtags, statuses: (posts ?? people).statuses.map(toPost) };

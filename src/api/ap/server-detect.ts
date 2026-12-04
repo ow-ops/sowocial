@@ -18,6 +18,8 @@ export type ServerFeatures = {
   excludeDirect: boolean;
   homeFilters: boolean;
   oauthSignUp: boolean;
+  searchDates: boolean;
+  searchLanguage: boolean;
   notificationFallback: boolean;
   imageDescriptions: boolean;
   removableImages: boolean;
@@ -77,6 +79,9 @@ export function detectServer(instance: LooseInstance): ServerFeatures {
     oauthSignUp: mastodon50,
     // Mastodon 4.6 sends a fallback text for notification types the app does not list as supported.
     notificationFallback: mastodon46,
+    // GoToSocial reads only from: in a search query until 0.23, which adds before: and after:. It has no language:.
+    searchDates: !gotosocial || gts(23),
+    searchLanguage: !gotosocial,
     // GoToSocial 0.20 added avatar and header descriptions to update_credentials.
     imageDescriptions: profileApi || gts(20),
     // GoToSocial 0.16 and Mastodon 4.2 can delete the avatar and header. Forks report Mastodon-like versions,
