@@ -60,6 +60,7 @@ export const AP_CAPABILITIES: BackendCapabilities = {
   activitySubscriptions: false,
   privacySettings: false,
   serverDrafts: false,
+  moderationInbox: false,
 };
 
 export const BSKY_CAPABILITIES: BackendCapabilities = {
@@ -124,6 +125,7 @@ export const BSKY_CAPABILITIES: BackendCapabilities = {
   activitySubscriptions: true,
   privacySettings: true,
   serverDrafts: true,
+  moderationInbox: true,
 };
 
 // GoToSocial always lets mentioned accounts reply, so "Nobody" would mean "Mentioned".

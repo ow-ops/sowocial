@@ -66,6 +66,7 @@ export type BackendCapabilities = {
   activitySubscriptions: boolean;
   privacySettings: boolean;
   serverDrafts: boolean;
+  moderationInbox: boolean;
 };
 
 export type StarterPackCapabilities = {

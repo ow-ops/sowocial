@@ -91,6 +91,7 @@ export const keys = {
   moderationReports: (account: string) => of(account, 'moderation', 'reports'),
   moderationReport: (account: string, id: string) => of(account, 'moderation', 'report', id),
   bskyModeration: (account: string) => of(account, 'bsky-moderation'),
+  bskyModerationInbox: (account: string) => of(account, 'bsky-moderation-inbox'),
   bskyFeeds: (account: string) => of(account, 'bsky-feeds'),
   suggestedFollows: (account: string) => of(account, 'suggested-follows'),
   editableProfile: (account: string) => of(account, 'editable-profile'),

@@ -43,6 +43,8 @@ export const CAPABILITY_SCREENS = {
   'settings/privacy': (c) => c.privacySettings,
   'messages/new-group': (c) => c.chat,
   'messages/group/[id]': (c) => c.chat,
+  'moderation-inbox/index': (c) => c.moderationInbox,
+  'moderation-inbox/subject': (c) => c.moderationInbox,
 } satisfies Record<string, Requirement>;
 
 // Every other route file. A new screen has to be added here or to the table above.

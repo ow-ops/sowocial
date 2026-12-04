@@ -46,5 +46,71 @@
     "silence": "Account silenced",
     "suspend": "Account suspended",
     "disable": "Account disabled"
+  },
+  "inbox": {
+    "title": "Moderation inbox",
+    "status": "Account status",
+    "standing": {
+      "good": "Good standing",
+      "warning": "Strikes on your account",
+      "atRisk": "At risk of suspension"
+    },
+    "suspended": "Suspended",
+    "suspendedUntil": "Suspended until {{date}}",
+    "actioned": "Your account",
+    "noActions": "No actions on your account or posts.",
+    "reports": "Your reports",
+    "noReports": "You haven’t reported anything.",
+    "own": {
+      "account": "Your account",
+      "post": "Your post",
+      "message": "Your message",
+      "content": "Your content"
+    },
+    "reported": {
+      "account": "Reported account",
+      "post": "Reported post",
+      "message": "Reported message",
+      "content": "Reported content"
+    },
+    "pending": "Awaiting review",
+    "resolved": "Resolved",
+    "action": {
+      "contentRemoved": "Content removed",
+      "contentRestored": "Content restored",
+      "accountSuspended": "Account suspended",
+      "accountTakedown": "Account taken down",
+      "accountRestored": "Account restored",
+      "labelApplied": "Label applied",
+      "labelRemoved": "Label removed",
+      "communicationSent": "Email sent",
+      "reportingRestricted": "Reporting restricted",
+      "credentialsRevoked": "Credentials revoked",
+      "other": "Action taken"
+    },
+    "enforcement": {
+      "none": "No restrictions",
+      "labeled": "Labeled",
+      "removed": "Removed",
+      "suspended": "Suspended",
+      "takendown": "Taken down"
+    },
+    "history": "History",
+    "reversed": "Reversed",
+    "labels": "Labels",
+    "appeal": "Appeal",
+    "appealed": "Appealed",
+    "appealPlaceholder": "Why should this decision be reviewed?",
+    "appealConfirm": "Send this appeal?",
+    "appealSent": "Appeal sent",
+    "appealFailed": "Couldn’t send the appeal",
+    "appealUntil": "You can appeal until {{date}}.",
+    "appealPending": "Your appeal is waiting for review.",
+    "appealApproved": "Your appeal was approved.",
+    "appealDenied": "Your appeal was denied.",
+    "appealReviewed": "Your appeal was reviewed.",
+    "appealClosed": "The appeal window has closed.",
+    "alreadyAppealed": "This decision has already been appealed.",
+    "notAppealable": "This decision can’t be appealed."
   }
 }

@@ -112,6 +112,8 @@ type RowProps = {
   role?: 'button' | 'radio' | 'switch';
   chevron?: boolean;
   numberOfLines?: number;
+  // Text content reads from its start; handles and URLs keep both ends.
+  titleEllipsize?: 'middle' | 'tail';
   detailTone?: 'danger';
   accessibilityLabel?: string;
 };
@@ -127,6 +129,7 @@ export function Row({
   role,
   chevron,
   numberOfLines,
+  titleEllipsize = 'middle',
   detailTone,
   accessibilityLabel,
 }: RowProps) {
@@ -151,7 +154,7 @@ export function Row({
         ]}>
         {leading}
         <View style={styles.rowText}>
-          <ThemedText type="name" numberOfLines={numberOfLines} ellipsizeMode="middle">
+          <ThemedText type="name" numberOfLines={numberOfLines} ellipsizeMode={titleEllipsize}>
             {title}
           </ThemedText>
           {detail ? (

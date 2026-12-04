@@ -46,5 +46,71 @@
     "silence": "Compte limité",
     "suspend": "Compte suspendu",
     "disable": "Compte désactivé"
+  },
+  "inbox": {
+    "title": "Boîte de modération",
+    "status": "État du compte",
+    "standing": {
+      "good": "En règle",
+      "warning": "Avertissements sur votre compte",
+      "atRisk": "Risque de suspension"
+    },
+    "suspended": "Suspendu",
+    "suspendedUntil": "Suspendu jusqu’au {{date}}",
+    "actioned": "Votre compte",
+    "noActions": "Aucune mesure sur votre compte ou vos publications.",
+    "reports": "Vos signalements",
+    "noReports": "Vous n’avez rien signalé.",
+    "own": {
+      "account": "Votre compte",
+      "post": "Votre publication",
+      "message": "Votre message",
+      "content": "Votre contenu"
+    },
+    "reported": {
+      "account": "Compte signalé",
+      "post": "Publication signalée",
+      "message": "Message signalé",
+      "content": "Contenu signalé"
+    },
+    "pending": "En attente d’examen",
+    "resolved": "Traité",
+    "action": {
+      "contentRemoved": "Contenu retiré",
+      "contentRestored": "Contenu rétabli",
+      "accountSuspended": "Compte suspendu",
+      "accountTakedown": "Compte supprimé",
+      "accountRestored": "Compte rétabli",
+      "labelApplied": "Étiquette ajoutée",
+      "labelRemoved": "Étiquette retirée",
+      "communicationSent": "E-mail envoyé",
+      "reportingRestricted": "Signalements restreints",
+      "credentialsRevoked": "Identifiants révoqués",
+      "other": "Mesure prise"
+    },
+    "enforcement": {
+      "none": "Aucune restriction",
+      "labeled": "Étiqueté",
+      "removed": "Retiré",
+      "suspended": "Suspendu",
+      "takendown": "Supprimé"
+    },
+    "history": "Historique",
+    "reversed": "Annulée",
+    "labels": "Étiquettes",
+    "appeal": "Faire appel",
+    "appealed": "Appel en cours",
+    "appealPlaceholder": "Pourquoi cette décision devrait-elle être réexaminée ?",
+    "appealConfirm": "Envoyer cet appel ?",
+    "appealSent": "Appel envoyé",
+    "appealFailed": "Impossible d’envoyer l’appel",
+    "appealUntil": "Vous pouvez faire appel jusqu’au {{date}}.",
+    "appealPending": "Votre appel est en attente d’examen.",
+    "appealApproved": "Votre appel a été accepté.",
+    "appealDenied": "Votre appel a été refusé.",
+    "appealReviewed": "Votre appel a été examiné.",
+    "appealClosed": "Le délai d’appel est dépassé.",
+    "alreadyAppealed": "Cette décision a déjà fait l’objet d’un appel.",
+    "notAppealable": "Cette décision ne peut pas faire l’objet d’un appel."
   }
 }

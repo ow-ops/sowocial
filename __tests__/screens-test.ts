@@ -86,6 +86,8 @@ describe('app screens', () => {
       'settings/privacy',
       'messages/new-group',
       'messages/group/[id]',
+      'moderation-inbox/index',
+      'moderation-inbox/subject',
     ]);
   });
 });

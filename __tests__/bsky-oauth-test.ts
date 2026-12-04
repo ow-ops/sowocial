@@ -81,7 +81,7 @@ describe('scope coverage', () => {
   const matches = (pattern: RegExp) => sources.flatMap((source) => [...source.matchAll(pattern)].map((m) => m[1]));
 
   it('covers every xrpc method src/api/bsky calls', () => {
-    const called = matches(/\b((?:app\.bsky|chat\.bsky|com\.atproto)\.\w+\.\w+)\(/g).filter((nsid) => !onPds.has(nsid));
+    const called = matches(/\b((?:app\.bsky|chat\.bsky|com\.atproto|tools\.ozone)\.\w+\.\w+)\(/g).filter((nsid) => !onPds.has(nsid));
     expect(called.length).toBeGreaterThan(20);
     expect(called.filter((nsid) => !rpc.has(nsid))).toEqual([]);
   });

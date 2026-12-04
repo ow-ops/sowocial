@@ -14,7 +14,7 @@ export default function More() {
 
 function BlueskyMore() {
   const { t } = useTranslation();
-  const { trendingTopics } = useCapabilities();
+  const { trendingTopics, moderationInbox } = useCapabilities();
   const { accounts } = useHomeSources();
   return (
     <SettingsScreen title={t('common.nav.more')}>
@@ -37,6 +37,7 @@ function BlueskyMore() {
       </Section>
       <Section title={t('timeline.more.safety')}>
         <Row title={t('settings.mutedWords.title')} chevron href="/settings/muted-words" />
+        {moderationInbox && <Row title={t('moderation.inbox.title')} chevron href="/moderation-inbox" />}
       </Section>
     </SettingsScreen>
   );
