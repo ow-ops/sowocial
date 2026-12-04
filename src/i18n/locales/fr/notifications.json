@@ -48,7 +48,9 @@
     "reblog": "souhaite booster votre publication",
     "reply": "souhaite répondre à votre publication",
     "acceptLabel": "Accepter la demande de @{{acct}}",
-    "rejectLabel": "Refuser la demande de @{{acct}}"
+    "rejectLabel": "Refuser la demande de @{{acct}}",
+    "countMore_one": "{{count}}+ demandes",
+    "countMore_other": "{{count}}+ demandes"
   },
   "conversations": {
     "emptyText": "Les messages privés que vous envoyez ou recevez apparaîtront ici.",

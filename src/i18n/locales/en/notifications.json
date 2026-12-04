@@ -48,7 +48,9 @@
     "reblog": "wants to boost your post",
     "reply": "wants to reply to your post",
     "acceptLabel": "Accept request from @{{acct}}",
-    "rejectLabel": "Reject request from @{{acct}}"
+    "rejectLabel": "Reject request from @{{acct}}",
+    "countMore_one": "{{count}}+ requests",
+    "countMore_other": "{{count}}+ requests"
   },
   "conversations": {
     "emptyText": "Direct messages you send or receive will show up here.",

@@ -90,7 +90,11 @@ function FediverseMore() {
         {interactionPolicies && (
           <Row
             title={t('notifications.pending.title')}
-            detail={interactionRequests ? t('profile.followRequests.pending', { count: interactionRequests }) : undefined}
+            detail={
+              interactionRequests?.count
+                ? t(interactionRequests.more ? 'notifications.pending.countMore' : 'profile.followRequests.pending', { count: interactionRequests.count })
+                : undefined
+            }
             chevron
             href="/interaction-requests"
           />

@@ -36,9 +36,11 @@ const unanswered = (data: InfiniteData<InteractionRequest[]>) => ({ ...data, pag
 
 export const useInteractionRequests = () => useRequestList(unanswered);
 
-// GoToSocial gives no count, so there is one only once a page shorter than a full one has ended the list.
-export const pendingCount = (pages: InteractionRequest[][]) =>
-  pages.at(-1)!.length < PAGE_SIZE ? pages.flat().filter((r) => !r.outcome).length : undefined;
+// GoToSocial gives no count: until a page shorter than a full one ends the list, there may be more than those loaded.
+export const pendingCount = (pages: InteractionRequest[][]) => ({
+  count: pages.flat().filter((r) => !r.outcome).length,
+  more: pages.at(-1)!.length >= PAGE_SIZE,
+});
 
 export const useInteractionRequestCount = () => useRequestList((data) => pendingCount(data.pages)).data;
 

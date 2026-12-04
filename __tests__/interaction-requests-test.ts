@@ -65,25 +65,28 @@ describe('pendingCount', () => {
   const page = (length: number, answered = 0) =>
     Array.from({ length }, (_, i) => ({ outcome: i < answered ? 'accepted' : undefined }) as InteractionRequest);
 
-  it('counts only a list whose end has been loaded', () => {
-    expect(pendingCount([page(3)])).toBe(3);
-    expect(pendingCount([page(3), page(0)])).toBe(3);
-    expect(pendingCount([page(PAGE_SIZE), page(2)])).toBe(PAGE_SIZE + 2);
-    expect(pendingCount([page(PAGE_SIZE)])).toBeUndefined();
+  it('counts the pending requests and says when the end is loaded', () => {
+    expect(pendingCount([page(3)])).toEqual({ count: 3, more: false });
+    expect(pendingCount([page(3), page(0)])).toEqual({ count: 3, more: false });
+    expect(pendingCount([page(PAGE_SIZE), page(2)])).toEqual({ count: PAGE_SIZE + 2, more: false });
   });
 
-  it('still waits for the end after a request on a full page is answered', async () => {
+  it('says there may be more while the last loaded page is full', () => {
+    expect(pendingCount([page(PAGE_SIZE)])).toEqual({ count: PAGE_SIZE, more: true });
+  });
+
+  it('still says there may be more after a request on a full page is answered', async () => {
     const client = new QueryClient();
     const full = Array.from({ length: PAGE_SIZE }, (_, i) => ({ id: String(i) }) as InteractionRequest);
     client.setQueryData<InfiniteData<InteractionRequest[]>>(['requests'], { pages: [full], pageParams: [0] });
     await editPages(client, ['requests'], markAnswered('3', true));
     const { pages } = client.getQueryData<InfiniteData<InteractionRequest[]>>(['requests'])!;
     expect(pages[0][3].outcome).toBe('accepted');
-    expect(pendingCount(pages)).toBeUndefined();
+    expect(pendingCount(pages)).toEqual({ count: PAGE_SIZE - 1, more: true });
   });
 
-  it('leaves answered requests out without taking a full page for the end', () => {
-    expect(pendingCount([page(PAGE_SIZE, 1)])).toBeUndefined();
-    expect(pendingCount([page(3, 1)])).toBe(2);
+  it('leaves answered requests out of the count', () => {
+    expect(pendingCount([page(3, 1)])).toEqual({ count: 2, more: false });
+    expect(pendingCount([page(PAGE_SIZE, PAGE_SIZE)])).toEqual({ count: 0, more: true });
   });
 });
