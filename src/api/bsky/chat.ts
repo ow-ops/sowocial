@@ -118,20 +118,24 @@ export function useBskyChatUnread() {
   });
 }
 
-function patchConvos(queryClient: QueryClient, account: string, update: (convo: ChatConvo) => ChatConvo) {
+function patchConvos(queryClient: QueryClient, account: string, update: (items: ChatConvo[]) => ChatConvo[]) {
   queryClient.setQueriesData<InfiniteData<Page<ChatConvo>>>({ queryKey: keys.bskyConvos(account) }, (data) => {
     if (!data) return data;
-    return { ...data, pages: data.pages.map((page) => ({ ...page, items: page.items.map(update) })) };
+    return { ...data, pages: data.pages.map((page) => ({ ...page, items: update(page.items) })) };
   });
 }
+
+const replaceConvo = (convoId: string, update: (convo: ChatConvo) => ChatConvo) => (items: ChatConvo[]) =>
+  items.map((c) => (c.id === convoId ? update(c) : c));
 
 export function useSendBskyMessage(convoId: string) {
   const queryClient = useQueryClient();
   const account = useAccountScope();
   return useMutation({
     meta: handlesError,
-    mutationFn: async (text: string) => {
-      const { data } = await call(() => chatContext(account).agent.chat.bsky.convo.sendMessage({ convoId, message: { text } }));
+    mutationFn: async ({ text, replyTo }: { text: string; replyTo?: string }) => {
+      const message = { text, replyTo: replyTo ? { messageId: replyTo } : undefined };
+      const { data } = await call(() => chatContext(account).agent.chat.bsky.convo.sendMessage({ convoId, message }));
       return toMessage(data) as ChatMessage;
     },
     onError: (error) => toastFailure('chat.sendFailed', error),
@@ -141,7 +145,7 @@ export function useSendBskyMessage(convoId: string) {
         const [first = { items: [] }, ...rest] = data.pages;
         return { ...data, pages: [{ ...first, items: [message, ...first.items.filter((m) => m.id !== message.id)] }, ...rest] };
       });
-      patchConvos(queryClient, account, (c) => (c.id === convoId ? { ...c, lastMessage: message } : c));
+      patchConvos(queryClient, account, replaceConvo(convoId, (c) => ({ ...c, lastMessage: message })));
     },
   });
 }
@@ -156,7 +160,7 @@ export function useMarkBskyConvoRead(convoId: string) {
       return data.convo as ChatBskyConvoDefs.ConvoView;
     },
     onSuccess: () => {
-      patchConvos(queryClient, account, (c) => (c.id === convoId ? { ...c, unread: 0 } : c));
+      patchConvos(queryClient, account, replaceConvo(convoId, (c) => ({ ...c, unread: 0 })));
       queryClient.invalidateQueries({ queryKey: keys.bskyChatUnread(account) });
     },
     onError: (error) => console.warn('Marking the conversation read failed', error),
@@ -198,8 +202,7 @@ function useGroupUpdated(convoId: string) {
   return (view: ChatBskyConvoDefs.ConvoView) => {
     const convo = toConvo(view, chatContext(account).did);
     queryClient.setQueryData(keys.bskyConvo(account, convoId), convo);
-    patchConvos(queryClient, account, (c) => (c.id === convoId ? convo : c));
-    queryClient.invalidateQueries({ queryKey: keys.bskyConvoMembers(account, convoId) });
+    patchConvos(queryClient, account, replaceConvo(convoId, () => convo));
   };
 }
 
@@ -227,6 +230,7 @@ export function useRenameBskyGroup(convoId: string) {
 }
 
 export function useBskyGroupMembership(convoId: string) {
+  const queryClient = useQueryClient();
   const account = useAccountScope();
   const updated = useGroupUpdated(convoId);
   return useMutation({
@@ -237,7 +241,10 @@ export function useBskyGroupMembership(convoId: string) {
         member ? agent.chat.bsky.group.addMembers(input) : agent.chat.bsky.group.removeMembers(input);
       return (await call(request)).data.convo;
     },
-    onSuccess: updated,
+    onSuccess: (view) => {
+      updated(view);
+      queryClient.invalidateQueries({ queryKey: keys.bskyConvoMembers(account, convoId) });
+    },
   });
 }
 
@@ -247,10 +254,7 @@ export function useLeaveBskyConvo(convoId: string) {
   return useMutation({
     mutationFn: () => call(() => chatContext(account).agent.chat.bsky.convo.leaveConvo({ convoId })),
     onSuccess: () => {
-      queryClient.setQueriesData<InfiniteData<Page<ChatConvo>>>({ queryKey: keys.bskyConvos(account) }, (data) => {
-        if (!data) return data;
-        return { ...data, pages: data.pages.map((page) => ({ ...page, items: page.items.filter((c) => c.id !== convoId) })) };
-      });
+      patchConvos(queryClient, account, (items) => items.filter((c) => c.id !== convoId));
       queryClient.removeQueries({ queryKey: keys.bskyConvo(account, convoId) });
     },
   });

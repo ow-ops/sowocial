@@ -14,12 +14,19 @@ export type ChatMember = {
   owner: boolean;
 };
 
+// The message a reply points to. `unavailable` covers one sent before you joined the group.
+export type ChatReply =
+  | { kind: 'message'; id: string; senderDid: string; text: string }
+  | { kind: 'deleted'; id: string }
+  | { kind: 'unavailable' };
+
 export type ChatMessage = {
   id: string;
   sentAt: string;
   senderDid: string;
   text: string;
   deleted: boolean;
+  replyTo?: ChatReply;
 };
 
 export type ChatConvo = {

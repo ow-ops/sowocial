@@ -117,7 +117,7 @@ export function useStatusAccessibilityActions(status: Post, actions: StatusActio
 
 type StatusActions = ReturnType<typeof useStatusActions>;
 
-const ActionIcon = { regular: 22, large: 24 } as const;
+export const ActionIcon = { regular: 22, large: 24 } as const;
 
 type ActionBarProps = {
   status: Post;
@@ -277,7 +277,7 @@ function Column({ count, children }: { count: number | null; children: ReactNode
   );
 }
 
-function ActionButton(props: {
+export function ActionButton(props: {
   active?: boolean;
   icon: SymbolViewProps['name'];
   weight?: SymbolViewProps['weight'];

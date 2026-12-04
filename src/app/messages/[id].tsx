@@ -1,22 +1,28 @@
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, useRecyclingState, type FlashListRef } from '@shopify/flash-list';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useBskyConvo, useBskyMessages, useMarkBskyConvoRead, useSendBskyMessage } from '@/api/bsky/chat';
 import { useAuthedSession } from '@/auth/session';
 import { Button } from '@/components/button';
+import { HoverToolbar } from '@/components/hover-toolbar';
 import { QueryState } from '@/components/query-state';
+import { ActionButton, ActionIcon } from '@/components/status-actions';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Hairline, Radius, Spacing } from '@/constants/theme';
+import { Hairline, Press, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useColumn } from '@/hooks/use-column';
 import { useTheme } from '@/hooks/use-theme';
-import type { ChatMessage } from '@/model/chat';
+import type { ChatMessage, ChatReply } from '@/model/chat';
+import { useOverlay } from '@/overlay/store';
+import { tapHaptic } from '@/utils/haptics';
+import { copyText } from '@/utils/share';
 import { shortRelativeTime } from '@/utils/relative-time';
 
 const MAX_LENGTH = 1000;
@@ -26,7 +32,7 @@ export default function ConversationScreen() {
   const theme = useTheme();
   const column = useColumn();
   const insets = useSafeAreaInsets();
-  const { accountId } = useAuthedSession();
+  const { accountId, acct } = useAuthedSession();
   const router = useRouter();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const { data: convo } = useBskyConvo(id);
@@ -34,7 +40,9 @@ export default function ConversationScreen() {
   const send = useSendBskyMessage(id);
   const { mutate: markRead } = useMarkBskyConvoRead(id);
   const [draft, setDraft] = useState('');
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const marked = useRef<string | null>(null);
+  const listRef = useRef<FlashListRef<ChatMessage>>(null);
 
   const messages = query.data?.pages.flat() ?? [];
   const newest = messages[0];
@@ -48,8 +56,29 @@ export default function ConversationScreen() {
   const submit = () => {
     const text = draft.trim();
     if (!text || send.isPending) return;
-    send.mutate(text, { onSuccess: () => setDraft('') });
+    send.mutate(
+      { text, replyTo: replyTo?.id },
+      {
+        onSuccess: () => {
+          setDraft('');
+          setReplyTo(null);
+        },
+      },
+    );
   };
+
+  const scrollTo = (messageId: string) => {
+    const index = messages.findIndex((m) => m.id === messageId);
+    if (index >= 0) void listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
+  };
+  const loaded = (messageId: string) => messages.some((m) => m.id === messageId);
+  const hoverActions = column.wide && Platform.OS === 'web';
+  const handleOf = (did: string) => (did === accountId ? acct : convo?.members.find((m) => m.id === did)?.handle);
+  const replyHandle = replyTo ? handleOf(replyTo.senderDid) : undefined;
+  const replyText = replyTo ? withFallback(replyTo.text, t) : '';
+  const replyLine = replyHandle
+    ? t('status.card.replyingToPost', { acct: replyHandle, text: replyText })
+    : t('chat.replyingTo', { text: replyText });
 
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.screen, column.listStyle]}>
@@ -69,10 +98,23 @@ export default function ConversationScreen() {
         }}
       />
       <FlashList
+        ref={listRef}
         inverted
         data={messages}
         keyExtractor={(m) => m.id}
-        renderItem={({ item }) => <Bubble message={item} mine={item.senderDid === accountId} />}
+        renderItem={({ item }) => {
+          const target = item.replyTo && 'id' in item.replyTo ? item.replyTo.id : undefined;
+          return (
+            <Bubble
+              message={item}
+              mine={item.senderDid === accountId}
+              replyHandle={item.replyTo?.kind === 'message' ? handleOf(item.replyTo.senderDid) : undefined}
+              hoverActions={hoverActions}
+              onReply={() => setReplyTo(item)}
+              onOpenReply={target && loaded(target) ? () => scrollTo(target) : undefined}
+            />
+          );
+        }}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={[column.contentStyle, styles.list]}
@@ -98,6 +140,25 @@ export default function ConversationScreen() {
           column.contentStyle,
           { backgroundColor: theme.page, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, Spacing.two) },
         ]}>
+        {replyTo && (
+          <View style={styles.replying}>
+            <SymbolView
+              name={{ ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' }}
+              size={14}
+              tintColor={theme.muted}
+            />
+            <ThemedText type="meta" numberOfLines={1} style={styles.replyText}>
+              {replyLine}
+            </ThemedText>
+            <Pressable
+              onPress={() => setReplyTo(null)}
+              style={styles.dismiss}
+              accessibilityRole="button"
+              accessibilityLabel={t('chat.cancelReply')}>
+              <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={14} tintColor={theme.muted} />
+            </Pressable>
+          </View>
+        )}
         <View style={styles.inputRow}>
           <TextField
             value={draft}
@@ -121,25 +182,111 @@ export default function ConversationScreen() {
   );
 }
 
-function Bubble({ message, mine }: { message: ChatMessage; mine: boolean }) {
+// A message can be only an embed, with no text.
+const withFallback = (text: string, t: TFunction) => text || t('chat.attachment');
+
+function replyExcerpt(reply: ChatReply, t: TFunction, acct?: string) {
+  if (reply.kind !== 'message') return t(reply.kind === 'deleted' ? 'chat.deleted' : 'chat.replyUnavailable');
+  const text = withFallback(reply.text, t);
+  return acct ? t('chat.replyExcerpt', { acct, text }) : text;
+}
+
+function Bubble({
+  message,
+  mine,
+  replyHandle,
+  hoverActions,
+  onReply,
+  onOpenReply,
+}: {
+  message: ChatMessage;
+  mine: boolean;
+  replyHandle?: string;
+  hoverActions: boolean;
+  onReply: () => void;
+  onOpenReply?: () => void;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const time = shortRelativeTime(message.sentAt);
   const text = message.deleted ? t('chat.deleted') : message.text;
+  const reply = message.replyTo;
+  const excerpt = reply && replyExcerpt(reply, t, replyHandle);
+  const openActions = () => {
+    if (message.deleted) return;
+    tapHaptic();
+    useOverlay.getState().open({ kind: 'message', text: message.text, onReply });
+  };
+  const label = t(mine ? 'chat.sentByYou' : 'chat.sentByThem', { text, time });
+  const [hovered, setHovered] = useRecyclingState(false, [message.id]);
+  const toolbar = hoverActions && hovered && !message.deleted;
 
   return (
-    <View
-      style={[styles.item, mine ? styles.mine : styles.theirs]}
-      accessible
-      accessibilityLabel={t(mine ? 'chat.sentByYou' : 'chat.sentByThem', { text, time })}>
-      <View style={[styles.bubble, { backgroundColor: mine ? theme.primary : theme.surface }]}>
+    <View style={[styles.item, mine ? styles.mine : styles.theirs, toolbar && styles.raised]}>
+      {reply && (
+        <Pressable
+          disabled={!onOpenReply}
+          onPress={onOpenReply}
+          accessibilityRole={onOpenReply ? 'button' : undefined}
+          accessibilityLabel={t('chat.inReplyTo', { text: excerpt })}
+          style={styles.replyTo}>
+          <SymbolView
+            name={{ ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' }}
+            size={12}
+            tintColor={theme.muted}
+          />
+          <ThemedText type="meta" numberOfLines={1} style={styles.replyText}>
+            {excerpt}
+          </ThemedText>
+        </Pressable>
+      )}
+      <Pressable
+        onLongPress={openActions}
+        disabled={message.deleted}
+        accessibilityLabel={label}
+        accessibilityActions={message.deleted ? undefined : [{ name: 'reply', label: t('chat.reply') }]}
+        onAccessibilityAction={onReply}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        style={({ pressed }) => [
+          styles.bubble,
+          { backgroundColor: mine ? theme.primary : theme.surface },
+          pressed && { opacity: Press.opacity },
+        ]}>
         <ThemedText
-          selectable
+          // Native long press opens the message actions, which include copying.
+          selectable={Platform.OS === 'web'}
           style={[{ color: mine ? theme.onPrimary : theme.text }, message.deleted && styles.deleted]}>
           {text}
         </ThemedText>
-      </View>
-      <ThemedText type="meta">{time}</ThemedText>
+        {toolbar && (
+          <HoverToolbar style={mine ? styles.toolbarMine : styles.toolbarTheirs}>
+            <View style={styles.toolbarRow}>
+              <ActionButton
+                icon={{ ios: 'arrowshape.turn.up.left', android: 'reply', web: 'reply' }}
+                label={t('chat.reply')}
+                count={null}
+                color={theme.muted}
+                iconSize={ActionIcon.regular}
+                onPress={onReply}
+              />
+              {!!message.text && (
+                <ActionButton
+                  icon={{ ios: 'doc.on.doc', android: 'content_copy', web: 'content_copy' }}
+                  label={t('status.menu.copyText')}
+                  count={null}
+                  color={theme.muted}
+                  iconSize={ActionIcon.regular}
+                  onPress={() => void copyText(message.text)}
+                />
+              )}
+            </View>
+          </HoverToolbar>
+        )}
+      </Pressable>
+      <ThemedText type="meta" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {time}
+      </ThemedText>
     </View>
   );
 }
@@ -176,6 +323,40 @@ const styles = StyleSheet.create({
   },
   deleted: {
     fontStyle: 'italic',
+  },
+  raised: {
+    zIndex: 1,
+  },
+  toolbarMine: {
+    right: Spacing.two,
+  },
+  toolbarTheirs: {
+    left: Spacing.two,
+  },
+  toolbarRow: {
+    flexDirection: 'row',
+  },
+  replyTo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    maxWidth: '100%',
+    minHeight: TouchTarget,
+  },
+  replyText: {
+    flexShrink: 1,
+  },
+  replying: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  dismiss: {
+    width: TouchTarget,
+    height: TouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: -Spacing.two,
   },
   composer: {
     gap: Spacing.two,

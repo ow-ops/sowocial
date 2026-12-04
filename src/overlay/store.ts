@@ -6,7 +6,8 @@ export type OverlayRequest =
   | { kind: 'qr'; accountId: string; handle: string; acting?: string }
   | { kind: 'mute'; accountId: string; acting?: string }
   | { kind: 'react'; status: Post; acting?: string }
-  | { kind: 'reactors'; status: Post; acting?: string };
+  | { kind: 'reactors'; status: Post; acting?: string }
+  | { kind: 'message'; text: string; onReply: () => void; acting?: string };
 
 type OverlayState = {
   seq: number;

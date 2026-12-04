@@ -1,6 +1,6 @@
 import type { ChatBskyActorDefs, ChatBskyConvoDefs } from '@atproto/api';
 
-import type { ChatConvo, ChatMember, ChatMessage } from '../chat';
+import type { ChatConvo, ChatMember, ChatMessage, ChatReply } from '../chat';
 
 const GROUP = 'chat.bsky.convo.defs#groupConvo';
 const GROUP_MEMBER = 'chat.bsky.actor.defs#groupConvoMember';
@@ -23,11 +23,23 @@ export const toMember = (profile: ChatBskyActorDefs.ProfileViewBasic): ChatMembe
   owner: isOwner(profile),
 });
 
+function toReply(view: { $type?: string } | undefined): ChatReply | undefined {
+  if (view?.$type === 'chat.bsky.convo.defs#messageView') {
+    const m = view as ChatBskyConvoDefs.MessageView;
+    return { kind: 'message', id: m.id, senderDid: m.sender.did, text: m.text };
+  }
+  if (view?.$type === 'chat.bsky.convo.defs#deletedMessageView') {
+    return { kind: 'deleted', id: (view as ChatBskyConvoDefs.DeletedMessageView).id };
+  }
+  if (view?.$type === 'chat.bsky.convo.defs#messageBeforeUserJoinedGroupView') return { kind: 'unavailable' };
+  return undefined;
+}
+
 export function toMessage(view: { $type?: string } | undefined): ChatMessage | undefined {
   if (!view) return undefined;
   if (view.$type === 'chat.bsky.convo.defs#messageView') {
     const m = view as ChatBskyConvoDefs.MessageView;
-    return { id: m.id, sentAt: m.sentAt, senderDid: m.sender.did, text: m.text, deleted: false };
+    return { id: m.id, sentAt: m.sentAt, senderDid: m.sender.did, text: m.text, deleted: false, replyTo: toReply(m.replyTo) };
   }
   if (view.$type === 'chat.bsky.convo.defs#deletedMessageView') {
     const m = view as ChatBskyConvoDefs.DeletedMessageView;

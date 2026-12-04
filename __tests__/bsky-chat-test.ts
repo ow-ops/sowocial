@@ -46,6 +46,19 @@ describe('toMessage', () => {
     expect(toMessage(deleted)).toEqual({ id: 'm2', sentAt: 'x', senderDid: me.did, text: '', deleted: true });
   });
 
+  it('maps what a reply points to', () => {
+    const replyTo = (view: unknown) =>
+      toMessage(message({ replyTo: view as ChatBskyConvoDefs.MessageView['replyTo'] }))?.replyTo;
+    expect(replyTo(message({ id: 'p1', text: 'parent' }))).toEqual({ kind: 'message', id: 'p1', senderDid: them.did, text: 'parent' });
+    expect(replyTo({ $type: 'chat.bsky.convo.defs#deletedMessageView', id: 'p2', rev: '1', sender: { did: me.did }, sentAt: 'x' })).toEqual({
+      kind: 'deleted',
+      id: 'p2',
+    });
+    expect(replyTo({ $type: 'chat.bsky.convo.defs#messageBeforeUserJoinedGroupView' })).toEqual({ kind: 'unavailable' });
+    expect(replyTo({ $type: 'chat.bsky.convo.defs#somethingNew' })).toBeUndefined();
+    expect(replyTo(undefined)).toBeUndefined();
+  });
+
   it('skips system and unknown messages', () => {
     expect(toMessage({ $type: 'chat.bsky.convo.defs#systemMessageView' })).toBeUndefined();
     expect(toMessage(undefined)).toBeUndefined();

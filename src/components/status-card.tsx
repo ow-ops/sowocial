@@ -12,6 +12,7 @@ import { useOpenUrl } from '@/hooks/use-open-url';
 import { Avatar } from '@/components/avatar';
 import { FilteredStatus } from '@/components/filtered-status';
 import { HoverLink } from '@/components/hover-link';
+import { HoverToolbar } from '@/components/hover-toolbar';
 import { EditedMarker } from '@/components/edited-marker';
 import { LikeBurst, type BurstPoint } from '@/components/like-burst';
 import { MenuOpenContext } from '@/components/menu-open';
@@ -22,7 +23,7 @@ import { EmojiText } from '@/components/status-content';
 import { ThemedText } from '@/components/themed-text';
 import { StatusRows, useInStatusRows, useStatusRow } from '@/components/status-rows';
 import { levelColor, replyAvatar, replyInset, ThreadLine, ThreadRails, underPostPadding } from '@/components/thread-line';
-import { DirectTint, Hairline, Radius, Shadow, Spacing } from '@/constants/theme';
+import { DirectTint, Hairline, Radius, Spacing } from '@/constants/theme';
 import { useDoubleTapLike } from '@/hooks/use-double-tap-like';
 import { useOpenStatus, useStatusHref } from '@/hooks/use-open-status';
 import { usePostView } from '@/hooks/use-post-view';
@@ -326,11 +327,11 @@ function StatusCardView({
       {burst && <LikeBurst key={burst.id} {...burst} />}
 
       {toolbar && (
-        <View style={[styles.toolbar, { backgroundColor: theme.page, borderColor: theme.border }]}>
+        <HoverToolbar style={styles.toolbar}>
           <MenuOpenContext value={setMenuOpen}>
             <SharedActionBar status={status} actions={actions} compact />
           </MenuOpenContext>
-        </View>
+        </HoverToolbar>
       )}
     </Pressable>
   );
@@ -406,13 +407,6 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   toolbar: {
-    position: 'absolute',
-    top: -Spacing.three,
     right: Spacing.two,
-    borderWidth: Hairline,
-    borderRadius: Radius.sm,
-    borderCurve: 'continuous',
-    paddingHorizontal: Spacing.one,
-    boxShadow: Shadow.raised,
   },
 });
