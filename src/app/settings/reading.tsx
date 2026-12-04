@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Platform, Switch, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
-import { Row, Section, SettingsScreen } from '@/components/settings';
+import { Section, SettingsScreen, ToggleRow } from '@/components/settings';
 import { useBothNetworks } from '@/components/source-badge';
 import { SegmentedControl } from '@/components/segmented-control';
 import { ThemedText } from '@/components/themed-text';
@@ -11,26 +11,9 @@ import { PREF_OPTIONS, setPref, usePref } from '@/prefs/store';
 
 type Toggle = 'alwaysShowSensitive' | 'alwaysExpandWarnings' | 'haptics' | 'altReminder' | 'columns' | 'mixedTimeline' | 'highlightDirect' | 'compactLinkPreviews';
 
-function ToggleRow({ pref, title, detail }: { pref: Toggle; title: string; detail?: string }) {
-  const theme = useTheme();
+function PrefToggleRow({ pref, title, detail }: { pref: Toggle; title: string; detail?: string }) {
   const value = usePref(pref);
-  return (
-    <Row
-      title={title}
-      detail={detail}
-      role="switch"
-      selected={value}
-      onPress={() => setPref(pref, !value)}
-      trailing={
-        <Switch
-          value={value}
-          onValueChange={(next) => setPref(pref, next)}
-          trackColor={{ true: theme.primary }}
-          accessibilityLabel={title}
-        />
-      }
-    />
-  );
+  return <ToggleRow title={title} detail={detail} value={value} onChange={(next) => setPref(pref, next)} />;
 }
 
 export default function ReadingScreen() {
@@ -64,8 +47,8 @@ export default function ReadingScreen() {
           value={density}
           onChange={(value) => setPref('density', value)}
         />
-        {Platform.OS === 'web' && <ToggleRow pref="columns" title={t('settings.reading.columns')} />}
-        <ToggleRow
+        {Platform.OS === 'web' && <PrefToggleRow pref="columns" title={t('settings.reading.columns')} />}
+        <PrefToggleRow
           pref="highlightDirect"
           title={t('settings.reading.highlightDirect')}
           detail={t('settings.reading.highlightDirectDetail')}
@@ -74,7 +57,7 @@ export default function ReadingScreen() {
 
       {bothNetworks && (
         <Section title={t('settings.reading.home')}>
-          <ToggleRow
+          <PrefToggleRow
             pref="mixedTimeline"
             title={t('settings.reading.mixedTimeline')}
             detail={t('settings.reading.mixedTimelineDetail')}
@@ -91,10 +74,10 @@ export default function ReadingScreen() {
           onChange={(value) => setPref('mediaAutoplay', value)}
         />
         {Platform.OS !== 'ios' && (
-          <ToggleRow pref="alwaysShowSensitive" title={t('settings.reading.alwaysShowSensitive')} />
+          <PrefToggleRow pref="alwaysShowSensitive" title={t('settings.reading.alwaysShowSensitive')} />
         )}
-        <ToggleRow pref="alwaysExpandWarnings" title={t('settings.reading.alwaysExpandWarnings')} />
-        <ToggleRow
+        <PrefToggleRow pref="alwaysExpandWarnings" title={t('settings.reading.alwaysExpandWarnings')} />
+        <PrefToggleRow
           pref="compactLinkPreviews"
           title={t('settings.reading.compactLinkPreviews')}
           detail={t('settings.reading.compactLinkPreviewsDetail')}
@@ -113,8 +96,8 @@ export default function ReadingScreen() {
       )}
 
       <Section title={t('settings.reading.feedback')}>
-        {Platform.OS === 'ios' && <ToggleRow pref="haptics" title={t('settings.reading.haptics')} />}
-        <ToggleRow pref="altReminder" title={t('settings.reading.altReminder')} />
+        {Platform.OS === 'ios' && <PrefToggleRow pref="haptics" title={t('settings.reading.haptics')} />}
+        <PrefToggleRow pref="altReminder" title={t('settings.reading.altReminder')} />
       </Section>
     </SettingsScreen>
   );

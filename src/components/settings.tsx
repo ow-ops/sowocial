@@ -1,7 +1,7 @@
 import { router, Stack, type Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Children, createContext, Fragment, isValidElement, use, useState, type ReactElement, type ReactNode } from 'react';
-import { Platform, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, RefreshControl, StyleSheet, Switch, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { useRefreshColors } from '@/components/infinite-list';
@@ -72,7 +72,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
   const blocks: ReactNode[][] = [];
   let previousWasRow = false;
   for (const child of flatten(children)) {
-    const isRow = isValidElement(child) && child.type === Row;
+    const isRow = isValidElement(child) && (child.type === Row || child.type === ToggleRow);
     if (isRow && previousWasRow) blocks[blocks.length - 1].push(child);
     else blocks.push([child]);
     previousWasRow = isRow;
@@ -82,7 +82,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
     <View style={styles.section} accessibilityRole="none">
       <SectionTitle title={title} />
       {blocks.map((block, index) =>
-        isValidElement(block[0]) && block[0].type === Row ? (
+        isValidElement(block[0]) && (block[0].type === Row || block[0].type === ToggleRow) ? (
           <View key={index} style={[styles.group, { backgroundColor: theme.surface }]}>
             <GroupContext value>
               {block.map((row, i) => (
@@ -187,6 +187,20 @@ export function Row({
         </View>
       ) : null}
     </View>
+  );
+}
+
+export function ToggleRow({ title, detail, value, onChange }: { title: string; detail?: string; value: boolean; onChange: (value: boolean) => void }) {
+  const theme = useTheme();
+  return (
+    <Row
+      title={title}
+      detail={detail}
+      role="switch"
+      selected={value}
+      onPress={() => onChange(!value)}
+      trailing={<Switch value={value} onValueChange={onChange} trackColor={{ true: theme.primary }} accessibilityLabel={title} />}
+    />
   );
 }
 

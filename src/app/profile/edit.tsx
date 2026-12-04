@@ -3,7 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useCredentialAccount, useUpdateProfile } from '@/api/accounts';
 import { useInstance } from '@/api/ap/instance';
@@ -13,7 +13,7 @@ import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ErrorView } from '@/components/error-view';
 import { ProfileFieldsEditor } from '@/components/profile-fields-editor';
-import { Row, Section, SettingsScreen } from '@/components/settings';
+import { Section, SettingsScreen, ToggleRow } from '@/components/settings';
 import { TextField } from '@/components/text-field';
 import { Radius, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
@@ -154,36 +154,8 @@ function EditForm({ account }: { account: EditableProfile }) {
 
       {profileFields && (
         <Section title={t('profile.editProfile.account')}>
-          <Row
-            title={t('profile.editProfile.lock')}
-            role="switch"
-            selected={locked}
-            detail={t('profile.editProfile.lockDetail')}
-            onPress={() => setLocked(!locked)}
-            trailing={
-              <Switch
-                value={locked}
-                onValueChange={setLocked}
-                trackColor={{ true: theme.primary }}
-                accessibilityLabel={t('profile.editProfile.lock')}
-              />
-            }
-          />
-          <Row
-            title={t('profile.editProfile.bot')}
-            role="switch"
-            selected={bot}
-            detail={t('profile.editProfile.botDetail')}
-            onPress={() => setBot(!bot)}
-            trailing={
-              <Switch
-                value={bot}
-                onValueChange={setBot}
-                trackColor={{ true: theme.primary }}
-                accessibilityLabel={t('profile.editProfile.bot')}
-              />
-            }
-          />
+          <ToggleRow title={t('profile.editProfile.lock')} detail={t('profile.editProfile.lockDetail')} value={locked} onChange={setLocked} />
+          <ToggleRow title={t('profile.editProfile.bot')} detail={t('profile.editProfile.botDetail')} value={bot} onChange={setBot} />
         </Section>
       )}
 
@@ -209,20 +181,6 @@ function EditForm({ account }: { account: EditableProfile }) {
 
       <Button label={t('common.save')} loading={save.isPending} onPress={submit} />
     </SettingsScreen>
-  );
-}
-
-function ToggleRow({ title, detail, value, onChange }: { title: string; detail: string; value: boolean; onChange: (value: boolean) => void }) {
-  const theme = useTheme();
-  return (
-    <Row
-      title={title}
-      detail={detail}
-      role="switch"
-      selected={value}
-      onPress={() => onChange(!value)}
-      trailing={<Switch value={value} onValueChange={onChange} trackColor={{ true: theme.primary }} accessibilityLabel={title} />}
-    />
   );
 }
 
