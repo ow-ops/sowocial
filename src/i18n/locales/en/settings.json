@@ -304,6 +304,8 @@
     "preview": "This is how posts will read in your timeline.",
     "columns": "Columns on wide screens",
     "home": "Home",
+    "resumeHome": "Pick up where you left off",
+    "resumeHomeDetail": "Opens Home on the last post you read instead of the newest.",
     "homeBoosts": "Show boosts",
     "homeReplies": "Show replies",
     "homeQuotes": "Show quotes",

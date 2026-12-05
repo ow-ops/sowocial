@@ -19,6 +19,7 @@ import { useListHeaderHeight, usePillPosition } from '@/hooks/use-pill-position'
 import { useScrollToNew } from '@/hooks/use-scroll-to-new';
 import { useScrolling } from '@/hooks/use-scrolling';
 import type { Post } from '@/model/post';
+import { usePref } from '@/prefs/store';
 import { useStatusListShortcuts } from '@/shortcuts/use-status-list-shortcuts';
 import { joinedLines } from '@/utils/timeline';
 
@@ -90,7 +91,8 @@ function AccountHomeList(props: LiveProps) {
 
 export function HomeList({ position, ...props }: LiveProps & { position: HomePosition }) {
   const resume = useHomeResume(props.query, props.listRef, position);
-  return <LiveList {...props} onVisibleChange={resume.onVisible} unread={resume.unread} />;
+  const followTop = !usePref('resumeHome');
+  return <LiveList {...props} onVisibleChange={resume.onVisible} unread={resume.unread} followTop={followTop} />;
 }
 
 function LiveList({
@@ -99,8 +101,9 @@ function LiveList({
   listRef,
   scroll,
   unread = 0,
+  followTop = false,
   ...props
-}: LiveProps & { unread?: number }) {
+}: LiveProps & { unread?: number; followTop?: boolean }) {
   const queryClient = useQueryClient();
   // Keeps the pills below the list header (the source switch on Home).
   const headerSize = useListHeaderHeight();
@@ -136,7 +139,8 @@ function LiveList({
             scroll.onScroll(e);
             onJumpScroll(e);
           }}
-          keepPosition={keepPosition}
+          // Posts caught up on launch would otherwise go above the screen instead of on top.
+          keepPosition={keepPosition && !(followTop && scroll.offset === 0)}
           toTop={toTop}
         />
       </StatusRows>

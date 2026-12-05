@@ -1,0 +1,24 @@
+appId: eu.owops.sowocial
+name: With picking up turned off, Home opens on the newest posts
+env:
+  BOB_TOKEN: ${BOB_TOKEN}
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      READ: oldest
+- extendedWaitUntil:
+    visible: ".*[0-9]+\\+? new posts?"
+    timeout: 15000
+- openLink: sowocial://settings/reading
+- tapOn: "Pick up where you left off.*"
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 15000
+# Home shows the cached posts first and only moves once the saved position loads.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript: scripts/newest-home-post.js
+- assertVisible: ".*${output.newest}.*"
+- assertNotVisible: ".*[0-9]+\\+? new posts?"

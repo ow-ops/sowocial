@@ -9,6 +9,7 @@ import { MAX_PAGES } from '@/api/pagination';
 import { isNewer } from '@/api/snowflake';
 import { useColumn } from '@/hooks/use-column';
 import type { Post } from '@/model/post';
+import { usePref } from '@/prefs/store';
 import { scrollListTo } from '@/utils/list-scroll';
 
 type Query = UseInfiniteQueryResult<InfiniteData<Post[]>>;
@@ -24,6 +25,7 @@ export function unreadAbove(items: Post[] | undefined, reachedKey: string | null
 export function useHomeResume(query: Query, listRef: RefObject<FlashListRef<Post> | null>, position: HomePosition) {
   const { of: positionOf, marker: saved, save } = position;
   const { tabBarInset } = useColumn();
+  const pickUp = usePref('resumeHome');
   const { data: marker, isFetchedAfterMount } = saved;
   const [start, setStart] = useState<string | null>();
   const [resuming, setResuming] = useState(false);
@@ -31,7 +33,7 @@ export function useHomeResume(query: Query, listRef: RefObject<FlashListRef<Post
   // The highest post reached since resuming; scrolling back down does not make posts unread again.
   const [reachedKey, setReachedKey] = useState<string | null>(null);
 
-  if (isFetchedAfterMount && start === undefined) setStart(marker ?? null);
+  if (isFetchedAfterMount && start === undefined) setStart(pickUp ? (marker ?? null) : null);
 
   const items = query.data?.pages.flat();
   const newest = items?.[0] && positionOf(items[0]);

@@ -15,7 +15,7 @@ import { Outlined, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { PREF_OPTIONS, setPref, usePref } from '@/prefs/store';
 
-type Toggle = 'alwaysShowSensitive' | 'alwaysExpandWarnings' | 'haptics' | 'altReminder' | 'compressImages' | 'columns' | 'mixedTimeline' | 'highlightDirect' | 'compactLinkPreviews';
+type Toggle = 'alwaysShowSensitive' | 'alwaysExpandWarnings' | 'haptics' | 'altReminder' | 'compressImages' | 'columns' | 'mixedTimeline' | 'highlightDirect' | 'compactLinkPreviews' | 'resumeHome';
 
 function PrefToggleRow({ pref, title, detail }: { pref: Toggle; title: string; detail?: string }) {
   const value = usePref(pref);
@@ -71,25 +71,24 @@ export default function ReadingScreen() {
         />
       </Section>
 
-      {(bothNetworks || homeFilters) && (
-        <Section title={t('settings.reading.home')}>
-          {homeFilters && (
-            <>
-              <HomeFilterRow pref="homeBoosts" title={t('settings.reading.homeBoosts')} />
-              <HomeFilterRow pref="homeReplies" title={t('settings.reading.homeReplies')} />
-              <HomeFilterRow pref="homeQuotes" title={t('settings.reading.homeQuotes')} />
-              <HomeFilterRow pref="homeDirect" title={t('settings.reading.homeDirect')} />
-            </>
-          )}
-          {bothNetworks && (
-            <PrefToggleRow
-              pref="mixedTimeline"
-              title={t('settings.reading.mixedTimeline')}
-              detail={t('settings.reading.mixedTimelineDetail')}
-            />
-          )}
-        </Section>
-      )}
+      <Section title={t('settings.reading.home')}>
+        <PrefToggleRow pref="resumeHome" title={t('settings.reading.resumeHome')} detail={t('settings.reading.resumeHomeDetail')} />
+        {homeFilters && (
+          <>
+            <HomeFilterRow pref="homeBoosts" title={t('settings.reading.homeBoosts')} />
+            <HomeFilterRow pref="homeReplies" title={t('settings.reading.homeReplies')} />
+            <HomeFilterRow pref="homeQuotes" title={t('settings.reading.homeQuotes')} />
+            <HomeFilterRow pref="homeDirect" title={t('settings.reading.homeDirect')} />
+          </>
+        )}
+        {bothNetworks && (
+          <PrefToggleRow
+            pref="mixedTimeline"
+            title={t('settings.reading.mixedTimeline')}
+            detail={t('settings.reading.mixedTimelineDetail')}
+          />
+        )}
+      </Section>
 
       <Section title={t('settings.reading.media')}>
         <ThemedText type="meta">{t('settings.reading.autoplay')}</ThemedText>

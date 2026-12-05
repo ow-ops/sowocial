@@ -29,6 +29,7 @@ export type Prefs = {
   homeReplies: boolean;
   homeQuotes: boolean;
   homeDirect: boolean;
+  resumeHome: boolean;
 };
 
 export const PREF_DEFAULTS: Prefs = {
@@ -49,6 +50,7 @@ export const PREF_DEFAULTS: Prefs = {
   homeReplies: true,
   homeQuotes: true,
   homeDirect: true,
+  resumeHome: true,
 };
 
 export const TEXT_SCALE: Record<Prefs['textSize'], number> = { small: 0.9, default: 1, large: 1.15, xlarge: 1.3 };
