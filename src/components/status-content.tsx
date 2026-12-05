@@ -84,9 +84,12 @@ const Anchor: CustomMixedRenderer = function Anchor({ TDefaultRenderer, ...props
 const renderers = { img: EmojiImage, a: Anchor };
 
 // Android sits an inline image on the text baseline, so it rides above the capitals; this centres it on them.
+// expo-image's empty wrapper div makes web hang the emoji below the line.
 const inlineEmoji = (size: number, ratio: number) => {
   const box = { width: size * ratio, height: size };
-  return Platform.OS === 'android' ? { ...box, transform: [{ translateY: Math.round(size * 0.2) }] } : box;
+  if (Platform.OS === 'android') return { ...box, transform: [{ translateY: Math.round(size * 0.2) }] };
+  if (Platform.OS === 'web') return { ...box, verticalAlign: 'middle' as const };
+  return box;
 };
 
 const NO_EMOJIS: Emoji[] = [];
