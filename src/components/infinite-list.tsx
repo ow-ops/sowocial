@@ -11,6 +11,7 @@ import { useColumn } from '@/hooks/use-column';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { tapHaptic } from '@/utils/haptics';
+import { rememberListTop, scrollListToTop } from '@/utils/list-top';
 import { onTabReselect } from '@/utils/tab-reselect';
 import { showError, showToast } from '@/utils/toast';
 
@@ -66,7 +67,7 @@ export function InfiniteList<T>({
   const [refreshing, setRefreshing] = useState(false);
   const ownRef = useRef<FlashListRef<T>>(null);
   const ref = listRef ?? ownRef;
-  const scrollToTop = toTop ?? (() => ref.current?.scrollToOffset({ offset: 0, animated: true }));
+  const scrollToTop = toTop ?? (() => scrollListToTop(ref, true));
   const tab = useRef({ scrollToTop });
   useEffect(() => {
     tab.current.scrollToTop = scrollToTop;
@@ -82,10 +83,16 @@ export function InfiniteList<T>({
 
   useEffect(() => () => clearTimeout(settle.current), []);
 
+  // FlashList only reports visible rows when their indices change, which posts added above the top don't do.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => ref.current?.recomputeViewableItems());
+    return () => cancelAnimationFrame(frame);
+  }, [firstKey, ref]);
+
   useEffect(() => {
     if (!refreshedFrom.current || refreshedFrom.current.key === firstKey) return;
     refreshedFrom.current = null;
-    const frame = requestAnimationFrame(() => ref.current?.scrollToOffset({ offset: 0, animated: true }));
+    const frame = requestAnimationFrame(() => scrollListToTop(ref, true));
     return () => cancelAnimationFrame(frame);
   }, [firstKey, ref]);
 
@@ -122,7 +129,11 @@ export function InfiniteList<T>({
         onViewableItemsChanged={
           onVisibleChange && (({ viewableItems }) => onVisibleChange(viewableItems.map((v) => v.item)))
         }
-        onScroll={onScroll}
+        onScroll={(event) => {
+          rememberListTop(ref, event.nativeEvent.contentOffset.y);
+          onScroll?.(event);
+        }}
+        scrollToOverflowEnabled
         maintainVisibleContentPosition={keepPosition ? undefined : POSITION_OFF}
         contentInsetAdjustmentBehavior="automatic"
         style={column.listStyle}

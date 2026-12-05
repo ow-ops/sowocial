@@ -5,9 +5,9 @@ import { View } from 'react-native';
 
 import { useAccountHomePosition, type HomePosition } from '@/api/home-position';
 import type { Timeline } from '@/api/keys';
-import { showPending, usePending, usePendingOverflow } from '@/api/pending';
+import { dropPending, showPending, usePending, usePendingOverflow } from '@/api/pending';
 import { useLiveTimeline } from '@/api/timelines';
-import type { LiveSource, TimelineSource } from '@/api/timeline-source';
+import { refreshOrThrow, type LiveSource, type TimelineSource } from '@/api/timeline-source';
 import { accountKey, useAuthedSession } from '@/auth/session';
 import { useGaps } from '@/components/gap-row';
 import { InfiniteList } from '@/components/infinite-list';
@@ -71,7 +71,7 @@ export function StatusList({ gapSource, ...props }: Props & { gapSource?: Timeli
 export function LiveStatusList({ timeline, ...props }: Props & { timeline: Timeline }) {
   const source = useLiveTimeline(timeline);
   const listRef = useRef<FlashListRef<Post>>(null);
-  const scroll = useScrolling();
+  const scroll = useScrolling(listRef);
   const live = { ...props, source, listRef, scroll };
   return timeline === 'home' ? <AccountHomeList {...live} /> : <LiveList {...live} />;
 }
@@ -127,6 +127,11 @@ function LiveList({
           {...item}
           {...gaps}
           queryKey={source.queryKey}
+          onRefresh={async () => {
+            await refreshOrThrow(queryClient, source.queryKey);
+            // The list starts over from the newest posts, so nothing is left waiting.
+            dropPending(source.queryKey);
+          }}
           onScroll={(e) => {
             scroll.onScroll(e);
             onJumpScroll(e);

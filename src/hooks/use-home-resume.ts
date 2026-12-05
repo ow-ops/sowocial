@@ -9,6 +9,7 @@ import { MAX_PAGES } from '@/api/pagination';
 import { isNewer } from '@/api/snowflake';
 import { useColumn } from '@/hooks/use-column';
 import type { Post } from '@/model/post';
+import { isAtListTop, listTop } from '@/utils/list-top';
 
 type Query = UseInfiniteQueryResult<InfiniteData<Post[]>>;
 
@@ -89,9 +90,9 @@ export function useHomeResume(query: Query, listRef: RefObject<FlashListRef<Post
     if (target === null || count <= target) return;
     const frame = requestAnimationFrame(() => {
       // Someone who already scrolled is reading; the list stays where they took it, unless it started over.
-      if (restarted || (listRef.current?.getAbsoluteLastScrollOffset() ?? 0) <= 1) {
-        // On web the tabs float over the list, so the last post read lands below them.
-        void listRef.current?.scrollToIndex({ index: target, animated: false, viewPosition: 0, viewOffset: -tabBarInset });
+      if (restarted || isAtListTop(listRef)) {
+        // The last post read lands below the iOS large title, and below the tabs floating over the list on web.
+        void listRef.current?.scrollToIndex({ index: target, animated: false, viewPosition: 0, viewOffset: listTop(listRef) - tabBarInset });
         setReachedKey(latest.current.items?.[target]?.key ?? null);
       }
       setTarget(null);
