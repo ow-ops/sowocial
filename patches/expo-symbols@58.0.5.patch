@@ -1,0 +1,13 @@
+diff --git a/ios/SymbolView.swift b/ios/SymbolView.swift
+index d3209d17a4a0f91a2b6a18688a93e574a7da7d71..a8059b9d01624fd032c47b833c33c8e835fe2ac4 100644
+--- a/ios/SymbolView.swift
++++ b/ios/SymbolView.swift
+@@ -21,7 +21,7 @@ class SymbolView: ExpoView {
+ #else
+   var weight: UIImage.SymbolWeight = .unspecified
+   var scale: UIImage.SymbolScale = .default
+-  var imageContentMode: UIView.ContentMode = .scaleToFill
++  var imageContentMode: UIView.ContentMode = SymbolView.defaultContentMode
+ #endif
+   var symbolType: SymbolType = .monochrome
+   var tint: UIColor?
