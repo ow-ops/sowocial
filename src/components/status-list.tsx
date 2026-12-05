@@ -119,6 +119,7 @@ function LiveList({
     return count > 0 || overflow;
   });
   useStatusListShortcuts(items, listRef, showNew);
+  const goToNewest = count > 0 || overflow ? showNew : toTop;
 
   return (
     <View style={{ flex: 1 }}>
@@ -141,7 +142,7 @@ function LiveList({
           }}
           // Posts caught up on launch would otherwise go above the screen instead of on top.
           keepPosition={keepPosition && !(followTop && scroll.offset === 0)}
-          toTop={toTop}
+          toTop={goToNewest}
         />
       </StatusRows>
       <NewPostsButton
@@ -149,7 +150,7 @@ function LiveList({
         more={overflow}
         position={pill}
         hidden={scroll.scrolling}
-        onPress={count > 0 || overflow ? showNew : toTop}
+        onPress={goToNewest}
       />
     </View>
   );
