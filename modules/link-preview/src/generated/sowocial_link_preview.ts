@@ -36,10 +36,8 @@ export async function fetchLinkPreview(url: string, asyncOpts_?: { signal: Abort
             /*completeFunc:*/ nativeModule().ubrn_ffi_sowocial_link_preview_rust_future_complete_rust_buffer,
             /*freeFunc:*/ nativeModule().ubrn_ffi_sowocial_link_preview_rust_future_free_rust_buffer,
             // Async returns always go through the JS-side converter: the
-            // FFI symbol returns the future handle (u64), and the user-level
-            // RustBuffer comes back via the shared `rust_future_complete_*`
-            // export. The bytes the runtime hands back must be deserialized
-            // here using the per-callable return-type converter.
+            // completed future's value is deserialized here by the
+            // per-callable return-type converter.
             // Borrowed view over foreign memory: the call site owns the free,
             // as on the sync paths. Unconditional — a no-op where buffers are
             // already JS-owned.

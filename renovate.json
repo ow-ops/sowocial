@@ -23,6 +23,12 @@
       "description": "No breaking '!' on major updates; a dep/CI bump must not force a product major",
       "matchUpdateTypes": ["major"],
       "commitMessagePrefix": "{{semanticCommitType}}({{semanticCommitScope}}):"
+    },
+    {
+      "description": "uniffi must match the one uniffi-bindgen-react-native uses",
+      "matchPackageNames": ["uniffi"],
+      "matchManagers": ["cargo"],
+      "enabled": false
     }
   ]
 }
