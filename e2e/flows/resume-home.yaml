@@ -1,14 +1,14 @@
 appId: eu.owops.sowocial
 name: Home opens on the last post read and counts the newer posts above it
-env:
-  BOB_TOKEN: ${BOB_TOKEN}
 ---
-- runScript: scripts/mark-home-read.js
-- runFlow: subflows/sign-in.yaml
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      READ: oldest
 - extendedWaitUntil:
-    visible: ".*new posts?"
+    visible: ".*[0-9]+\\+? new posts?"
     timeout: 15000
-- tapOn: ".*new posts?"
+- tapOn: ".*[0-9]+\\+? new posts?"
 - waitForAnimationToEnd:
     timeout: 5000
-- assertNotVisible: ".*new posts?"
+- assertNotVisible: ".*[0-9]+\\+? new posts?"

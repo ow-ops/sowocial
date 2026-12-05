@@ -8,6 +8,9 @@ env:
 - extendedWaitUntil:
     visible: "1 new post"
     timeout: 30000
+# The pill ignores touches while it fades back in after the list moves.
+- waitForAnimationToEnd:
+    timeout: 5000
 - swipe:
     from: "1 new post"
     direction: RIGHT

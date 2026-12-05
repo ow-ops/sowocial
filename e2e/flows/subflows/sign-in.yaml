@@ -1,5 +1,12 @@
 appId: eu.owops.sowocial
+env:
+  READ: ${READ || "newest"}
 ---
+# Earlier flows move bob's home marker, so each sign-in puts it back.
+- runScript:
+    file: ../scripts/mark-home-read.js
+    env:
+      READ: ${READ}
 - launchApp:
     clearState: true
     clearKeychain: true

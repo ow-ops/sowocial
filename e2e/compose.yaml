@@ -11,6 +11,8 @@ services:
       GTS_LETSENCRYPT_ENABLED: "false"
       GTS_ACCOUNTS_REGISTRATION_OPEN: "false"
       GTS_INSTANCE_LANGUAGES: en
+      # Every flow signs in again from one address, which trips the default limit late in a run.
+      GTS_ADVANCED_RATE_LIMIT_REQUESTS: "0"
     ports:
       - "8080:8080"
     tmpfs:
