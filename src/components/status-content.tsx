@@ -9,7 +9,7 @@ import RenderHTML, {
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { createContext, use, useMemo, useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { ThemedText, useTextStyle, type ThemedTextProps } from '@/components/themed-text';
 import { ColumnWidth, Fonts, Spacing } from '@/constants/theme';
@@ -300,6 +300,8 @@ export function EmojiText({
   const byCode = new Map((emojis ?? []).map((e) => [e.shortcode, e.url]));
   const parts = text.split(SHORTCODE);
   const hasEmoji = parts.some((part, i) => i % 2 === 1 && byCode.has(part));
+  const typeStyle = useTextStyle(props.type ?? 'body');
+  const fontSize = StyleSheet.flatten(props.style)?.fontSize ?? typeStyle.fontSize!;
 
   return (
     <ThemedText accessibilityLabel={hasEmoji ? text : undefined} {...props}>
@@ -307,7 +309,7 @@ export function EmojiText({
         // split() with a capture group puts shortcodes at odd indexes.
         const url = i % 2 === 1 ? byCode.get(part) : undefined;
         if (url) {
-          return <InlineEmoji key={i} url={url} size={EMOJI_SIZE * 0.85} />;
+          return <InlineEmoji key={i} url={url} size={Math.round(fontSize * 1.1)} />;
         }
         return i % 2 === 1 ? `:${part}:` : part;
       })}
