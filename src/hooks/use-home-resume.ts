@@ -9,7 +9,7 @@ import { MAX_PAGES } from '@/api/pagination';
 import { isNewer } from '@/api/snowflake';
 import { useColumn } from '@/hooks/use-column';
 import type { Post } from '@/model/post';
-import { isAtListTop, listTop } from '@/utils/list-top';
+import { scrollListTo } from '@/utils/list-scroll';
 
 type Query = UseInfiniteQueryResult<InfiniteData<Post[]>>;
 
@@ -90,9 +90,14 @@ export function useHomeResume(query: Query, listRef: RefObject<FlashListRef<Post
     if (target === null || count <= target) return;
     const frame = requestAnimationFrame(() => {
       // Someone who already scrolled is reading; the list stays where they took it, unless it started over.
-      if (restarted || isAtListTop(listRef)) {
-        // The last post read lands below the iOS large title, and below the tabs floating over the list on web.
-        void listRef.current?.scrollToIndex({ index: target, animated: false, viewPosition: 0, viewOffset: listTop(listRef) - tabBarInset });
+      if (restarted || (listRef.current?.getAbsoluteLastScrollOffset() ?? 0) <= 1) {
+        // On web the tabs float over the list, so the last post read lands below them.
+        void listRef.current?.scrollToIndex({ index: target, animated: false, viewPosition: 0, viewOffset: -tabBarInset }).then(() => {
+          // scrollToIndex leaves out the iOS large title's inset, so the post would sit under it.
+          const list = listRef.current;
+          const layout = list?.getLayout(target);
+          if (list && layout) scrollListTo(listRef, list.getFirstItemOffset() + layout.y - tabBarInset, false);
+        });
         setReachedKey(latest.current.items?.[target]?.key ?? null);
       }
       setTarget(null);

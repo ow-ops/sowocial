@@ -114,7 +114,7 @@ function MixedHome({ ap, bsky, source }: { ap: Session; bsky: Session; source: H
   const liveSource = useMixedSource(apKey, bskyKey);
   const position = useMixedHomePosition(apKey, bskyKey);
   const listRef = useRef<FlashListRef<Post>>(null);
-  const scroll = useScrolling(listRef);
+  const scroll = useScrolling();
   const failed = query.data?.failed ?? [];
 
   return (

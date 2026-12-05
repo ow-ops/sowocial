@@ -11,7 +11,7 @@ import { useColumn } from '@/hooks/use-column';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { tapHaptic } from '@/utils/haptics';
-import { rememberListTop, scrollListToTop } from '@/utils/list-top';
+import { scrollListTo } from '@/utils/list-scroll';
 import { onTabReselect } from '@/utils/tab-reselect';
 import { showError, showToast } from '@/utils/toast';
 
@@ -67,7 +67,7 @@ export function InfiniteList<T>({
   const [refreshing, setRefreshing] = useState(false);
   const ownRef = useRef<FlashListRef<T>>(null);
   const ref = listRef ?? ownRef;
-  const scrollToTop = toTop ?? (() => scrollListToTop(ref, true));
+  const scrollToTop = toTop ?? (() => scrollListTo(ref, 0, true));
   const tab = useRef({ scrollToTop });
   useEffect(() => {
     tab.current.scrollToTop = scrollToTop;
@@ -92,7 +92,7 @@ export function InfiniteList<T>({
   useEffect(() => {
     if (!refreshedFrom.current || refreshedFrom.current.key === firstKey) return;
     refreshedFrom.current = null;
-    const frame = requestAnimationFrame(() => scrollListToTop(ref, true));
+    const frame = requestAnimationFrame(() => scrollListTo(ref, 0, true));
     return () => cancelAnimationFrame(frame);
   }, [firstKey, ref]);
 
@@ -129,11 +129,7 @@ export function InfiniteList<T>({
         onViewableItemsChanged={
           onVisibleChange && (({ viewableItems }) => onVisibleChange(viewableItems.map((v) => v.item)))
         }
-        onScroll={(event) => {
-          rememberListTop(ref, event.nativeEvent.contentOffset.y);
-          onScroll?.(event);
-        }}
-        scrollToOverflowEnabled
+        onScroll={onScroll}
         maintainVisibleContentPosition={keepPosition ? undefined : POSITION_OFF}
         contentInsetAdjustmentBehavior="automatic"
         style={column.listStyle}

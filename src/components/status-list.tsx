@@ -71,7 +71,7 @@ export function StatusList({ gapSource, ...props }: Props & { gapSource?: Timeli
 export function LiveStatusList({ timeline, ...props }: Props & { timeline: Timeline }) {
   const source = useLiveTimeline(timeline);
   const listRef = useRef<FlashListRef<Post>>(null);
-  const scroll = useScrolling(listRef);
+  const scroll = useScrolling();
   const live = { ...props, source, listRef, scroll };
   return timeline === 'home' ? <AccountHomeList {...live} /> : <LiveList {...live} />;
 }
