@@ -6,6 +6,7 @@ import RenderHTML, {
   type MixedStyleRecord,
   type TBlock,
 } from '@native-html/render';
+import { useRecyclingState } from '@shopify/flash-list';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { createContext, use, useMemo } from 'react';
@@ -29,20 +30,27 @@ const customHTMLElementModels = {
   img: defaultHTMLElementModels.img.extend({ contentModel: HTMLContentModel.mixed }),
 };
 
+// Wide custom emoji keep their shape, so the box takes the image's ratio once it loads.
+function InlineEmoji({ url, size, label }: { url: string; size: number; label?: string }) {
+  const [ratio, setRatio] = useRecyclingState(1, [url]);
+  return (
+    <Image
+      source={url}
+      recyclingKey={url}
+      cachePolicy="memory-disk"
+      accessibilityLabel={label}
+      contentFit="contain"
+      onLoad={({ source }) => source.height > 0 && setRatio(source.width / source.height)}
+      style={inlineEmoji(size, ratio)}
+    />
+  );
+}
+
 // Custom emoji arrive as <img alt=":shortcode:">; expo-image caches them to disk unlike the default RN Image.
 function EmojiImage({ tnode }: CustomRendererProps<TBlock>) {
   const { src, alt, width } = tnode.attributes;
   if (!src) return null;
-  return (
-    <Image
-      source={src}
-      recyclingKey={src}
-      cachePolicy="memory-disk"
-      accessibilityLabel={alt}
-      contentFit="contain"
-      style={inlineEmoji(Number(width) || EMOJI_SIZE)}
-    />
-  );
+  return <InlineEmoji url={src} size={Number(width) || EMOJI_SIZE} label={alt} />;
 }
 
 type LinkProps = ReturnType<typeof webLink>;
@@ -75,8 +83,10 @@ const Anchor: CustomMixedRenderer = function Anchor({ TDefaultRenderer, ...props
 const renderers = { img: EmojiImage, a: Anchor };
 
 // Android sits an inline image on the text baseline, so it rides above the capitals; this centres it on them.
-const inlineEmoji = (size: number) =>
-  Platform.OS === 'android' ? { width: size, height: size, transform: [{ translateY: Math.round(size * 0.2) }] } : { width: size, height: size };
+const inlineEmoji = (size: number, ratio: number) => {
+  const box = { width: size * ratio, height: size };
+  return Platform.OS === 'android' ? { ...box, transform: [{ translateY: Math.round(size * 0.2) }] } : box;
+};
 
 const NO_EMOJIS: Emoji[] = [];
 
@@ -296,16 +306,7 @@ export function EmojiText({
         // split() with a capture group puts shortcodes at odd indexes.
         const url = i % 2 === 1 ? byCode.get(part) : undefined;
         if (url) {
-          return (
-            <Image
-              key={i}
-              source={url}
-              recyclingKey={url}
-              cachePolicy="memory-disk"
-              contentFit="contain"
-              style={inlineEmoji(EMOJI_SIZE * 0.85)}
-            />
-          );
+          return <InlineEmoji key={i} url={url} size={EMOJI_SIZE * 0.85} />;
         }
         return i % 2 === 1 ? `:${part}:` : part;
       })}
