@@ -33,9 +33,9 @@ describe('resuming Home', () => {
   const pages = (ids: string[]) => ({ pages: [ids.map(post)], pageParams: [undefined] });
 
   it('resumes again from the saved position when the list starts over', async () => {
-    const scrollToIndex = jest.fn();
+    const scrollToIndex = jest.fn(() => Promise.resolve());
     let offset = 0;
-    const listRef = { current: { scrollToIndex, getAbsoluteLastScrollOffset: () => offset, computeVisibleIndices: () => ({ startIndex: 0 }) } };
+    const listRef = { current: { scrollToIndex, getAbsoluteLastScrollOffset: () => offset, computeVisibleIndices: () => ({ startIndex: 0 }), getLayout: () => undefined } };
     const position = { of: positionOf, marker: { data: START, isFetchedAfterMount: true }, save: jest.fn() };
     const query = (data: ReturnType<typeof pages> | undefined) => ({ data, hasNextPage: false, fetchNextPage: jest.fn() });
     const { rerender } = await renderHook((props: { data?: ReturnType<typeof pages> }) =>

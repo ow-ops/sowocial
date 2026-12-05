@@ -6,10 +6,9 @@ import RenderHTML, {
   type MixedStyleRecord,
   type TBlock,
 } from '@native-html/render';
-import { useRecyclingState } from '@shopify/flash-list';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { createContext, use, useMemo } from 'react';
+import { createContext, use, useMemo, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
 import { ThemedText, useTextStyle, type ThemedTextProps } from '@/components/themed-text';
@@ -32,7 +31,9 @@ const customHTMLElementModels = {
 
 // Wide custom emoji keep their shape, so the box takes the image's ratio once it loads.
 function InlineEmoji({ url, size, label }: { url: string; size: number; label?: string }) {
-  const [ratio, setRatio] = useRecyclingState(1, [url]);
+  // Kept with its URL, since a recycled row may hold the ratio of another emoji.
+  const [loaded, setLoaded] = useState<{ url: string; ratio: number }>();
+  const ratio = loaded?.url === url ? loaded.ratio : 1;
   return (
     <Image
       source={url}
@@ -40,7 +41,7 @@ function InlineEmoji({ url, size, label }: { url: string; size: number; label?: 
       cachePolicy="memory-disk"
       accessibilityLabel={label}
       contentFit="contain"
-      onLoad={({ source }) => source.height > 0 && setRatio(source.width / source.height)}
+      onLoad={({ source }) => source.height > 0 && setLoaded({ url, ratio: source.width / source.height })}
       style={inlineEmoji(size, ratio)}
     />
   );
