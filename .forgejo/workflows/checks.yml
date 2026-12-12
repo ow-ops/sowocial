@@ -45,9 +45,9 @@ jobs:
           toolchain: stable
 
       - name: Install cargo-deny
-        uses: https://github.com/taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        uses: https://github.com/taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
         with:
-          tool: cargo-deny@0.22.0
+          tool: cargo-deny@0.22.3
 
       - name: Deny
         run: cargo deny --manifest-path push-relay/Cargo.toml --all-features check
@@ -62,7 +62,7 @@ jobs:
           persist-credentials: false
 
       - name: Install cargo-machete
-        uses: https://github.com/taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        uses: https://github.com/taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
         with:
           tool: cargo-machete@0.10.1
 
@@ -79,9 +79,9 @@ jobs:
           persist-credentials: false
 
       - name: Install typos-cli
-        uses: https://github.com/taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        uses: https://github.com/taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
         with:
-          tool: typos-cli@1.52.2
+          tool: typos-cli@1.53.0
 
       - name: Typos
         run: typos
@@ -96,7 +96,7 @@ jobs:
           persist-credentials: false
 
       - name: Install taplo-cli
-        uses: https://github.com/taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        uses: https://github.com/taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
         with:
           tool: taplo-cli@0.10.0
 
