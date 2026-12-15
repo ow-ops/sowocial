@@ -29,6 +29,12 @@
       "matchPackageNames": ["uniffi"],
       "matchManagers": ["cargo"],
       "enabled": false
+    },
+    {
+      "description": "Expo pins these per SDK; bump them with `expo install --fix` on the next SDK upgrade",
+      "matchPackageNames": ["react-native", "react-native-web"],
+      "matchManagers": ["npm"],
+      "enabled": false
     }
   ]
 }
