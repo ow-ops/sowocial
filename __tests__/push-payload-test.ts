@@ -1,5 +1,5 @@
 import { chooseDistributor } from '@/push/distributor';
-import { pushMessage, unifiedPushMessage } from '@/push/payload';
+import { pushBody, pushMessage, unifiedPushMessage } from '@/push/payload';
 
 describe('pushMessage', () => {
   it('reads the relay message from the FCM data', () => {
@@ -36,5 +36,17 @@ describe('chooseDistributor', () => {
 
   it('is null without any distributor', () => {
     expect(chooseDistributor([], 'a')).toBeNull();
+  });
+});
+
+describe('pushBody', () => {
+  it('leaves out the bio Mastodon sends for follows and follow requests', () => {
+    expect(pushBody({ notification_type: 'follow_request', body: 'my whole bio' })).toBe('');
+    expect(pushBody({ notification_type: 'follow', body: 'my whole bio' })).toBe('');
+  });
+
+  it('keeps the post text of other notifications', () => {
+    expect(pushBody({ notification_type: 'mention', body: 'hello' })).toBe('hello');
+    expect(pushBody({ title: 'hi' })).toBe('');
   });
 });

@@ -26,7 +26,13 @@ final class NotificationService: UNNotificationServiceExtension {
       let push = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]
     {
       if let title = push["title"] as? String { content.title = title }
-      if let text = push["body"] as? String { content.body = text }
+      // Without a post, Mastodon fills the body with the follower's whole bio; the title already says who it is.
+      let type = push["notification_type"] as? String
+      if type == "follow" || type == "follow_request" {
+        content.body = ""
+      } else if let text = push["body"] as? String {
+        content.body = text
+      }
       // Bluesky pushes name their DID, which the tap handler matches like a fediverse token hash.
       if let did = push["did"] as? String {
         content.userInfo["accountHash"] = SHA256.hash(data: Data(did.utf8)).map { String(format: "%02x", $0) }.joined()

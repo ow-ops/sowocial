@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 
 import { ANDROID_CHANNEL } from './config';
 import { loadPushKeys } from './keys';
-import { accountHash, pushMessage, unifiedPushMessage, type MastodonPush } from './payload';
+import { accountHash, pushBody, pushMessage, unifiedPushMessage, type MastodonPush } from './payload';
 import { decryptWebPush, fromBase64 } from './webpush';
 
 // Android shows data-only pushes itself: relay pushes are decrypted here, UnifiedPush ones arrive
@@ -26,7 +26,7 @@ TaskManager.defineTask<Notifications.NotificationTaskPayload>(PUSH_TASK, async (
   await Notifications.scheduleNotificationAsync({
     content: {
       title: push.title ?? 'sowocial',
-      body: push.body ?? '',
+      body: pushBody(push),
       data: {
         accountHash: account ? accountHash(account) : undefined,
       },

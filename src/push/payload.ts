@@ -29,6 +29,11 @@ export function accountHash(account: { token: string } | { did: string }): strin
 export type MastodonPush = {
   access_token?: string;
   did?: string;
+  notification_type?: string;
   title?: string;
   body?: string;
 };
+
+// Without a post, Mastodon fills the body with the follower's whole bio; the title already says who it is.
+export const pushBody = ({ notification_type, body }: MastodonPush) =>
+  notification_type === 'follow' || notification_type === 'follow_request' ? '' : (body ?? '');
