@@ -61,6 +61,8 @@ type Props = {
   pinned?: boolean;
   showSource?: boolean;
   flat?: boolean;
+  // On Home, the followed hashtag that brought the post in.
+  followedTag?: string;
 };
 
 function StatusCardView({
@@ -78,6 +80,7 @@ function StatusCardView({
   pinned = false,
   showSource = false,
   flat = false,
+  followedTag,
 }: Props) {
   const { t } = useTranslation();
   const openAccount = useOpenAccount();
@@ -179,7 +182,8 @@ function StatusCardView({
         const replying = parent && t('status.card.replyingToPost', { acct: parent.author.handle, text: contentToText(parent.content) });
         const full = replying ? `${summary}. ${replying}` : summary;
         const pinnedSummary = pinned ? t('status.card.pinnedSummary', { summary: full }) : full;
-        const announced = direct ? `${t('status.hero.mentionedOnly')}. ${pinnedSummary}` : pinnedSummary;
+        const tagged = followedTag ? `${t('status.card.followedTag', { tag: followedTag })}. ${pinnedSummary}` : pinnedSummary;
+        const announced = direct ? `${t('status.hero.mentionedOnly')}. ${tagged}` : tagged;
         return source ? `${source.label}. ${announced}` : announced;
       })()}
       accessibilityHint={preview ? undefined : t('status.card.opensPost')}
@@ -240,6 +244,15 @@ function StatusCardView({
             text={t('status.card.boosted', { name: status.repostedBy.displayName })}
             emojis={status.repostedBy.emojis}
           />
+        </View>
+      )}
+
+      {followedTag && (
+        <View style={[styles.reblogLine, { paddingLeft: avatar + 12 }]}>
+          <SymbolView name={{ ios: 'number', android: 'tag', web: 'tag' }} size={13} tintColor={theme.muted} />
+          <ThemedText type="meta" numberOfLines={1}>
+            {t('status.card.followedTag', { tag: followedTag })}
+          </ThemedText>
         </View>
       )}
 

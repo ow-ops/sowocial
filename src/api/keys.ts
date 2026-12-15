@@ -60,6 +60,7 @@ export const keys = {
   accounts: (account: string) => of(account, 'account'),
   account: (account: string, id: string) => of(account, 'account', id),
   relationship: (account: string, id: string) => of(account, 'relationship', id),
+  followingAmong: (account: string, ids: string[]) => of(account, 'following-among', ...ids),
   credentials: (account: string) => of(account, 'credentials'),
   accountExtrasAll: (account: string) => of(account, 'account-extras'),
   accountExtras: (account: string, kind: 'featured-tags' | 'endorsements' | 'familiar', id: string) =>

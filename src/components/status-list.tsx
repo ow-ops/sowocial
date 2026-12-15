@@ -3,6 +3,7 @@ import { useQueryClient, type InfiniteData, type QueryKey, type UseInfiniteQuery
 import { useMemo, useRef, type ReactElement, type RefObject } from 'react';
 import { View } from 'react-native';
 
+import { useFollowedTagPosts } from '@/api/ap/followed-tag-posts';
 import { useAccountHomePosition, type HomePosition } from '@/api/home-position';
 import type { Timeline } from '@/api/keys';
 import { dropPending, showPending, usePending, usePendingOverflow } from '@/api/pending';
@@ -52,6 +53,11 @@ const sourceItem = {
   ...statusItem,
   renderItem: (s: Post) => <StatusCard status={s} showSource {...joinedLines(s)} />,
 };
+
+const homeItem = (showSource: boolean, followedTags: Map<string, string>): typeof statusItem => ({
+  ...statusItem,
+  renderItem: (s) => <StatusCard status={s} showSource={showSource} followedTag={followedTags.get(s.key)} {...joinedLines(s)} />,
+});
 
 // Boosts in a carousel keep their rows, empty, so every index still matches a post.
 function withCarousels(item: typeof statusItem, { hidden, at }: BoostCarousels): typeof statusItem {
@@ -113,7 +119,18 @@ export function HomeList({ position, ...props }: LiveProps & { position: HomePos
   const carouselsOn = usePref('boostsCarousel');
   const pages = props.query.data?.pages;
   const carousels = useMemo(() => (carouselsOn && pages ? groupBoosts(pages) : NO_CAROUSELS), [carouselsOn, pages]);
-  return <LiveList {...props} onVisibleChange={resume.onVisible} unread={resume.unread} followTop={followTop} carousels={carousels} />;
+  const posts = useMemo(() => pages?.flat() ?? [], [pages]);
+  const followedTags = useFollowedTagPosts(posts);
+  return (
+    <LiveList
+      {...props}
+      onVisibleChange={resume.onVisible}
+      unread={resume.unread}
+      followTop={followTop}
+      carousels={carousels}
+      followedTags={followedTags}
+    />
+  );
 }
 
 function LiveList({
@@ -124,14 +141,16 @@ function LiveList({
   unread = 0,
   followTop = false,
   carousels = NO_CAROUSELS,
+  followedTags,
   ...props
-}: LiveProps & { unread?: number; followTop?: boolean; carousels?: BoostCarousels }) {
+}: LiveProps & { unread?: number; followTop?: boolean; carousels?: BoostCarousels; followedTags?: Map<string, string> }) {
   const queryClient = useQueryClient();
   // Keeps the pills below the list header (the source switch on Home).
   const headerSize = useListHeaderHeight();
   const pill = usePillPosition(!!props.underTabs, Math.max(0, headerSize.height - scroll.offset));
   const header = props.header && <View onLayout={headerSize.onLayout}>{props.header}</View>;
-  const item = withCarousels(showSource ? sourceItem : statusItem, carousels);
+  const card = followedTags ? homeItem(showSource, followedTags) : showSource ? sourceItem : statusItem;
+  const item = withCarousels(card, carousels);
   const items = props.query.data?.pages.flat() ?? [];
   const gaps = useGaps(source, item.renderItem);
   const overflow = usePendingOverflow(source.queryKey);

@@ -12,6 +12,7 @@
     "pinnedSummary": "Pinned. {{summary}}",
     "opensPost": "Opens the post",
     "pinned": "Pinned",
+    "followedTag": "You follow #{{tag}}",
     "boosted": "{{name}} boosted",
     "openAccount": "Open {{acct}}",
     "replyingTo": "Replying to @{{acct}}",

@@ -12,6 +12,7 @@
     "pinnedSummary": "Épinglée. {{summary}}",
     "opensPost": "Ouvre la publication",
     "pinned": "Épinglée",
+    "followedTag": "Vous suivez #{{tag}}",
     "boosted": "{{name}} a boosté",
     "openAccount": "Ouvrir {{acct}}",
     "replyingTo": "En réponse à @{{acct}}",
