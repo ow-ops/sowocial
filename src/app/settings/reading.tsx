@@ -15,7 +15,7 @@ import { Outlined, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { PREF_OPTIONS, setPref, usePref } from '@/prefs/store';
 
-type Toggle = 'alwaysShowSensitive' | 'alwaysExpandWarnings' | 'haptics' | 'altReminder' | 'compressImages' | 'columns' | 'mixedTimeline' | 'highlightDirect' | 'compactLinkPreviews' | 'resumeHome';
+type Toggle = 'alwaysShowSensitive' | 'alwaysExpandWarnings' | 'haptics' | 'altReminder' | 'compressImages' | 'columns' | 'mixedTimeline' | 'highlightDirect' | 'compactLinkPreviews' | 'resumeHome' | 'boostsCarousel';
 
 function PrefToggleRow({ pref, title, detail }: { pref: Toggle; title: string; detail?: string }) {
   const value = usePref(pref);
@@ -73,6 +73,11 @@ export default function ReadingScreen() {
 
       <Section title={t('settings.reading.home')}>
         <PrefToggleRow pref="resumeHome" title={t('settings.reading.resumeHome')} detail={t('settings.reading.resumeHomeDetail')} />
+        <PrefToggleRow
+          pref="boostsCarousel"
+          title={t('settings.reading.boostsCarousel')}
+          detail={t('settings.reading.boostsCarouselDetail')}
+        />
         {homeFilters && (
           <>
             <HomeFilterRow pref="homeBoosts" title={t('settings.reading.homeBoosts')} />

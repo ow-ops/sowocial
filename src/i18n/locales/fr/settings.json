@@ -306,6 +306,8 @@
     "home": "Accueil",
     "resumeHome": "Reprendre là où vous en étiez",
     "resumeHomeDetail": "Ouvre l’accueil sur la dernière publication lue plutôt que sur les plus récentes.",
+    "boostsCarousel": "Carrousel des partages",
+    "boostsCarouselDetail": "Regroupe les partages dans une rangée à faire défiler quand ils prennent trop de place.",
     "homeBoosts": "Afficher les partages",
     "homeReplies": "Afficher les réponses",
     "homeQuotes": "Afficher les citations",

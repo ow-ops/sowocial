@@ -10,6 +10,7 @@ import { useLiveTimeline } from '@/api/timelines';
 import { refreshOrThrow, type LiveSource, type TimelineSource } from '@/api/timeline-source';
 import { accountKey, useAuthedSession } from '@/auth/session';
 import { useGaps } from '@/components/gap-row';
+import { BoostsCarousel } from '@/components/boosts-carousel';
 import { InfiniteList } from '@/components/infinite-list';
 import { NewPostsButton } from '@/components/new-posts-button';
 import { StatusCard } from '@/components/status-card';
@@ -21,6 +22,7 @@ import { useScrolling } from '@/hooks/use-scrolling';
 import type { Post } from '@/model/post';
 import { usePref } from '@/prefs/store';
 import { useStatusListShortcuts } from '@/shortcuts/use-status-list-shortcuts';
+import { groupBoosts, NO_CAROUSELS, type BoostCarousels } from '@/utils/boosts-carousel';
 import { joinedLines } from '@/utils/timeline';
 
 type Props = {
@@ -50,6 +52,22 @@ const sourceItem = {
   ...statusItem,
   renderItem: (s: Post) => <StatusCard status={s} showSource {...joinedLines(s)} />,
 };
+
+// Boosts in a carousel keep their rows, empty, so every index still matches a post.
+function withCarousels(item: typeof statusItem, { hidden, at }: BoostCarousels): typeof statusItem {
+  if (at.size === 0) return item;
+  return {
+    ...item,
+    getItemType: (s) => (at.has(s.key) ? 'carousel' : hidden.has(s.key) ? 'in-carousel' : item.getItemType(s)),
+    renderItem: (s) => {
+      const carousel = at.get(s.key);
+      const card = !hidden.has(s.key) && item.renderItem(s);
+      if (!carousel) return <>{card}</>;
+      const row = <BoostsCarousel boosts={carousel.boosts} />;
+      return carousel.after ? <>{card}{row}</> : <>{row}{card}</>;
+    },
+  };
+}
 
 function useWaitingCount(source: LiveSource, pages: Post[][] | undefined) {
   const waiting = usePending(source.queryKey);
@@ -92,7 +110,10 @@ function AccountHomeList(props: LiveProps) {
 export function HomeList({ position, ...props }: LiveProps & { position: HomePosition }) {
   const resume = useHomeResume(props.query, props.listRef, position);
   const followTop = !usePref('resumeHome');
-  return <LiveList {...props} onVisibleChange={resume.onVisible} unread={resume.unread} followTop={followTop} />;
+  const carouselsOn = usePref('boostsCarousel');
+  const pages = props.query.data?.pages;
+  const carousels = useMemo(() => (carouselsOn && pages ? groupBoosts(pages) : NO_CAROUSELS), [carouselsOn, pages]);
+  return <LiveList {...props} onVisibleChange={resume.onVisible} unread={resume.unread} followTop={followTop} carousels={carousels} />;
 }
 
 function LiveList({
@@ -102,14 +123,15 @@ function LiveList({
   scroll,
   unread = 0,
   followTop = false,
+  carousels = NO_CAROUSELS,
   ...props
-}: LiveProps & { unread?: number; followTop?: boolean }) {
+}: LiveProps & { unread?: number; followTop?: boolean; carousels?: BoostCarousels }) {
   const queryClient = useQueryClient();
   // Keeps the pills below the list header (the source switch on Home).
   const headerSize = useListHeaderHeight();
   const pill = usePillPosition(!!props.underTabs, Math.max(0, headerSize.height - scroll.offset));
   const header = props.header && <View onLayout={headerSize.onLayout}>{props.header}</View>;
-  const item = showSource ? sourceItem : statusItem;
+  const item = withCarousels(showSource ? sourceItem : statusItem, carousels);
   const items = props.query.data?.pages.flat() ?? [];
   const gaps = useGaps(source, item.renderItem);
   const overflow = usePendingOverflow(source.queryKey);

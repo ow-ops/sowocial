@@ -218,6 +218,12 @@
     "label": "Navigation principale",
     "unread": "{{label}}, nouvelle activité"
   },
+  "boostsCarousel": {
+    "title_one": "{{count}} partage",
+    "title_other": "{{count}} partages",
+    "previous": "Partage précédent",
+    "next": "Partage suivant"
+  },
   "gaps": {
     "load": "Charger les publications manquantes",
     "hint": "Charge les publications entre ces deux-là",

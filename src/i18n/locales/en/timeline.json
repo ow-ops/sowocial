@@ -218,6 +218,12 @@
     "label": "Main navigation",
     "unread": "{{label}}, new activity"
   },
+  "boostsCarousel": {
+    "title_one": "{{count}} boost",
+    "title_other": "{{count}} boosts",
+    "previous": "Previous boost",
+    "next": "Next boost"
+  },
   "gaps": {
     "load": "Load missing posts",
     "hint": "Loads the posts between these two",
