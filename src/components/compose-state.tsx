@@ -31,6 +31,7 @@ type Initial = {
   editing?: Post;
   // Already on the server: an edited post's, or a re-drafted one's.
   kept?: Media[];
+  recipients?: Author[];
   media?: Draft['media'];
   video?: VideoDraft | null;
   poll?: PollDraft | null;
@@ -74,7 +75,7 @@ export function useComposeState(initial: Initial) {
   const [localOnly, setLocalOnly] = useState(false);
   const [markdown, setMarkdown] = useState(false);
   const [scheduledAt, setScheduledAt] = useState<Date | null>(null);
-  const [recipients, setRecipients] = useState<Author[]>([]);
+  const [recipients, setRecipients] = useState<Author[]>(initial.recipients ?? []);
   const [media, setMedia] = useState<Draft['media']>(initial.media ?? []);
   const [selfLabel, setSelfLabel] = useState<SelfLabel | null>(initial.selfLabel ?? null);
   const [video, setVideo] = useState<VideoDraft | null>(initial.video ?? null);

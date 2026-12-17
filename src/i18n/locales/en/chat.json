@@ -33,6 +33,7 @@
     "suspended": "This account is suspended."
   },
   "sendFailed": "Couldn’t send the message",
+  "startFailed": "Couldn’t open the chat",
   "group": {
     "newTitle": "New group",
     "info": "Group info",

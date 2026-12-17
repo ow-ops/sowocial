@@ -219,6 +219,19 @@ export function useCreateBskyGroup() {
   });
 }
 
+export function useStartBskyChat() {
+  const account = useAccountScope();
+  return useMutation({
+    mutationFn: async (member: string) => {
+      const { agent, did } = chatContext(account);
+      const { data } = await call(() => agent.chat.bsky.convo.getConvoForMembers({ members: [member] }));
+      return toConvo(data.convo, did);
+    },
+    meta: handlesError,
+    onError: (error) => toastFailure('chat.startFailed', error),
+  });
+}
+
 export function useRenameBskyGroup(convoId: string) {
   const account = useAccountScope();
   const updated = useGroupUpdated(convoId);

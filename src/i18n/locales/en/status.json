@@ -126,6 +126,7 @@
     "showLess": "Show less like this",
     "feedbackSent": "Feedback sent to the feed",
     "deleteConfirm": "Delete this post?",
+    "message": "Message {{handle}}",
     "mute": "Mute {{handle}}",
     "unmute": "Unmute {{handle}}",
     "block": "Block {{handle}}",

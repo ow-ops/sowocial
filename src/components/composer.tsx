@@ -43,7 +43,7 @@ import { useComposeDraft } from '@/hooks/use-compose-draft';
 import { useComposeSend } from '@/hooks/use-compose-send';
 import { useTheme } from '@/hooks/use-theme';
 import { useDensity } from '@/prefs/store';
-import type { Media, Post } from '@/model/post';
+import type { Author, Media, Post } from '@/model/post';
 import { AUTO_DRAFT, getDraft, type DraftSegment } from '@/utils/drafts';
 
 type Prefill = { visibility?: mastodon.v1.StatusVisibility; text?: string; quoteLink?: string };
@@ -54,8 +54,9 @@ export function Composer({
   quote: quoteParam,
   draft,
   redraft,
+  recipient,
   ...prefill
-}: Prefill & { replyTo?: string; edit?: string; redraft?: string; quote?: string; draft?: string }) {
+}: Prefill & { replyTo?: string; edit?: string; redraft?: string; quote?: string; draft?: string; recipient?: string }) {
   const owner = accountKey(useAuthedSession());
   const [resumed] = useState(() => (draft ? getDraft(owner, draft) : null));
   if (edit) return <EditComposer id={edit} />;
@@ -65,6 +66,7 @@ export function Composer({
   // Prefilled visibility or text must not be restored from, or saved into, a draft.
   const draftId = prefill.visibility || prefill.text || prefill.quoteLink ? undefined : (draft ?? (replyTo ? `reply:${replyTo}` : quote ? `quote:${quote}` : AUTO_DRAFT));
   if (quote) return <QuoteComposer id={quote} prefill={prefill} draftId={draftId} />;
+  if (recipient) return <RecipientComposer id={recipient} prefill={prefill} />;
   return replyTo ? (
     <ReplyComposer replyTo={replyTo} prefill={prefill} draftId={draftId} />
   ) : (
@@ -110,6 +112,14 @@ function RedraftComposer({ id }: { id: string }) {
   );
 }
 
+function RecipientComposer({ id, prefill }: { id: string; prefill: Prefill }) {
+  const theme = useTheme();
+  const { data: recipient } = useAccount(id);
+
+  if (!recipient) return <ActivityIndicator color={theme.muted} style={styles.loading} />;
+  return <ComposerForm prefill={prefill} initialRecipients={[recipient]} />;
+}
+
 function ReplyComposer({ replyTo, prefill, draftId }: { replyTo: string; prefill: Prefill; draftId?: string }) {
   const theme = useTheme();
   const { accountId } = useAuthedSession();
@@ -133,6 +143,7 @@ function ComposerForm({
   initialText = '',
   initialWarning = parent?.contentWarning ?? '',
   initialKept,
+  initialRecipients,
   prefill = {},
   draftId,
 }: {
@@ -142,6 +153,7 @@ function ComposerForm({
   initialText?: string;
   initialWarning?: string;
   initialKept?: Media[];
+  initialRecipients?: Author[];
   prefill?: Prefill;
   draftId?: string;
 }) {
@@ -179,6 +191,7 @@ function ComposerForm({
     sensitive: !!defaults?.sensitive,
     editing,
     kept: initialKept,
+    recipients: initialRecipients,
     media: first?.media,
     video: first?.video,
     poll: first?.poll ?? (editing?.poll ? pollToDraft(editing.poll, pollLimits) : undefined),

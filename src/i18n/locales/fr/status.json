@@ -126,6 +126,7 @@
     "showLess": "Afficher moins de publications similaires",
     "feedbackSent": "Avis envoyé au fil",
     "deleteConfirm": "Supprimer cette publication ?",
+    "message": "Écrire à {{handle}}",
     "mute": "Masquer {{handle}}",
     "unmute": "Ne plus masquer {{handle}}",
     "block": "Bloquer {{handle}}",

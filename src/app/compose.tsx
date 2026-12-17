@@ -13,6 +13,7 @@ export default function ComposeScreen() {
     quoteLink?: string;
     visibility?: mastodon.v1.StatusVisibility;
     text?: string;
+    recipient?: string;
     account?: string;
   }>();
   const { account, ...rest } = params;

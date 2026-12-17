@@ -33,6 +33,7 @@
     "suspended": "Ce compte est suspendu."
   },
   "sendFailed": "Impossible d’envoyer le message",
+  "startFailed": "Impossible d’ouvrir la discussion",
   "group": {
     "newTitle": "Nouveau groupe",
     "info": "Infos du groupe",

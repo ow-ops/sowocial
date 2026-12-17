@@ -42,6 +42,7 @@ jest.mock('@/api/ap/profile-extras', () => ({
   useEndorseAccount: () => ({ mutate: jest.fn() }),
   useFollowOptions: () => ({ mutate: jest.fn() }),
 }));
+jest.mock('@/api/bsky/chat', () => ({ useStartBskyChat: () => ({ mutate: jest.fn() }) }));
 jest.mock('@/api/bsky/feeds', () => ({ useFeedFeedback: () => mockState.feedback }));
 jest.mock('@/api/ap/translate', () => ({
   hideTranslation: jest.fn(),
@@ -163,31 +164,31 @@ describe('account menu', () => {
   it('offers a followed fediverse account list, follow and instance actions', async () => {
     mockState.relationship = { following: true } as Relationship;
     const groups = await accountMenu(apPostBy(remote));
-    expect(items(groups, 'account')).toEqual(['browseInstance', 'addToList', 'reblogs', 'notify', 'endorse']);
+    expect(items(groups, 'account')).toEqual(['message', 'browseInstance', 'addToList', 'reblogs', 'notify', 'endorse']);
     expect(items(groups, 'moderation')).toContain('blockDomain');
   });
 
   it('hides follow options until the account is followed', async () => {
-    expect(items(await accountMenu(apPostBy(remote)), 'account')).toEqual(['browseInstance', 'addToList']);
+    expect(items(await accountMenu(apPostBy(remote)), 'account')).toEqual(['message', 'browseInstance', 'addToList']);
   });
 
   it('offers a followed Bluesky account lists and post notifications', async () => {
     signIn(bskySession);
     mockState.relationship = { following: true } as Relationship;
     const groups = await accountMenu(bskyPost());
-    expect(items(groups, 'account')).toEqual(['addToList', 'notify']);
+    expect(items(groups, 'account')).toEqual(['message', 'addToList', 'notify']);
     expect(items(groups, 'moderation')).toEqual(['mute', 'block', 'report']);
   });
 
   it('offers Bluesky reply notifications once post notifications are on', async () => {
     signIn(bskySession);
     mockState.relationship = { following: false, notifying: true } as Relationship;
-    expect(items(await accountMenu(bskyPost()), 'account')).toEqual(['addToList', 'notify', 'notifyReplies']);
+    expect(items(await accountMenu(bskyPost()), 'account')).toEqual(['message', 'addToList', 'notify', 'notifyReplies']);
   });
 
   it('hides Bluesky notifications when the account does not allow them', async () => {
     signIn(bskySession);
     mockState.relationship = { following: true, allowSubscriptions: 'none' } as Relationship;
-    expect(items(await accountMenu(bskyPost()), 'account')).toEqual(['addToList']);
+    expect(items(await accountMenu(bskyPost()), 'account')).toEqual(['message', 'addToList']);
   });
 });

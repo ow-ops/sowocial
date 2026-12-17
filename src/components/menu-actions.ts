@@ -6,6 +6,7 @@ import { useAccountModeration, useBlockDomain, useRelationship, useSetNotify } f
 import { useInstance } from '@/api/ap/server';
 import { hideTranslation, useCanTranslate, useShownTranslation, useTranslatePost } from '@/api/ap/translate';
 import { useEndorseAccount, useFollowOptions } from '@/api/ap/profile-extras';
+import { useStartBskyChat } from '@/api/bsky/chat';
 import { useFeedFeedback } from '@/api/bsky/feeds';
 import { useCanWriteQuotes, useDeleteStatus, useRedraftStatus, useSeedStatus, useStatusToggle } from '@/api/statuses';
 import { capabilitiesFor } from '@/api/backend/capabilities';
@@ -303,12 +304,13 @@ export function useStatusActions(status: Post, options: MenuOptions = {}): MenuG
 }
 
 export function useAccountActions(account: Author, options: MenuOptions & { own?: boolean } = {}): MenuGroup[] {
-  const { t, present, mutate } = useMenuContext(options);
+  const { t, go, present, mutate } = useMenuContext(options);
   const { signOut } = useSession();
   const { data: relationship } = useRelationship(account.id);
   const followOptions = useFollowOptions(account.id);
   const endorse = useEndorseAccount(account.id);
   const setNotify = useSetNotify(account.id);
+  const startChat = useStartBskyChat();
   const moderation = useModerationActions(account, relationship, options);
   const domain = useInstance().data?.domain;
   const capabilities = capabilitiesFor(account.protocol);
@@ -360,6 +362,17 @@ export function useAccountActions(account: Author, options: MenuOptions & { own?
 
   const groups: MenuGroup[] = [];
   const accountItems: MenuAction[] = [];
+  const message = capabilities.mentionRecipients
+    ? () => go({ pathname: '/compose', params: { visibility: 'direct', recipient: account.id } })
+    : capabilities.chat
+      ? () =>
+          startChat.mutate(account.id, {
+            onSuccess: (convo) => go({ pathname: '/messages/[id]', params: { id: convo.id, title: convo.title } }),
+          })
+      : null;
+  if (message) {
+    accountItems.push({ key: 'message', title: t('status.menu.message', { handle }), icon: 'envelope', onPress: message });
+  }
   const remoteDomain = capabilities.localTimeline ? domainOf(account.handle) : null;
   if (remoteDomain) {
     accountItems.push({

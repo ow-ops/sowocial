@@ -9,7 +9,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useBskyConvo, useBskyMessages, useMarkBskyConvoRead, useSendBskyMessage } from '@/api/bsky/chat';
-import { useAuthedSession } from '@/auth/session';
+import { ActingAccount, useAuthedSession } from '@/auth/session';
 import { Button } from '@/components/button';
 import { HoverToolbar } from '@/components/hover-toolbar';
 import { INTERACTION_ICONS } from '@/components/interaction-icons';
@@ -29,6 +29,15 @@ import { shortRelativeTime } from '@/utils/relative-time';
 const MAX_LENGTH = 1000;
 
 export default function ConversationScreen() {
+  const { account } = useLocalSearchParams<{ account?: string }>();
+  return (
+    <ActingAccount account={account}>
+      <Conversation />
+    </ActingAccount>
+  );
+}
+
+function Conversation() {
   const { t } = useTranslation();
   const theme = useTheme();
   const column = useColumn();
