@@ -28,6 +28,7 @@ import {
 import { toPollParams } from './poll';
 import { toEditableProfile, toProfileSettings, updateApProfile } from './profile';
 import { isScheduled } from './scheduled';
+import { handleStartsWith, partialHandle, uniqueAccounts } from './account-search';
 import { fediverseSearchQuery, hasPostFilters } from './search-query';
 import { gts } from './gts';
 import { homeParams } from './home-filters';
@@ -137,13 +138,21 @@ export function createApBackend(session: ApSession, masto: Masto): Backend {
     },
     search: async (q, filters) => {
       const server = await serverFeatures(masto);
-      const [people, posts] = await Promise.all([
+      const partial = partialHandle(q);
+      const [people, posts, byUsername] = await Promise.all([
         masto.v2.search.list({ q, resolve: true, limit: 20 }),
         hasPostFilters(filters)
           ? masto.v2.search.list({ q: fediverseSearchQuery(q, filters, server), type: 'statuses', resolve: true, limit: 20 })
           : undefined,
+        partial ? masto.v2.search.list({ q: partial.username, type: 'accounts', limit: 40 }) : undefined,
       ]);
-      return { accounts: people.accounts.map(toAuthor), hashtags: people.hashtags, statuses: (posts ?? people).statuses.map(toPost) };
+      const host = new URL(session.instance).host;
+      const typed = partial && byUsername ? byUsername.accounts.filter((a) => handleStartsWith(a, partial.prefix, host)) : [];
+      return {
+        accounts: uniqueAccounts([...people.accounts, ...typed]).map(toAuthor),
+        hashtags: people.hashtags,
+        statuses: (posts ?? people).statuses.map(toPost),
+      };
     },
     findByHandle: async (handle) => {
       const { accounts } = await masto.v2.search.list({ q: handle, resolve: true, limit: 20 });
