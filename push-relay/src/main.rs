@@ -46,9 +46,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .from_env_lossy(),
         )
         .init();
-    // The relay enables rustls's ring provider and apns-h2 its aws-lc-rs one, so rustls cannot pick
-    // a default by itself and the Jetstream connection would panic.
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    // gcp_auth (via push-delivery) enables rustls's ring provider and the relay its aws-lc-rs one,
+    // so rustls cannot pick a default by itself and the Jetstream connection would panic.
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let sender = Arc::new(Sender::from_env()?);
     let bluesky = bsky::start(sender.clone())?;
     let addr: SocketAddr = env::var("BIND")
