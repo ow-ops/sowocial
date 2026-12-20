@@ -28,7 +28,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
               onChange(option.value);
             }}>
             <SegmentedButton.Label>
-              <Text>{option.label}</Text>
+              <Text maxLines={1} overflow="ellipsis">{option.label}</Text>
             </SegmentedButton.Label>
           </SegmentedButton>
         ))}
