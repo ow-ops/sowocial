@@ -5,11 +5,7 @@ no-default-features = false
 [advisories]
 version = 2
 yanked = "deny"
-ignore = [
-  # crypto-bigint 0.5 via web-push-native 0.5.0 (latest) and p256 0.13; the fix is in 0.7, which needs
-  # web-push-native to move to the next RustCrypto releases.
-  "RUSTSEC-2026-0387",
-]
+ignore = []
 
 [licenses]
 version = 2
@@ -55,15 +51,21 @@ skip = [
   { crate = "sha1" },
   { crate = "synstructure" },
   { crate = "untrusted" },
-  # web-push-native is on RustCrypto 0.11 while its p256 and ecdsa are on 0.10; tungstenite hashes with 0.11 too.
+  # That p12-keystore 0.2 (apns-h2 0.11.0 is the latest) is on the RustCrypto releases before web-push-native's.
+  { crate = "aes" },
   { crate = "block-buffer" },
+  { crate = "cipher" },
   { crate = "const-oid" },
   { crate = "cpufeatures" },
   { crate = "crypto-common" },
+  { crate = "der" },
   { crate = "digest" },
-  { crate = "hkdf" },
   { crate = "hmac" },
+  { crate = "inout" },
+  { crate = "pem-rfc7468" },
   { crate = "sha2" },
+  { crate = "spki" },
+  # tower_governor, reqwest and tungstenite differ on rand, getrandom and syn releases.
   { crate = "getrandom" },
   { crate = "hashbrown" },
   { crate = "r-efi" },

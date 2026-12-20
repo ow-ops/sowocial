@@ -24,11 +24,8 @@ pub(super) fn decode_keys(p256dh: &str, auth: &str) -> Option<(p256::PublicKey, 
         .ok()
         .filter(|bytes| bytes.len() == 65 && bytes.first() == Some(&0x04))?;
     let public = p256::PublicKey::from_sec1_bytes(&public).ok()?;
-    let auth = URL_SAFE_NO_PAD
-        .decode(auth)
-        .ok()
-        .filter(|bytes| bytes.len() == 16)?;
-    Some((public, *Auth::from_slice(&auth)))
+    let auth = URL_SAFE_NO_PAD.decode(auth).ok()?.try_into().ok()?;
+    Some((public, auth))
 }
 
 /// Where a Bluesky notification goes: one of the relay's own `/push` URLs, handed to APNs or FCM
