@@ -248,7 +248,7 @@ jobs:
         if: ${{ matrix.artifact == 'aab' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
         uses: https://github.com/ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
-          ruby-version: '4.0'
+          ruby-version: '4.1'
           bundler-cache: true
 
       - name: Build AAB
