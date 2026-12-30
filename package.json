@@ -11,7 +11,7 @@
     "@expo-google-fonts/bricolage-grotesque": "^0.4.1",
     "@expo-google-fonts/material-symbols": "^0.4.52",
     "@expo/ui": "~58.1.0",
-    "@formatjs/intl-pluralrules": "^7.0.2",
+    "@formatjs/intl-pluralrules": "^8.0.0",
     "@native-html/render": "^1.0.4",
     "@noble/ciphers": "^2.4.0",
     "@noble/curves": "^2.4.0",
