@@ -6,10 +6,12 @@ import { useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } 
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { useReactionApi } from '@/api/ap/reactions';
 import { useCanWriteQuotes, useSeedStatus, useStatusAction, type StatusAction } from '@/api/statuses';
+import type { MenuAction } from '@/components/menu-actions';
 import { NativeMenu, type NativeMenuProps } from '@/components/native-menu';
 import { PostMenu } from '@/components/post-menu';
-import { ReactAction } from '@/components/status-reactions';
+import { openReactionPicker, ReactAction } from '@/components/status-reactions';
 import { ThemedText } from '@/components/themed-text';
 import { Press, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -123,7 +125,6 @@ export const ActionIcon = { regular: 22, large: 24 } as const;
 
 type ActionBarProps = {
   status: Post;
-  compact?: boolean;
   showCounts?: boolean;
   size?: keyof typeof ActionIcon;
 };
@@ -136,7 +137,6 @@ export function ActionBar(props: ActionBarProps) {
 export function SharedActionBar({
   status,
   actions,
-  compact = false,
   showCounts = true,
   size = 'regular',
 }: ActionBarProps & { actions: StatusActions }) {
@@ -158,15 +158,14 @@ export function SharedActionBar({
   // Actions with a count get equal columns, so icons line up from post to post, and the rest sit at the
   // trailing edge. The margin puts the outer icons flush with the post text.
   const inset = (48 - iconSize) / 2;
-  const column = (key: 'reply' | StatusAction, node: ReactNode) =>
-    compact ? node : (
-      <Column key={key} count={counts[key]}>
-        {node}
-      </Column>
-    );
+  const column = (key: 'reply' | StatusAction, node: ReactNode) => (
+    <Column key={key} count={counts[key]}>
+      {node}
+    </Column>
+  );
 
   return (
-    <View style={compact ? styles.actionsCompact : [styles.actions, { marginHorizontal: -inset }]}>
+    <View style={[styles.actions, { marginHorizontal: -inset }]}>
       {column(
         'reply',
         <StatusActionButton
@@ -176,7 +175,7 @@ export function SharedActionBar({
           hint={canReply ? approvalHint('reply') : t('status.repliesLimited')}
           color={theme.muted}
           iconSize={iconSize}
-          inset={compact ? undefined : inset}
+          inset={inset}
           disabled={!canReply}
           onPress={reply}
         />,
@@ -194,7 +193,7 @@ export function SharedActionBar({
             count={counts[action]}
             color={isActive[action] ? theme.primary : theme.muted}
             iconSize={iconSize}
-            inset={compact ? undefined : inset}
+            inset={inset}
             disabled={(action === 'reblog' && !canReblog) || (action === 'favourite' && !canFavourite)}
             onPress={onPress}
           />
@@ -223,6 +222,54 @@ export function SharedActionBar({
             iconSize={iconSize}
             onPress={onPress}
           />
+        )}
+      />
+    </View>
+  );
+}
+
+const MENU_BUTTON = 36;
+const MENU_ICON = 20;
+
+// Wide web rows have no action bar: every action sits in one menu beside the time, as in Phanpy.
+export function StatusMenuButton({ status, actions }: { status: Post; actions: StatusActions }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const reactions = useReactionApi();
+  const { isActive, canReply, canReblog, canFavourite, canQuote, reply, quote, toggle } = actions;
+  const toggleItem = (action: StatusAction, icon: string, count?: number): MenuAction => ({
+    key: action,
+    title: t(LABELS[action][isActive[action] ? 1 : 0]),
+    icon,
+    count,
+    onPress: () => toggle(action),
+  });
+  const items: MenuAction[] = [
+    ...(canReply
+      ? [{ key: 'reply', title: t('status.actions.reply'), icon: 'bubble.left', count: status.counts.replies, onPress: reply }]
+      : []),
+    ...(canReblog ? [toggleItem('reblog', 'arrow.2.squarepath', status.counts.reposts)] : []),
+    ...(canQuote ? [{ key: 'quote', title: t('status.menu.quote'), icon: 'quote.bubble', onPress: quote }] : []),
+    ...(canFavourite ? [toggleItem('favourite', 'star', status.counts.likes)] : []),
+    ...(toggleAvailable(status, 'bookmark') ? [toggleItem('bookmark', 'bookmark')] : []),
+    ...(reactions
+      ? [{ key: 'react', title: t('status.reactions.react'), icon: 'face.smiling', onPress: () => openReactionPicker(status) }]
+      : []),
+  ];
+  return (
+    <View style={styles.menuSlot}>
+      <PostMenu
+        status={status}
+        lead={{ key: 'interact', items }}
+        trigger={(onPress) => (
+          <Pressable
+            ref={webTitle(t('status.actions.more'))}
+            accessibilityRole="button"
+            accessibilityLabel={t('status.actions.more')}
+            onPress={onPress}
+            style={({ pressed }) => [styles.menuButton, pressed && { opacity: Press.opacity }]}>
+            <SymbolView name={MORE_ICON} size={MENU_ICON} tintColor={theme.muted} />
+          </Pressable>
         )}
       />
     </View>
@@ -331,8 +378,17 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'flex-start',
   },
-  actionsCompact: {
-    flexDirection: 'row',
+  menuButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: MENU_BUTTON,
+    height: MENU_BUTTON,
+  },
+  // Keeps the button from making the name line taller, and its icon flush with the post's edge.
+  menuSlot: {
+    alignSelf: 'center',
+    marginVertical: -Spacing.two,
+    marginRight: (MENU_ICON - MENU_BUTTON) / 2,
   },
   action: {
     flexDirection: 'row',

@@ -3,6 +3,7 @@ import { useQueryClient, type InfiniteData, type QueryKey, type UseInfiniteQuery
 import { Stack, useNavigation, useScrollToTop } from 'expo-router';
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { RefreshControl, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { refreshOrThrow } from '@/api/timeline-source';
 import { QueryState } from '@/components/query-state';
@@ -31,6 +32,8 @@ type Props<T> = {
   emptyText: string;
   header?: ReactElement;
   underTabs?: boolean;
+  // Height of a transparent header the list scrolls under.
+  topInset?: number;
   listRef?: RefObject<FlashListRef<T> | null>;
   queryKey?: QueryKey;
   title?: string;
@@ -50,6 +53,7 @@ export function InfiniteList<T>({
   emptyText,
   header,
   underTabs = false,
+  topInset = 0,
   listRef,
   queryKey,
   title,
@@ -62,6 +66,7 @@ export function InfiniteList<T>({
   const queryClient = useQueryClient();
   const theme = useTheme();
   const column = useColumn();
+  const insets = useSafeAreaInsets();
   const refreshColors = useRefreshColors();
   const items = query.data?.pages.flat() ?? [];
   const [refreshing, setRefreshing] = useState(false);
@@ -131,14 +136,19 @@ export function InfiniteList<T>({
         }
         onScroll={onScroll}
         maintainVisibleContentPosition={keepPosition ? undefined : POSITION_OFF}
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior={topInset ? 'never' : 'automatic'}
         style={column.listStyle}
-        contentContainerStyle={[column.contentStyle, underTabs && { paddingTop: column.tabBarInset }]}
+        contentContainerStyle={[
+          column.contentStyle,
+          underTabs && { paddingTop: column.tabBarInset },
+          topInset > 0 && { paddingBottom: insets.bottom },
+        ]}
         ListHeaderComponent={header}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => void refresh()}
+            progressViewOffset={topInset}
             {...refreshColors}
           />
         }

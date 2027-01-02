@@ -73,8 +73,10 @@ function Bindings() {
     };
 
     return tinykeys(window, buildBindings(handlers), {
+      // A menu that closes on Escape marks the key as handled, so it does not go back too.
       // A focused card already handles Enter itself; only act when nothing is focused.
-      ignore: (event) => defaultKeybindingsHandlerIgnore(event) || (event.key === 'Enter' && !isPlainBodyTarget(event)),
+      ignore: (event) =>
+        event.defaultPrevented || defaultKeybindingsHandlerIgnore(event) || (event.key === 'Enter' && !isPlainBodyTarget(event)),
     });
   }, [mutate, router, t, mixed, showMixed, pathname, source]);
 

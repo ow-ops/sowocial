@@ -12,11 +12,9 @@ import { useOpenUrl } from '@/hooks/use-open-url';
 import { Avatar } from '@/components/avatar';
 import { FilteredStatus } from '@/components/filtered-status';
 import { HoverLink } from '@/components/hover-link';
-import { HoverToolbar } from '@/components/hover-toolbar';
 import { EditedMarker } from '@/components/edited-marker';
 import { LikeBurst, type BurstPoint } from '@/components/like-burst';
-import { MenuOpenContext } from '@/components/menu-open';
-import { SharedActionBar, useStatusAccessibilityActions, useStatusActions } from '@/components/status-actions';
+import { SharedActionBar, StatusMenuButton, useStatusAccessibilityActions, useStatusActions } from '@/components/status-actions';
 import { SourceMark } from '@/components/source-mark';
 import { StatusBody } from '@/components/status-body';
 import { EmojiText } from '@/components/status-content';
@@ -90,7 +88,6 @@ function StatusCardView({
   const statusHref = useStatusHref();
   const openUrl = useOpenUrl();
   const [hovered, setHovered] = useRecyclingState(false, [status.key]);
-  const [menuOpen, setMenuOpen] = useRecyclingState(false, [status.key]);
   const actions = useStatusActions(status);
   const accessibility = useStatusAccessibilityActions(status, actions);
   const { accountId, density, wide, card: cardColumn, bothNetworks, sourceOf } = useStatusRow();
@@ -104,8 +101,7 @@ function StatusCardView({
   const tinted = usePref('highlightDirect') && direct;
   const background = (base: string) => (tinted ? colord(base).mix(theme.primary, DirectTint).toHex() : base);
   const webWide = wide && Platform.OS === 'web';
-  const hoverActions = webWide && !preview;
-  const toolbar = hoverActions && (hovered || menuOpen);
+  const menuActions = webWide && !preview;
   const webLinks = Platform.OS === 'web' && !preview;
   const profileHref = accountHref(status.author.id, status.accountKey);
   const openProfile = () => openAccount(status.author.id, status.accountKey);
@@ -209,10 +205,8 @@ function StatusCardView({
               styles.card,
               { backgroundColor: pressed ? theme.page : background(theme.surface), borderColor: hovered ? theme.outline : theme.border },
             ]
-          : (pressed || (hoverActions && hovered)) && { backgroundColor: theme.surface },
+          : (pressed || (menuActions && hovered)) && { backgroundColor: theme.surface },
         keyboard.style,
-        // List cells stack in recycling order, so a neighbour could cover the toolbar's top half.
-        toolbar && styles.raised,
       ]}>
       {rails && <ThreadRails depth={depth} rails={rails} anchor={padding + avatar / 2} padding={railPadding} avatar={density.avatar} />}
       {lineAbove && <ThreadLine center={avatarCenter} height={padding - Spacing.one} />}
@@ -327,25 +321,18 @@ function StatusCardView({
             )}
             {source && <SourceMark source={source} />}
             <EditedMarker status={status} />
+            {menuActions && <StatusMenuButton status={status} actions={actions} />}
           </View>
 
           {showParent && <ReplyParent status={status} parent={parent} fallback={replyHandle(status)} />}
 
           <StatusBody status={status} view={view} mediaMaxHeight={mediaMaxHeight} />
 
-          {!preview && !hoverActions && <SharedActionBar status={status} actions={actions} />}
+          {!preview && !menuActions && <SharedActionBar status={status} actions={actions} />}
         </View>
       </View>
 
       {burst && <LikeBurst key={burst.id} {...burst} />}
-
-      {toolbar && (
-        <HoverToolbar style={styles.toolbar}>
-          <MenuOpenContext value={setMenuOpen}>
-            <SharedActionBar status={status} actions={actions} compact />
-          </MenuOpenContext>
-        </HoverToolbar>
-      )}
     </Pressable>
   );
 
@@ -415,11 +402,5 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
-  },
-  raised: {
-    zIndex: 1,
-  },
-  toolbar: {
-    right: Spacing.two,
   },
 });

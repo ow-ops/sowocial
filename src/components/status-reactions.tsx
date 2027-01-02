@@ -27,6 +27,9 @@ export function ReactionBar({ status }: { status: Post }) {
   );
 }
 
+export const openReactionPicker = (status: Post) =>
+  useOverlay.getState().open({ kind: 'react', status, acting: status.accountKey });
+
 export function ReactAction({ status, iconSize }: { status: Post; iconSize: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -34,7 +37,7 @@ export function ReactAction({ status, iconSize }: { status: Post; iconSize: numb
   return (
     <Pressable
       ref={webTitle(t('status.reactions.react'))}
-      onPress={() => useOverlay.getState().open({ kind: 'react', status, acting: status.accountKey })}
+      onPress={() => openReactionPicker(status)}
       accessibilityRole="button"
       accessibilityLabel={t('status.reactions.react')}
       hitSlop={6}

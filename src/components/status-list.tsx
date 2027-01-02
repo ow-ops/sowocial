@@ -1,7 +1,7 @@
 import type { FlashListRef } from '@shopify/flash-list';
 import { useQueryClient, type InfiniteData, type QueryKey, type UseInfiniteQueryResult } from '@tanstack/react-query';
 import { useMemo, useRef, type ReactElement, type RefObject } from 'react';
-import { View } from 'react-native';
+import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { useFollowedTagPosts } from '@/api/ap/followed-tag-posts';
 import { useAccountHomePosition, type HomePosition } from '@/api/home-position';
@@ -81,7 +81,13 @@ function useWaitingCount(source: LiveSource, pages: Post[][] | undefined) {
   return waiting.filter((s) => !shown.has(s.key)).length;
 }
 
-export function StatusList({ gapSource, ...props }: Props & { gapSource?: TimelineSource }) {
+type StatusListProps = Props & {
+  gapSource?: TimelineSource;
+  topInset?: number;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+};
+
+export function StatusList({ gapSource, ...props }: StatusListProps) {
   const listRef = useRef<FlashListRef<Post>>(null);
   const gaps = useGaps(gapSource, statusItem.renderItem);
   useStatusListShortcuts(props.query.data?.pages.flat() ?? [], listRef);

@@ -30,11 +30,13 @@ export type MenuAction = {
   // SF Symbol name; the Android menu is text only.
   icon: string;
   detail?: string;
+  // Shown by the web menu only.
+  count?: number;
   destructive?: boolean;
   onPress: () => void;
 };
 
-export type MenuGroup = { key: 'own' | 'post' | 'account' | 'share' | 'moderation' | 'replies' | 'approval'; items: MenuAction[] };
+export type MenuGroup = { key: 'interact' | 'own' | 'post' | 'account' | 'share' | 'moderation' | 'replies' | 'approval'; items: MenuAction[] };
 
 type MenuOptions = { sheet?: boolean };
 

@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ActingAccount } from '@/auth/session';
-import { useAccountActions, useStatusActions } from '@/components/menu-actions';
+import { useAccountActions, useStatusActions, type MenuGroup } from '@/components/menu-actions';
 import { NativeMenu, type NativeMenuProps } from '@/components/native-menu';
 import type { Author, Post } from '@/model/post';
 
@@ -11,17 +11,20 @@ import type { Author, Post } from '@/model/post';
 export function PostMenu({
   status,
   icon,
+  lead,
   trigger,
 }: {
   status: Post;
   icon?: NativeMenuProps['icon'];
+  // Items shown above the post's own menu, which drops any it repeats.
+  lead?: MenuGroup;
   trigger: (onPress: () => void) => ReactNode;
 }) {
   const [armed, setArmed] = useState(false);
   if (Platform.OS !== 'ios' && !armed) return trigger(() => setArmed(true));
   return (
     <ActingAccount account={status.accountKey}>
-      <StatusNativeMenu status={status} icon={icon} trigger={trigger} initiallyOpen={armed} />
+      <StatusNativeMenu status={status} icon={icon} lead={lead} trigger={trigger} initiallyOpen={armed} />
     </ActingAccount>
   );
 }
@@ -29,21 +32,26 @@ export function PostMenu({
 function StatusNativeMenu({
   status,
   icon,
+  lead,
   trigger,
   initiallyOpen,
 }: {
   status: Post;
   icon?: NativeMenuProps['icon'];
+  lead?: MenuGroup;
   trigger: (onPress: () => void) => ReactNode;
   initiallyOpen: boolean;
 }) {
   const { t } = useTranslation();
+  const own = useStatusActions(status);
+  const leading = new Set(lead?.items.map((item) => item.key));
+  const groups = own.map((group) => ({ ...group, items: group.items.filter((item) => !leading.has(item.key)) }));
   return (
     <NativeMenu
       label={t('status.actions.more')}
       trigger="icon"
       icon={icon}
-      groups={useStatusActions(status)}
+      groups={lead ? [lead, ...groups] : groups}
       renderTrigger={trigger}
       initiallyOpen={initiallyOpen}
     />

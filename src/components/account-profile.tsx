@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { router, type Href } from 'expo-router';
+import { router, Stack, type Href } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,7 +27,7 @@ import { StatusCard } from '@/components/status-card';
 import { EmojiText, StatusContent } from '@/components/status-content';
 import { StatusList } from '@/components/status-list';
 import { ThemedText, textStyles } from '@/components/themed-text';
-import { BorderWidth, Hairline, Outlined, Press, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { BorderWidth, Hairline, Outlined, Overlay, Press, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { germLink } from '@/model/adapters/bsky';
 import { isLive, type Author, type ProfileField } from '@/model/post';
@@ -49,40 +50,85 @@ export function AccountProfile({ id, underTabs = false }: { id: string; underTab
   const pinned = useAccountPinned(id, tab === 'posts');
   const pinnedStatuses = tab === 'posts' ? (pinned.data?.pages.flat() ?? []) : [];
   const hidden = new Set(pinnedStatuses.map((s) => s.id));
+  const headerHeight = useHeaderHeight();
+  const topInset = underTabs ? 0 : headerHeight;
+  const [pastBanner, setPastBanner] = useState(false);
 
   return (
-    <StatusList
-      query={useProfileStatuses(id, tab, hidden, tab === 'posts' && hideBoosts)}
-      queryKey={keys.accountStatuses(scope, id, tab)}
-      emptyText={t(`profile.empty.${tab}`)}
-      header={
-        <>
-          <ProfileHeader id={id} />
-          <View style={styles.tabs}>
-            <SegmentedControl label={t('profile.tabs.label')} options={tabs} value={tab} onChange={setTab} />
-            {tab === 'posts' && (
-              <View style={styles.hideBoosts}>
-                <Button
-                  label={t('profile.tabs.hideBoosts')}
-                  size="small"
-                  role="switch"
-                  selected={hideBoosts}
-                  onPress={() => setHideBoosts(!hideBoosts)}
-                />
-              </View>
-            )}
-          </View>
-          {pinnedStatuses.map((status) => (
-            <StatusCard key={status.key} status={status} pinned />
-          ))}
-        </>
-      }
-      underTabs={underTabs}
+    <>
+      {!underTabs && <BannerHeader solid={pastBanner} />}
+      <StatusList
+        query={useProfileStatuses(id, tab, hidden, tab === 'posts' && hideBoosts)}
+        queryKey={keys.accountStatuses(scope, id, tab)}
+        emptyText={t(`profile.empty.${tab}`)}
+        header={
+          <>
+            <ProfileHeader id={id} topInset={topInset} />
+            <View style={styles.tabs}>
+              <SegmentedControl label={t('profile.tabs.label')} options={tabs} value={tab} onChange={setTab} />
+              {tab === 'posts' && (
+                <View style={styles.hideBoosts}>
+                  <Button
+                    label={t('profile.tabs.hideBoosts')}
+                    size="small"
+                    role="switch"
+                    selected={hideBoosts}
+                    onPress={() => setHideBoosts(!hideBoosts)}
+                  />
+                </View>
+              )}
+            </View>
+            {pinnedStatuses.map((status) => (
+              <StatusCard key={status.key} status={status} pinned />
+            ))}
+          </>
+        }
+        underTabs={underTabs}
+        topInset={topInset}
+        onScroll={(event) => setPastBanner(event.nativeEvent.contentOffset.y > AVATAR_OVERLAP)}
+      />
+    </>
+  );
+}
+
+// From iOS 26 the system draws its own glass behind the back button.
+const SYSTEM_BACK = Platform.OS === 'ios' && parseInt(Platform.Version, 10) >= 26;
+
+// Lets the banner show behind the back button, then turns solid once posts scroll under it.
+function BannerHeader({ solid }: { solid: boolean }) {
+  const theme = useTheme();
+  return (
+    <Stack.Screen
+      options={{
+        title: '',
+        headerTransparent: true,
+        headerShadowVisible: solid,
+        headerStyle: { backgroundColor: solid ? theme.page : 'transparent' },
+        headerLeft: SYSTEM_BACK ? undefined : ({ canGoBack }) => canGoBack && <BannerBackButton />,
+      }}
     />
   );
 }
 
-function ProfileHeader({ id }: { id: string }) {
+function BannerBackButton() {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('common.back')}
+      hitSlop={(TouchTarget - ROUND_SIZE) / 2}
+      onPress={() => router.back()}
+      style={({ pressed }) => [styles.round, styles.back, pressed && { opacity: Press.opacity }]}>
+      <SymbolView
+        name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
+        size={22}
+        tintColor={Overlay.onScrim}
+      />
+    </Pressable>
+  );
+}
+
+function ProfileHeader({ id, topInset }: { id: string; topInset: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { accountId } = useAuthedSession();
@@ -90,18 +136,29 @@ function ProfileHeader({ id }: { id: string }) {
   const domain = useInstance().data?.domain;
   const capabilities = account && capabilitiesFor(account.protocol);
   const moderation = useProfileModeration(account);
+  const [editingNote, setEditingNote] = useState(false);
 
-  if (!account) return <ActivityIndicator color={theme.muted} style={styles.loading} />;
+  if (!account) return <ActivityIndicator color={theme.muted} style={[styles.loading, { marginTop: topInset }]} />;
+  const privateNotes = id !== accountId && capabilities?.privateNotes;
+  // The moved notice takes the banner's place under the back button.
+  const bannerInset = account.moved ? 0 : topInset;
   const counts = account.counts ?? { posts: 0, following: 0, followers: 0 };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.page, borderBottomColor: theme.border }]}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.page, borderBottomColor: theme.border, paddingTop: account.moved ? topInset : 0 },
+      ]}>
       {account.moved && <MovedBanner target={account.moved} />}
       <Image
         source={account.header}
         accessible={!!account.headerAlt}
         accessibilityLabel={account.headerAlt}
-        style={[styles.banner, { backgroundColor: theme.surface }, account.moved && styles.movedDim]}
+        style={[
+          { height: Math.max(BANNER_HEIGHT, bannerInset + AVATAR_OVERLAP), backgroundColor: theme.surface },
+          account.moved && styles.movedDim,
+        ]}
         contentFit="cover"
       />
       <View style={styles.info}>
@@ -117,23 +174,22 @@ function ProfileHeader({ id }: { id: string }) {
                 <Button label={t('profile.header.edit')} variant="outline" size="small" onPress={() => router.push('/profile/edit')} />
               )}
               {capabilities?.followRequests && <FollowRequestsButton />}
-              <AccountQuickSwitch renderTrigger={(open, label, icon, expanded) => <MoreButton onPress={open} icon={icon} label={label} expanded={expanded} />} />
-              <AccountMenuButton account={account} own renderTrigger={(open) => <MoreButton onPress={open} />} />
+              <AccountQuickSwitch renderTrigger={(open, label, icon, expanded) => <RoundButton onPress={open} icon={icon} label={label} expanded={expanded} />} />
+              <AccountMenuButton account={account} own renderTrigger={(open) => <RoundButton onPress={open} />} />
             </View>
           ) : (
             <View style={styles.profileActions}>
               <FollowButton id={id} locked={!!account.locked} />
               {account.germ && <GermButton id={id} germ={account.germ} />}
-              <AccountMenuButton account={account} renderTrigger={(open) => <MoreButton onPress={open} />} />
+              <AccountMenuButton account={account} renderTrigger={(open) => <RoundButton onPress={open} />} />
             </View>
           )}
         </View>
 
-        <EmojiText
-          type="display"
-          text={account.displayName}
-          emojis={account.emojis}
-        />
+        <View style={styles.nameRow}>
+          <EmojiText type="display" text={account.displayName} emojis={account.emojis} style={styles.name} />
+          {privateNotes && !editingNote && <AddNoteButton id={id} onPress={() => setEditingNote(true)} />}
+        </View>
         <View style={styles.handleRow}>
           <ThemedText type="meta" selectable>
             @{fullHandle(account.handle, domain)}
@@ -169,8 +225,6 @@ function ProfileHeader({ id }: { id: string }) {
 
         <CrossNetworkRow account={account} />
 
-        {id !== accountId && capabilities?.privateNotes && <PrivateNote id={id} />}
-
         {capabilities?.profileExtras && (
           <>
             {id !== accountId && <FamiliarFollowers id={id} />}
@@ -184,6 +238,8 @@ function ProfileHeader({ id }: { id: string }) {
         )}
 
         <ActorStarterPacks id={id} />
+
+        {privateNotes && <PrivateNote id={id} editing={editingNote} onEditingChange={setEditingNote} />}
 
         <View style={styles.counts}>
           <Count value={counts.posts} label={t('profile.counts.posts', { count: counts.posts })} />
@@ -297,33 +353,56 @@ function FieldRow({ field }: { field: ProfileField }) {
   );
 }
 
-function PrivateNote({ id }: { id: string }) {
+function AddNoteButton({ id, onPress }: { id: string; onPress: () => void }) {
+  const { t } = useTranslation();
+  const { data: relationship } = useRelationship(id);
+  if (!relationship || relationship.note) return null;
+  return (
+    <RoundButton
+      onPress={onPress}
+      icon={{ ios: 'note.text.badge.plus', android: 'note_add', web: 'note_add' }}
+      label={t('profile.note.add')}
+    />
+  );
+}
+
+function PrivateNote({
+  id,
+  editing,
+  onEditingChange,
+}: {
+  id: string;
+  editing: boolean;
+  onEditingChange: (editing: boolean) => void;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { data: relationship } = useRelationship(id);
+  const note = useRelationship(id).data?.note;
+
+  if (editing) return <NoteEditor id={id} note={note ?? ''} onClose={() => onEditingChange(false)} />;
+  if (!note) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('profile.note.editA11y', { note })}
+      accessibilityHint={t('profile.note.hint')}
+      onPress={() => onEditingChange(true)}
+      style={({ pressed }) => [
+        styles.privateNote,
+        { backgroundColor: theme.surface, borderColor: theme.border },
+        pressed && { opacity: Press.opacity },
+      ]}>
+      <ThemedText type="meta">{t('profile.note.title')}</ThemedText>
+      <ThemedText themeColor="heading">{note}</ThemedText>
+    </Pressable>
+  );
+}
+
+function NoteEditor({ id, note, onClose }: { id: string; note: string; onClose: () => void }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
   const save = useSetAccountNote(id);
-  const [draft, setDraft] = useState<string | null>(null);
-
-  if (!relationship) return null;
-  const note = relationship.note ?? '';
-
-  if (draft === null) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={note ? t('profile.note.editA11y', { note }) : t('profile.note.add')}
-        accessibilityHint={t('profile.note.hint')}
-        onPress={() => setDraft(note)}
-        style={({ pressed }) => [
-          styles.privateNote,
-          { backgroundColor: theme.surface, borderColor: theme.border },
-          pressed && { opacity: Press.opacity },
-        ]}>
-        <ThemedText type="meta">{t('profile.note.title')}</ThemedText>
-        <ThemedText themeColor={note ? 'heading' : 'muted'}>{note || t('profile.note.add')}</ThemedText>
-      </Pressable>
-    );
-  }
+  const [draft, setDraft] = useState(note);
 
   return (
     <View style={[styles.privateNote, { backgroundColor: theme.surface, borderColor: theme.outline }]}>
@@ -341,12 +420,12 @@ function PrivateNote({ id }: { id: string }) {
         style={[styles.noteInput, { color: theme.heading }]}
       />
       <View style={styles.noteActions}>
-        <Button label={t('common.cancel')} variant="outline" size="small" onPress={() => setDraft(null)} />
+        <Button label={t('common.cancel')} variant="outline" size="small" onPress={onClose} />
         <Button
           label={t('common.save')}
           size="small"
           loading={save.isPending}
-          onPress={() => save.mutate(draft.trim(), { onSuccess: () => setDraft(null) })}
+          onPress={() => save.mutate(draft.trim(), { onSuccess: onClose })}
         />
       </View>
     </View>
@@ -416,7 +495,7 @@ function Count({ value, label, href }: { value: number; label: string; href?: Ex
 
 const ELLIPSIS: SymbolViewProps['name'] = { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' };
 
-function MoreButton({
+function RoundButton({
   onPress,
   icon = ELLIPSIS,
   label,
@@ -435,26 +514,33 @@ function MoreButton({
       accessibilityLabel={label ?? t('status.actions.more')}
       aria-haspopup={expanded === undefined ? undefined : 'menu'}
       aria-expanded={expanded}
-      hitSlop={(TouchTarget - MORE_SIZE) / 2}
+      hitSlop={(TouchTarget - ROUND_SIZE) / 2}
       onPress={onPress}
-      style={({ pressed }) => [styles.more, { borderColor: theme.outline }, pressed && { opacity: Press.opacity }]}>
+      style={({ pressed }) => [styles.round, { borderColor: theme.outline }, pressed && { opacity: Press.opacity }]}>
       <SymbolView name={icon} size={18} tintColor={theme.heading} />
     </Pressable>
   );
 }
 
-const MORE_SIZE = 36;
+const ROUND_SIZE = 36;
 
 const AVATAR_OVERLAP = 40;
 
+const BANNER_HEIGHT = 104;
+
 const styles = StyleSheet.create({
-  more: {
-    width: MORE_SIZE,
-    height: MORE_SIZE,
-    borderRadius: MORE_SIZE / 2,
+  round: {
+    width: ROUND_SIZE,
+    height: ROUND_SIZE,
+    borderRadius: ROUND_SIZE / 2,
     borderWidth: BorderWidth.input,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  back: {
+    borderWidth: 0,
+    marginHorizontal: Spacing.three,
+    backgroundColor: Overlay.scrim,
   },
   movedDim: {
     opacity: 0.5,
@@ -529,10 +615,7 @@ const styles = StyleSheet.create({
   },
   container: {
     borderBottomWidth: Hairline,
-    paddingBottom: Spacing.four,
-  },
-  banner: {
-    height: 150,
+    paddingBottom: Spacing.three,
   },
   info: {
     paddingHorizontal: Spacing.three,
@@ -543,7 +626,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-end',
     marginTop: -AVATAR_OVERLAP,
-    marginBottom: Spacing.three,
+    marginBottom: Spacing.two,
   },
   avatarRing: {
     padding: 4,
@@ -555,12 +638,20 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
     marginTop: Spacing.two,
   },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  name: {
+    flex: 1,
+  },
   note: {
-    marginTop: Spacing.three,
+    marginTop: Spacing.two,
   },
   privateNote: {
-    marginTop: Spacing.three,
-    padding: Spacing.three,
+    marginVertical: Spacing.two,
+    padding: Spacing.oneHalf,
     gap: Spacing.one,
     ...Outlined,
   },

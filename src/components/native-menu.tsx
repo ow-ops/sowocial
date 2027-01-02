@@ -1,11 +1,11 @@
 import * as Menu from '@radix-ui/react-menu';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Fragment, use, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import type { MenuGroup } from '@/components/menu-actions';
-import { MenuOpenContext } from '@/components/menu-open';
 import { BorderWidth, Fonts, Radius, Shadow, Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { shortCount } from '@/utils/text';
 
 export type NativeMenuProps = {
   label: string;
@@ -32,13 +32,6 @@ export function NativeMenu({ label, groups, renderTrigger, initiallyOpen = false
   const theme = useTheme();
   const [open, setOpen] = useState(initiallyOpen);
   const anchor = useRef<HTMLDivElement>(null);
-  const onMenuOpen = use(MenuOpenContext);
-
-  useEffect(() => {
-    if (!open || !onMenuOpen) return;
-    onMenuOpen(true);
-    return () => onMenuOpen(false);
-  }, [open, onMenuOpen]);
 
   const content: CSSProperties & Record<`--${string}`, string> = {
     '--menu-highlight': theme.border,
@@ -65,6 +58,9 @@ export function NativeMenu({ label, groups, renderTrigger, initiallyOpen = false
           sideOffset={Spacing.one}
           collisionPadding={Spacing.two}
           style={content}
+          // React bubbles events out of the portal: a pick would press the row behind, a key would run a page shortcut.
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
           onCloseAutoFocus={(event) => {
             onCloseAutoFocus?.(event);
             const handled = event.defaultPrevented;
@@ -102,6 +98,7 @@ export function NativeMenu({ label, groups, renderTrigger, initiallyOpen = false
                     color: item.destructive ? theme.danger : theme.heading,
                   }}>
                   {item.title}
+                  {!!item.count && <span style={{ color: theme.muted }}>{shortCount(item.count)}</span>}
                   {item.icon === 'checkmark' && (
                     <SymbolView
                       name={{ ios: 'checkmark', android: 'check', web: 'check' }}
